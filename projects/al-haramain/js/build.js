@@ -6,7 +6,7 @@ import * as THREE from 'three';
 export async function loadCity(name){
   const [meta, buf] = await Promise.all([
     fetch(`data/${name}.json`).then(r => r.json()),
-    fetch(`data/${name}.bin`).then(r => r.arrayBuffer()),
+    fetch(`data/${name}-geo.json`).then(r => r.json()).then(j => { const s = atob(j.b64), u = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u.buffer; }),
   ]);
   const T = { int16:Int16Array, uint16:Uint16Array, uint8:Uint8Array };
   const a = {};
