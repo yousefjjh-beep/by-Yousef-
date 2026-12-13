@@ -90,14 +90,22 @@ export function makeTerrain(meta, ground, maps, U){
   mat.onBeforeCompile = sh => {
     sh.uniforms.uLand = U.uLand; sh.uniforms.uMap = U.uMap; sh.uniforms.uNight = U.uNight;
     sh.uniforms.tPaper = { value: maps.paper }; sh.uniforms.tGlow = { value: maps.glow };
+    sh.uniforms.tSat = { value: maps.sat }; sh.uniforms.uSat = U.uSat; sh.uniforms.uSkirt = { value: new THREE.Color(maps.skirt) };
     sh.vertexShader = 'attribute float aH; uniform float uLand; varying float vH; varying vec3 vWN;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y = aH * uLand; vH = aH;')
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>');
-    sh.fragmentShader = 'uniform float uMap, uNight, uLand; uniform sampler2D tPaper, tGlow; varying float vH;\n' + sh.fragmentShader
+    sh.fragmentShader = 'uniform float uMap, uNight, uLand, uSat; uniform sampler2D tPaper, tGlow, tSat; uniform vec3 uSkirt; varying float vH;\n' + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec4 lm = texture2D(map, vMapUv);
         vec3 sand = mix(vec3(.86,.74,.57), vec3(.56,.45,.36), smoothstep(25., 200., vH * uLand));
-        diffuseColor.rgb = sand * lm.rgb;`)
+        vec3 sat = texture2D(tSat, vMapUv).rgb;
+        float edge = smoothstep(.40, .5, max(abs(vMapUv.x - .5), abs(vMapUv.y - .5)));
+        sat = mix(sat, uSkirt, edge);
+        float road = clamp(1. - dot(lm.rgb, vec3(.333)) * 1.15, 0., 1.);
+        float lmL = dot(lm.rgb, vec3(.333));
+        sat = mix(sat, vec3(.30,.29,.28), road * .45) * mix(1., clamp(lmL * 1.15, 0., 1.), .35);
+        sat = sat / (1. + sat * .55) * 1.1;
+        diffuseColor.rgb = mix(sand * lm.rgb, sat, uSat);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += texture2D(tGlow, vMapUv).rgb * uNight * .55;`)
       .replace('#include <dithering_fragment>', `#include <dithering_fragment>
@@ -106,7 +114,7 @@ export function makeTerrain(meta, ground, maps, U){
   const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true;
   // a skirt plane far beyond the model so the horizon is ground, not void
   const far = new THREE.Mesh(new THREE.RingGeometry(R * .98, R * 9, 64, 1).rotateX(-Math.PI / 2),
-    new THREE.MeshStandardMaterial({ color: 0xbfa98a, roughness: 1 }));
+    new THREE.MeshStandardMaterial({ color: new THREE.Color(maps.skirt), roughness: 1 }));
   far.position.y = -2; far.material.onBeforeCompile = sh => { sh.uniforms.uMap = U.uMap;
     sh.fragmentShader = 'uniform float uMap;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.93,.90,.84), uMap);'); };
   const g = new THREE.Group(); g.add(mesh, far); return g;
@@ -165,13 +173,13 @@ const VERT_BODY = `#include <begin_vertex>
     else transformed.y = aInfo.y + (position.y - aInfo.y) * g;
     vInfo = aInfo; vWP = (modelMatrix * vec4(transformed, 1.)).xyz; vWNo = normalize(mat3(modelMatrix) * normal); }`;
 export function riseMaterial(opt){
-  const U = { uT:{ value:0 }, uDur:{ value:opt.dur ?? .08 }, uFloor:{ value:opt.floor ?? 3.6 }, uNight:opt.night, uGlow:{ value:opt.glow ?? 0 } };
+  const U = { uT:{ value:0 }, uDur:{ value:opt.dur ?? .08 }, uFloor:{ value:opt.floor ?? 3.6 }, uNight:opt.night, uGlow:{ value:opt.glow ?? 0 }, uScanY:{ value:-1e4 }, uScanOn:{ value:0 } };
   const m = new THREE.MeshStandardMaterial({ color:0xffffff, roughness:opt.rough ?? .8, metalness:opt.metal ?? 0 });
   const pal = opt.palette || [[.93,.89,.81],[.88,.84,.76],[.95,.94,.90],[.83,.78,.69],[.90,.87,.82]];
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = VERT_HEAD + '\n' + sh.vertexShader.replace('#include <begin_vertex>', VERT_BODY);
-    sh.fragmentShader = `uniform float uNight, uGlow, uFloor; varying vec3 vWP; varying vec3 vWNo; varying vec4 vInfo; varying float vTop;
+    sh.fragmentShader = `uniform float uNight, uGlow, uFloor, uScanY, uScanOn; varying vec3 vWP; varying vec3 vWNo; varying vec4 vInfo; varying float vTop;
       float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       vec3 PAL[5] = vec3[5](${pal.map(c => `vec3(${c.map(v => v.toFixed(3)).join(',')})`).join(',')});\n` + sh.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -189,11 +197,33 @@ export function riseMaterial(opt){
           vec2 cell = vec2(fract(u / 3.1), fract(yl / uFloor));
           win = step(.18, cell.x) * step(cell.x, .82) * step(.28, cell.y) * step(cell.y, .78) * wall * step(2.5, yl) * step(yl, vInfo.z - 1.);
           lit = step(.58, hash(floor(vec2(u / 3.1, yl / uFloor)) + vInfo.w * 91.));`}
-        diffuseColor.rgb = base * mix(1., ${opt.arches ? '.6' : '.55'}, win) * mix(1., .93, vTop);`)
+        float fw = max(fwidth(u) / 3.1, fwidth(yl) / uFloor);
+        float sharp = 1. - smoothstep(.18, .5, fw);
+        win = mix(${opt.arches ? '.12' : '.3'} * wall, win, sharp);
+        lit = mix(.4, lit, sharp);
+        float glass = ${opt.arches ? '0.' : 'win'};
+        ${opt.arches ? '' : `
+        float curtain = step(36., vInfo.z) * step(hash(vec2(vInfo.w * 37., 1.)), ${(opt.curtain ?? .5).toFixed(2)});
+        if(curtain > .5){
+          vec2 gc = vec2(fract(u / 1.6), fract(yl / uFloor));
+          float mull = max(step(gc.x, .07), step(gc.y, .1));
+          vec3 tint = mix(vec3(.30,.45,.50), vec3(.42,.50,.58), hash(vec2(vInfo.w * 11., 3.)));
+          base = mix(base, tint, wall);
+          win = mix(.85 * wall, (1. - mull) * wall, sharp); glass = win;
+          lit = mix(.5, step(.45, hash(floor(vec2(u / 1.6, yl / uFloor)) + vInfo.w * 53.)), sharp);
+        }`}
+        float ao = mix(.62, 1., smoothstep(0., 9., yl)) * mix(1., .93, vTop);
+        diffuseColor.rgb = base * mix(1., ${opt.arches ? '.6' : '.62'}, win * (1. - glass * .5)) * ao;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = mix(roughnessFactor, .14, glass);`)
+      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+        metalnessFactor = mix(metalnessFactor, .55, glass);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += ${opt.arches ? 'vec3(1., .95, .85) * win * 1.1 * uNight' : 'vec3(1., .80, .55) * win * lit * .85 * uNight'};
-        totalEmissiveRadiance += base * uGlow * uNight;`);
+        totalEmissiveRadiance += ${opt.arches ? 'vec3(1., .95, .85) * win * .75 * uNight' : 'vec3(1., .80, .55) * win * lit * .62 * uNight'};
+        totalEmissiveRadiance += base * uGlow * uNight;
+        ${opt.scan ? 'float sd = vWP.y - uScanY; totalEmissiveRadiance += vec3(1., .74, .32) * (exp(-abs(sd) / 4.) * 2.2 + step(sd, 0.) * exp(sd / 40.) * .35) * uScanOn;' : ''}`);
   };
+  m.customProgramCacheKey = () => 'rise' + JSON.stringify([pal, !!opt.arches, !!opt.scan, opt.curtain ?? .5]);
   m.userData.U = U;
   // shadows must follow the same rise
   const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -277,3 +307,68 @@ export function rayFirst(ring, ang, from = [0, 0]){
   }
   return best;
 }
+
+/* ---------------- swarms: small pieces fly in as each floor appears ----------------
+   pieces: [{ x,y,z (target), nx,nz (wall normal), t (arrival in uT units), seed }]
+   stay: pieces stay as facade panels after they land (the tower); otherwise they vanish into the floor */
+export function swarm(pieces, U, opt = {}){
+  const n = pieces.length;
+  const base = new THREE.BoxGeometry(opt.w ?? 2.6, opt.h ?? 2.6, opt.d ?? 2.6);
+  const geo = new THREE.InstancedBufferGeometry(); geo.index = base.index;
+  geo.setAttribute('position', base.attributes.position); geo.setAttribute('normal', base.attributes.normal);
+  const tg = new Float32Array(n * 4), nm = new Float32Array(n * 4);
+  pieces.forEach((p, i) => { tg.set([p.x, p.y, p.z, p.t], i * 4); nm.set([p.nx, p.nz, p.seed, p.c ?? 0], i * 4); });
+  geo.setAttribute('aTg', new THREE.InstancedBufferAttribute(tg, 4)); geo.setAttribute('aNm', new THREE.InstancedBufferAttribute(nm, 4));
+  geo.instanceCount = n;
+  const r = opt.radius ?? 260, fl = (opt.flight ?? .05).toFixed(4), stay = opt.stay ? 1 : 0;
+  const cols = opt.colors || [[.90,.86,.78],[.80,.76,.69],[.62,.60,.57]];
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: opt.rough ?? .7, metalness: opt.metal ?? 0 });
+  const SU = { uT: U.uT, uNight: U.uNight };
+  mat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, SU);
+    sh.vertexShader = `attribute vec4 aTg; attribute vec4 aNm; uniform float uT; varying vec3 vCol; varying float vGlass;
+      vec3 COLS[${cols.length}] = vec3[${cols.length}](${cols.map(c => `vec3(${c.map(v => v.toFixed(3)).join(',')})`).join(',')});
+      mat3 rotY(float a){ float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
+      mat3 rotX(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
+      ` + sh.vertexShader
+      .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+        float p = clamp((uT - aTg.w + ${fl}) / ${fl}, 0., 1.);
+        float spin = (1. - p) * (1. - p) * 9. * (aNm.z - .5);
+        mat3 R = rotY(atan(aNm.x, aNm.y)) * rotX(spin) * rotY(spin * 1.7);
+        objectNormal = R * objectNormal;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        float seen = ${stay ? 'step(.001, p)' : 'step(.001, p) * step(p, .999)'} * step(1e-4, uT);
+        float e = 1. - pow(1. - p, 3.);
+        float a1 = aNm.z * 43.7, a2 = fract(aNm.z * 7.31);
+        vec3 from = aTg.xyz + vec3(aNm.x, 0., aNm.y) * ${(r * .35).toFixed(1)} + vec3(cos(a1) * ${r.toFixed(1)} * a2, ${(r * .7).toFixed(1)} + a2 * ${(r * .9).toFixed(1)}, sin(a1) * ${r.toFixed(1)} * a2);
+        vec3 at = mix(from, aTg.xyz, e);
+        transformed = R * transformed * seen * mix(1.6, 1., e) + at;
+        vCol = COLS[int(aNm.w)]; vGlass = ${opt.glassIdx != null ? `float(int(aNm.w) == ${opt.glassIdx})` : '0.'};`);
+    sh.fragmentShader = 'uniform float uNight; varying vec3 vCol; varying float vGlass;\n' + sh.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vCol;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, .14, vGlass);')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, .55, vGlass);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1., .82, .55) * vGlass * uNight * .5;');
+  };
+  mat.customProgramCacheKey = () => 'swarm' + JSON.stringify([cols, fl, stay, r, opt.glassIdx]);
+  const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.castShadow = false; mesh.receiveShadow = !!opt.stay;
+  return mesh;
+}
+/* pieces for a set of rise items: spread over their walls, arriving as each height is reached */
+export function swarmPieces(items, count, dur, floorH = 3.6){
+  const w = items.map(it => it.h * Math.sqrt(Math.max(30, Math.abs(area(it.ring)))));
+  const tot = w.reduce((a, b) => a + b, 0), out = [];
+  let rs = 12345; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+  items.forEach((it, i) => {
+    let m = count * w[i] / tot; m = Math.floor(m) + (rnd() < m % 1 ? 1 : 0);
+    const ring = it.ring, L = ring.length;
+    for(let q = 0; q < m; q++){
+      const k = Math.floor(rnd() * L), a = ring[k], b = ring[(k + 1) % L], f = rnd();
+      let nx = b[1] - a[1], nz = -(b[0] - a[0]); const ln = Math.hypot(nx, nz) || 1; nx /= ln; nz /= ln;
+      const yf = rnd(), fl = Math.max(1, Math.floor(it.h / floorH)), y = it.bottom + Math.min(it.h - 1, (Math.floor(yf * fl) + .5) * it.h / fl);
+      out.push({ x: a[0] + (b[0] - a[0]) * f, y, z: a[1] + (b[1] - a[1]) * f, nx, nz, t: it.delay + Math.floor(yf * fl) / fl * dur, seed: rnd(), c: Math.floor(rnd() * 3) });
+    }
+  });
+  return out;
+}
+function area(r){ let A = 0; for(let k = 0; k < r.length; k++){ const a = r[k], b = r[(k + 1) % r.length]; A += a[0] * b[1] - b[0] * a[1]; } return A / 2; }

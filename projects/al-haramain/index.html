@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a2230">
-<title>Al-Haramain · الحرمان الشريفان — Makkah and Madinah, built from one map</title>
+<title>الحرمين الشريفين · Al-Haramain — Makkah and Madinah, built from one map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
@@ -65,6 +65,14 @@
   #fGrid b{display:block;font:600 16px var(--f);font-variant-numeric:tabular-nums} #fGrid small{display:block;font:500 8.5px var(--fc);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:3px}
   html[dir=rtl] #fGrid small{font:400 11px var(--fa);letter-spacing:0}
   .ready #final.on ~ #panel, body:has(#final.on) #panel{opacity:0}
+  #geo{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:0}
+  body.geo #panel{opacity:0!important}
+  /* intro title */
+  #intro{position:fixed;inset:0;z-index:5!important;background:radial-gradient(ellipse 60% 45% at 50% 50%,rgba(237,230,214,.92),rgba(237,230,214,.55) 60%,rgba(237,230,214,0));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:3;pointer-events:none;color:#3b3226;text-align:center}
+  #intro h1{margin:0;font:700 clamp(46px,9vw,104px)/1.15 'Amiri',serif;text-shadow:0 2px 24px rgba(237,230,214,.9)}
+  #intro i{display:block;width:120px;height:1px;background:#a9764a}
+  #intro p{margin:0;font:600 clamp(11px,1.4vw,14px) var(--fc);letter-spacing:.36em} html[dir=rtl] #intro p{font:500 16px var(--fa);letter-spacing:0}
+  body.intro #panel,body.intro #cap{opacity:0}
   /* loader */
   #loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;background:#ede6d6;color:#3b3226;transition:opacity .8s}
   .ready #loader{opacity:0;pointer-events:none}
@@ -85,7 +93,9 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="loader"><b>AL-HARAMAIN</b><span style="font:400 22px 'Amiri',serif">الحرمان الشريفان</span><div class="track"><span id="loadP"></span></div><span id="loadT"></span></div>
+<div id="loader"><span style="font:400 30px 'Amiri',serif">الحرمين الشريفين</span><b>AL-HARAMAIN</b><div class="track"><span id="loadP"></span></div><span id="loadT"></span></div>
+
+<div id="intro"><h1>الحرمين الشريفين</h1><i></i><p id="introS">THE TWO HOLY MOSQUES · MAKKAH · AL-MADINAH</p></div>
 
 <section id="panel" class="card" aria-live="polite">
   <header><span id="pCity">MAKKAH</span><small id="pRegion">SAUDI ARABIA</small></header>
@@ -107,6 +117,7 @@
 <div id="foot" class="card"><b>MAKKAH  /  SA</b><span id="credit"></span><div id="bar"><i></i></div></div>
 
 <div id="fade"></div>
+<canvas id="geo" aria-hidden="true"></canvas>
 <div id="fadeTxt"><span id="fadeT"></span><span id="fadeS"></span></div>
 <div id="final" class="card"><span id="fTot">0</span><span id="fTotL"></span><div id="fGrid"></div></div>
 

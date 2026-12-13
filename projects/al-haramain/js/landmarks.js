@@ -1,6 +1,7 @@
 // Hand-built landmarks placed on the real footprints from the map data.
 import * as THREE from 'three';
 import { centroid, bbox, pip, minaretGeometry, finial, mergeSimple, revealMat, rayExit, rayFirst } from './build.js';
+const AMIRI = '"Amiri", serif';
 
 const GOLD = 0xc9a24a;
 
@@ -179,6 +180,35 @@ export function buildTawaf(center, rMin, rMax, count, U){
   return pts;
 }
 
+/* ---------------- pilgrims as small figures in ihram, for the close-ups ---------------- */
+export function buildPilgrims(center, rMin, rMax, count, U){
+  const body = new THREE.CylinderGeometry(.2, .31, 1.42, 7, 1).translate(0, .71, 0);
+  const head = new THREE.SphereGeometry(.12, 7, 5).translate(0, 1.58, 0);
+  const base = mergeSimple([body, head]);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', base.attributes.position); geo.setAttribute('normal', base.attributes.normal);
+  const a = new Float32Array(count * 4);
+  const rnd = (i => () => (i = (i * 48271) % 2147483647) / 2147483647)(23);
+  for(let i = 0; i < count; i++){
+    const r = rMin + Math.pow(rnd(), 1.35) * (rMax - rMin), c = rnd();
+    a.set([r, rnd() * Math.PI * 2, .5 + rnd() * .55, c < .74 ? 0 : c < .9 ? 1 : c < .95 ? 2 : 3], i * 4);
+  }
+  geo.setAttribute('aP', new THREE.InstancedBufferAttribute(a, 4)); geo.instanceCount = count;
+  const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85 });
+  mat.onBeforeCompile = sh => { sh.uniforms.uTime = U.uTime; sh.uniforms.uOn = U.uTawaf;
+    sh.vertexShader = `attribute vec4 aP; uniform float uTime, uOn; varying vec3 vCol;
+      vec3 PC[4] = vec3[4](vec3(.95,.94,.90), vec3(.07,.07,.08), vec3(.76,.69,.56), vec3(.55,.56,.58));\n` + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      float th = aP.y + uTime * aP.z / aP.x;
+      float sc = smoothstep(0., 1., uOn * 1.4 - fract(aP.y * 3.7) * .4);
+      transformed *= sc * (.92 + fract(aP.y * 17.3) * .16);
+      transformed.y += abs(sin(uTime * 5.5 + aP.y * 13.)) * .045;
+      transformed += vec3(${center[0].toFixed(2)} + aP.x * cos(th), 0., ${center[1].toFixed(2)} - aP.x * sin(th));
+      vCol = PC[int(aP.w)];`);
+    sh.fragmentShader = 'varying vec3 vCol;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vCol;'); };
+  const m = new THREE.Mesh(geo, mat); m.frustumCulled = false; m.receiveShadow = true;
+  return m;
+}
+
 /* ---------------- minarets ---------------- */
 export function buildMinaret(x, z, y0, h, w, U, color = 0xeee8da){
   const g = new THREE.Group(); g.position.set(x, y0, z);
@@ -201,10 +231,23 @@ export function buildClocks(parts, ground){
   const tex = clockTexture();
   const mat = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: .05, roughness: .4, transparent: true, alphaTest: .5 });
   const g = new THREE.Group();
+  const words = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const x = c.getContext('2d');
+    x.font = `700 170px ${AMIRI}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f4d58a'; x.fillText('الله أكبر', 512, 140);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const glowMat = new THREE.MeshStandardMaterial({ map: words, emissiveMap: words, emissive: 0xffe2a0, emissiveIntensity: .1, transparent: true, alphaTest: .3, roughness: .4, metalness: .6, side: THREE.DoubleSide });
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x1d8a52, emissive: 0x2bd67a, emissiveIntensity: .05, roughness: .35, metalness: .3 });
   [[0, hz + .6, 0], [0, -hz - .6, Math.PI], [hx + .6, 0, Math.PI / 2], [-hx - .6, 0, -Math.PI / 2]].forEach(([dx, dz, ry]) => {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat); m.position.set(cx + dx, y, cz + dz); m.rotation.y = ry; g.add(m);
+    const f = new THREE.Group(); f.position.set(cx + dx, y, cz + dz); f.rotation.y = ry;
+    f.add(new THREE.Mesh(new THREE.CircleGeometry(r, 48), mat));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r + .9, .75, 8, 64), ringMat); ring.position.z = .3; f.add(ring);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.1, r * .52), glowMat); w.position.set(0, r + 7.5, .5); f.add(w);
+    g.add(f);
   });
-  g.userData.mat = mat; g.userData.top = [cx, ground + 601, cz]; g.userData.c = [cx, cz];
+  // the crescent on the spire
+  const cres = new THREE.Mesh(new THREE.TorusGeometry(10, 1.7, 10, 48, Math.PI * 1.55), new THREE.MeshStandardMaterial({ color: GOLD, metalness: .9, roughness: .25, emissive: 0xffc860, emissiveIntensity: .05 }));
+  cres.position.set(cx, ground + 588, cz); cres.rotation.z = -Math.PI * 1.275; cres.rotation.y = Math.atan2(cx, cz);
+  g.add(cres);
+  g.userData.mat = mat; g.userData.glow = [glowMat, ringMat, cres.material]; g.userData.top = [cx, ground + 601, cz]; g.userData.c = [cx, cz];
   return g;
 }
 
