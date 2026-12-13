@@ -7,3 +7,5 @@ A drawing register of Yousef's architecture projects. Each project opens full-sc
 - Plain files, no build step. Published with GitHub Pages from the `main` branch.
 
 Furniture models and textures in `projects/another-one/models/` are CC0 assets from Poly Haven.
+
+Building outlines, heights and roads in `projects/al-haramain/data/` come from OpenStreetMap contributors (ODbL) via the Overture Maps release 2026-11-18, and terrain from the AWS Terrain Tiles (Mapzen terrarium); they were packed offline into one JSON and one binary file per city.

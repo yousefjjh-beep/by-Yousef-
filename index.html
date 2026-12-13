@@ -149,7 +149,7 @@ body.viewing{overflow:hidden}
     <div class="tblock" aria-label="Title block">
       <div><span>Register</span><b id="countT">00 projects</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
-      <div><span>Updated</span><b>25.11.2026</b></div>
+      <div><span>Updated</span><b>13.12.2026</b></div>
     </div>
   </header>
 
@@ -192,6 +192,14 @@ body.viewing{overflow:hidden}
    `site` is the plot outline, `void` marks courts and pools.
 ================================================================ */
 const PROJECTS = [
+  {
+    slug:'al-haramain', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · 88 s',
+    desc:'الحرمان الشريفان. One map of each holy city, built in front of you. The paper map of Makkah rises into its valley and mountains, all 26,032 mapped buildings go up, Al-Masjid al-Haram climbs floor by floor, Abraj Al Bait assembles part by part to the crescent, and the Kaaba is set stone by stone before the kiswa falls and the tawaf begins. Then Isha, and on to Madinah: the city, Al-Masjid an-Nabawi with its ten minarets and opening umbrellas, the Green Dome, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by a Miami build posted by @kaiven_official on X.',
+    views:[ { id:'al-haramain', label:'Build film', note:'Makkah · Madinah · Arabic and English', file:'projects/al-haramain/index.html' } ],
+    site:[0,0,60,40],
+    plan:[[5,5,27,9],[5,31,27,35],[5,9,9,31],[23,9,27,31],[15,18.5,17.5,21],[34,9,57,31]],
+    void:[[9,9,23,31]],
+  },
   {
     slug:'al-shafa-house', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
     desc:'A two-story granite house on the mountainside of Jabal Daka, inspired from AURA, The living sanctuary. Scroll: the plan on the architect’s desk rises into nine masses, they come down into place, the stone prints across them, the mountain arrives, and the camera walks in through the glass. Then change the hour and the weather, or walk the house yourself.',

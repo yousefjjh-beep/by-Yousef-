@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a2230">
+<title>Al-Haramain · الحرمان الشريفان — Makkah and Madinah, built from one map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+  :root{--card:rgba(26,32,44,.78);--line:rgba(255,255,255,.14);--txt:#eef1f4;--dim:rgba(238,241,244,.62);--gold:#f2c46d;--f:'Barlow',system-ui,sans-serif;--fc:'Barlow Condensed','Arial Narrow',sans-serif;--fa:'IBM Plex Sans Arabic',system-ui,sans-serif}
+  html,body{margin:0;height:100%;overflow:hidden;background:#ede6d6;font-family:var(--f);color:var(--txt);-webkit-tap-highlight-color:transparent}
+  html[dir=rtl] body{font-family:var(--fa)}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+  /* top-left panel */
+  #panel{position:fixed;top:14px;inset-inline-start:14px;width:250px;padding:14px 16px 13px;z-index:4;opacity:0;transition:opacity .6s}
+  .ready #panel,.ready #cap,.ready #foot,.ready #ctl{opacity:1}
+  #panel header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 11.5px var(--fc);letter-spacing:.22em}
+  html[dir=rtl] #panel header{font:600 13px var(--fa);letter-spacing:0}
+  #panel header small{font:500 9px var(--fc);letter-spacing:.2em;opacity:.6} html[dir=rtl] #panel header small{font:400 10px var(--fa);letter-spacing:0}
+  #steps{list-style:none;margin:11px 0 12px;padding:0;display:grid;gap:6px}
+  #steps li{font:500 10.5px var(--fc);letter-spacing:.16em;text-transform:uppercase;display:flex;gap:9px;align-items:center;color:var(--dim);cursor:pointer}
+  html[dir=rtl] #steps li{font:400 12px var(--fa);letter-spacing:0}
+  #steps li::before{content:"";width:9px;height:9px;border:1px solid rgba(255,255,255,.55);border-radius:2px;flex:none;box-sizing:border-box}
+  #steps li.done{color:var(--txt)} #steps li.done::before{content:"✓";border:0;color:var(--gold);font:700 11px/9px var(--f);text-align:center}
+  #steps li.now{color:var(--gold)} #steps li.now::before{background:var(--gold);border-color:var(--gold)}
+  #steps li:hover{color:#fff}
+  #counter{border-top:1px solid var(--line);padding-top:10px}
+  #cLab{display:block;font:500 9px var(--fc);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)} html[dir=rtl] #cLab{font:400 11px var(--fa);letter-spacing:0}
+  #counter div{display:flex;align-items:baseline;justify-content:space-between;margin-top:3px}
+  #cVal{font:600 26px var(--f);color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  #cOf{font:500 9.5px var(--fc);letter-spacing:.14em;color:var(--dim);text-transform:uppercase} html[dir=rtl] #cOf{font:400 11px var(--fa);letter-spacing:0}
+  /* caption */
+  #cap{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);padding:13px 30px 12px;text-align:center;z-index:4;opacity:0;min-width:220px;max-width:min(560px,88vw)}
+  #cap.in{animation:capIn .7s cubic-bezier(.2,.8,.2,1)}
+  @keyframes capIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+  #capT{font:600 17px var(--fc);letter-spacing:.34em;margin:0;padding-inline-start:.34em} html[dir=rtl] #capT{font:700 22px 'Amiri',serif;letter-spacing:0;padding:0}
+  #capS{font:500 10.5px var(--fc);letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:5px 0 0} html[dir=rtl] #capS{font:400 12.5px var(--fa);letter-spacing:0}
+  /* bottom strip */
+  #foot{position:fixed;left:14px;right:14px;bottom:12px;height:30px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 14px;z-index:4;opacity:0;font:500 9.5px var(--fc);letter-spacing:.2em;color:var(--dim)}
+  html[dir=rtl] #foot{font:400 10.5px var(--fa);letter-spacing:0}
+  #foot b{font-weight:600;color:var(--txt);white-space:pre} #credit{text-align:end;letter-spacing:.06em;font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #bar{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:pointer} #bar::before{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;background:rgba(255,255,255,.12);border-radius:2px}
+  #bar i{position:absolute;inset-inline-start:12px;bottom:3px;height:2px;background:var(--gold);border-radius:2px;max-width:calc(100% - 24px)}
+  /* controls */
+  #ctl{position:fixed;top:14px;inset-inline-end:14px;display:flex;gap:6px;z-index:5;opacity:0;transition:opacity .6s}
+  #ctl button{height:34px;min-width:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px);color:var(--txt);font:600 11px var(--fc);letter-spacing:.16em;text-transform:uppercase;cursor:pointer}
+  html[dir=rtl] #ctl button{font:500 12.5px var(--fa);letter-spacing:0}
+  #ctl button:hover{border-color:rgba(255,255,255,.4)} #ctl button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .explore #cap{opacity:0!important}
+  #hint{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);padding:9px 16px;z-index:4;font:500 10.5px var(--fc);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:none}
+  html[dir=rtl] #hint{font:400 12px var(--fa);letter-spacing:0}
+  .explore #hint{display:block}
+  /* city change and final card */
+  #fade{position:fixed;inset:0;background:#f4efe4;opacity:0;pointer-events:none;z-index:3}
+  #fadeTxt{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3;opacity:0;pointer-events:none;color:#3b3226;text-align:center}
+  #fadeT{font:600 22px var(--fc);letter-spacing:.4em} html[dir=rtl] #fadeT{font:700 40px 'Amiri',serif;letter-spacing:0}
+  #fadeS{font:500 11px var(--fc);letter-spacing:.24em;text-transform:uppercase;opacity:.7;margin-top:8px} html[dir=rtl] #fadeS{font:400 14px var(--fa);letter-spacing:0}
+  #final{position:fixed;left:50%;top:16px;transform:translate(-50%,-14px);width:min(620px,calc(100vw - 28px));padding:16px 20px 14px;z-index:4;text-align:center;opacity:0;transition:opacity .9s,transform .9s;pointer-events:none;box-sizing:border-box}
+  #final.on{opacity:1;transform:translate(-50%,0)}
+  #fTot{font:600 34px var(--f);color:var(--gold);font-variant-numeric:tabular-nums} #fTotL{display:block;font:500 9.5px var(--fc);letter-spacing:.2em;text-transform:uppercase;margin:2px 0 12px;color:var(--txt)}
+  html[dir=rtl] #fTotL{font:500 12px var(--fa);letter-spacing:0}
+  #fGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;border-top:1px solid var(--line);padding-top:12px}
+  #fGrid b{display:block;font:600 16px var(--f);font-variant-numeric:tabular-nums} #fGrid small{display:block;font:500 8.5px var(--fc);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-top:3px}
+  html[dir=rtl] #fGrid small{font:400 11px var(--fa);letter-spacing:0}
+  .ready #final.on ~ #panel, body:has(#final.on) #panel{opacity:0}
+  /* loader */
+  #loader{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:6;background:#ede6d6;color:#3b3226;transition:opacity .8s}
+  .ready #loader{opacity:0;pointer-events:none}
+  #loader b{font:600 15px var(--fc);letter-spacing:.42em} #loadT{font:500 11px var(--fc);letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+  html[dir=rtl] #loadT{font:400 13px var(--fa);letter-spacing:0}
+  #loader .track{width:180px;height:2px;background:rgba(59,50,38,.15)} #loadP{display:block;height:100%;width:8%;background:#a9764a;transition:width .5s}
+  @media (max-width:760px){
+    #panel{width:auto;max-width:205px;padding:10px 12px;top:10px;inset-inline-start:10px}
+    #steps{gap:4px;margin:8px 0 9px} #steps li{font-size:9.5px} #cVal{font-size:20px}
+    #ctl{top:auto;bottom:52px;inset-inline-end:10px;flex-direction:column} #ctl button{height:32px;padding:0 9px}
+    #cap{bottom:52px;padding:10px 16px;max-width:calc(100vw - 90px);left:calc(50% - 26px)} #capT{font-size:14px;letter-spacing:.24em} #capS{font-size:9.5px;letter-spacing:.12em}
+    html[dir=rtl] #cap{left:calc(50% + 26px)}
+    #foot{left:10px;right:10px;bottom:8px} #credit{display:none}
+    #fGrid{grid-template-columns:repeat(3,1fr)} #fTot{font-size:26px}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="loader"><b>AL-HARAMAIN</b><span style="font:400 22px 'Amiri',serif">الحرمان الشريفان</span><div class="track"><span id="loadP"></span></div><span id="loadT"></span></div>
+
+<section id="panel" class="card" aria-live="polite">
+  <header><span id="pCity">MAKKAH</span><small id="pRegion">SAUDI ARABIA</small></header>
+  <ul id="steps"></ul>
+  <div id="counter"><span id="cLab"></span><div><span id="cVal">0</span><span id="cOf"></span></div></div>
+</section>
+
+<div id="cap" class="card"><p id="capT"></p><p id="capS"></p></div>
+<div id="hint" class="card"><span>Drag to turn · scroll or pinch to zoom · press Story to go back</span></div>
+
+<div id="ctl">
+  <button id="playBtn" type="button" aria-label="Pause">❚❚</button>
+  <button id="restartBtn" type="button" aria-label="Restart">↺</button>
+  <button id="cityBtn" type="button" aria-label="Other city">⇄</button>
+  <button id="exploreBtn" type="button">Explore</button>
+  <button id="langBtn" type="button" aria-label="Language">ع</button>
+</div>
+
+<div id="foot" class="card"><b>MAKKAH  /  SA</b><span id="credit"></span><div id="bar"><i></i></div></div>
+
+<div id="fade"></div>
+<div id="fadeTxt"><span id="fadeT"></span><span id="fadeS"></span></div>
+<div id="final" class="card"><span id="fTot">0</span><span id="fTotL"></span><div id="fGrid"></div></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
