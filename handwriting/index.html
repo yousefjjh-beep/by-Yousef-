@@ -43,11 +43,9 @@
   .blk{color:#15171a}
   .flourish{display:inline-block;padding:10px 4px;margin:-10px -4px;visibility:hidden}
 
-  /* the pen: its own frame turned back to the screen's, tip at (0,0) */
-  #pen,#penShadow{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
-  #penShadow{filter:blur(3px);opacity:.42}
-  .penBody{position:absolute;left:0;top:0;transform-origin:0 0}
-  .penBody svg{position:absolute;left:0;top:-20px;display:block;overflow:visible}
+  /* the pen is a real 3D model drawn on a canvas over the paper */
+  #gl{position:absolute;left:0;top:0;width:360px;height:640px;pointer-events:none}
+  #tip{position:absolute;left:0;top:0;width:0;height:0}
 
   /* light: warm from the top right, darker corners, like a phone shot under a lamp */
   #light{position:absolute;inset:0;pointer-events:none;
@@ -76,35 +74,6 @@
       <feDisplacementMap in="SourceGraphic" in2="t" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
       <feGaussianBlur in="d" stdDeviation=".25"/>
     </filter>
-    <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6d6f73"/><stop offset=".28" stop-color="#f2f3f4"/>
-      <stop offset=".55" stop-color="#9da0a5"/><stop offset=".8" stop-color="#d9dbde"/><stop offset="1" stop-color="#4a4c50"/>
-    </linearGradient>
-    <linearGradient id="gGrip" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1a1b1d"/><stop offset=".3" stop-color="#5d6064"/>
-      <stop offset=".55" stop-color="#202124"/><stop offset="1" stop-color="#050506"/>
-    </linearGradient>
-    <linearGradient id="gSmoke" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2b2c2f"/><stop offset=".3" stop-color="#8b8e93"/>
-      <stop offset=".6" stop-color="#3a3c40"/><stop offset="1" stop-color="#121214"/>
-    </linearGradient>
-    <linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a5300e"/><stop offset=".3" stop-color="#ff8a4c"/>
-      <stop offset=".6" stop-color="#e2501e"/><stop offset="1" stop-color="#6b1d07"/>
-    </linearGradient>
-    <g id="penArt">
-      <path d="M0.6 19.4 L25 12.2 L25 27.8 L0.6 20.6 Z" fill="url(#gMetal)"/>
-      <circle cx="1" cy="20" r="1.1" fill="#2a2a2a"/>
-      <rect x="25" y="11" width="11" height="18" rx="1.5" fill="url(#gMetal)"/>
-      <rect x="36" y="8.5" width="74" height="23" rx="4" fill="url(#gGrip)"/>
-      <g stroke="#000" stroke-opacity=".55" stroke-width="1.6">
-        <path d="M42 9v22M48 9v22M54 9v22M60 9v22M66 9v22M72 9v22M78 9v22M84 9v22M90 9v22M96 9v22M102 9v22"/>
-      </g>
-      <rect x="110" y="9.5" width="70" height="21" fill="url(#gSmoke)"/>
-      <rect x="180" y="9" width="300" height="22" rx="3" fill="url(#gBody)"/>
-      <rect x="36" y="12" width="444" height="2.2" fill="#fff" opacity=".28"/>
-    </g>
-    <g id="penShadowArt"><path d="M0 20 L25 12 L480 9 L480 31 L25 28 Z" fill="#000"/></g>
   </defs>
 </svg>
 
@@ -113,18 +82,22 @@
     <div id="world">
       <div id="sheet"></div>
       <div id="text"></div>
-      <div id="penShadow"><div class="penBody"><svg width="480" height="40"><use href="#penShadowArt"/></svg></div></div>
-      <div id="pen"><div class="penBody"><svg width="480" height="40"><use href="#penArt"/></svg></div></div>
+      <i id="tip"></i>
     </div>
   </div>
+  <canvas id="gl"></canvas>
   <div id="light"></div>
   <div id="grain"></div>
   <button id="replay" type="button">إعادة الكتابة</button>
 </div>
 
-<script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RGBELoader } from "three/addons/loaders/RGBELoader.js";
+
 /* ---------- what gets written: one row per ruled line, colour per row */
-const RLM = "‏";
 const ROWS = [
   { text: "إذا ما أتاك الدهر يوماً بنكبة", ink: "blk", indent: 0 },
   { text: "فأفرغ لها صبراً وأوسع لها صدراً.", ink: "red", indent: 26 },
@@ -145,14 +118,15 @@ const stage = document.getElementById("stage");
 const world = document.getElementById("world");
 const sheet = document.getElementById("sheet");
 const textBox = document.getElementById("text");
-const pen = document.getElementById("pen");
-const penShadow = document.getElementById("penShadow");
+const tipEl = document.getElementById("tip");
+const canvas = document.getElementById("gl");
 const cam = document.getElementById("cam");
 const replay = document.getElementById("replay");
 
 function fit() {
   const s = Math.min(innerWidth / 360, innerHeight / 640);
   stage.style.setProperty("--s", s);
+  if (window.renderer3d) { renderer3d.setPixelRatio(devicePixelRatio * s); renderer3d.setSize(360, 640, false); }
 }
 addEventListener("resize", fit); fit();
 
@@ -287,14 +261,7 @@ function renderAt(t) {
     it.el.style.clipPath = p >= 1 ? "none" : `inset(0 0 0 ${hidden}px)`;
   }
   const tip = penAt(t), L = tip.lift;
-  const counter = `rotate(${-TILT}deg)`;
-  pen.style.transform = `translate(${tip.x}px, ${tip.y}px) ${counter}`;
-  pen.firstElementChild.style.transform =
-    `translate(${7 * L}px, ${-12 * L}px) rotate(${-26 + Math.sin(t * 2.1) * 1.5}deg)`;
-  penShadow.style.transform = `translate(${tip.x}px, ${tip.y}px) ${counter}`;
-  penShadow.firstElementChild.style.transform =
-    `translate(${-4 - 6 * L}px, ${4 + 10 * L}px) rotate(${-16 + Math.sin(t * 2.1) * 1.5}deg)`;
-  penShadow.style.filter = `blur(${3 + 3 * L}px)`;
+  tipEl.style.transform = `translate(${tip.x}px, ${tip.y}px)`;
 
   // handheld camera: drifts after the pen, slow push-out, tiny shake
   let ax = 0, ay = 0;
@@ -304,6 +271,70 @@ function renderAt(t) {
   const z = FIT + (1.12 - FIT) * k;
   const fx = -(ax - 180) * 0.3 * k + Math.sin(t * .9) * 2, fy = -(ay - 320) * 0.25 * k + Math.cos(t * .7) * 2;
   cam.style.transform = `translate(${fx}px, ${fy}px) scale(${z}) rotate(${Math.sin(t * .45) * .6}deg)`;
+
+  const sr = stage.getBoundingClientRect(), tr = tipEl.getBoundingClientRect(), k3 = sr.width / 360;
+  drawPen((tr.left - sr.left) / k3, (tr.top - sr.top) / k3, L, z, t);
+}
+
+/* ---------- the pen: Poly Haven "Stationery Supplies" (CC0), lit by a studio HDRI */
+const H = 700;                       // camera height above the paper, in stage px
+let scene3d, camera3d, pivot;
+async function setupPen() {
+  const r = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  window.renderer3d = r;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap;
+  fit();
+  scene3d = new THREE.Scene();
+  camera3d = new THREE.PerspectiveCamera(2 * Math.atan(320 / H) * 180 / Math.PI, 360 / 640, 10, 4000);
+  camera3d.position.set(0, 0, H); camera3d.lookAt(0, 0, 0);
+
+  const [hdr, gltf] = await Promise.all([
+    new RGBELoader().loadAsync("pen/studio_small_09_1k.hdr"),
+    new GLTFLoader().loadAsync("pen/stationery_supplies_2k.gltf"),
+  ]);
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene3d.environment = hdr; scene3d.environmentIntensity = 1.15;
+  scene3d.environmentRotation.set(Math.PI / 2, 0, 0);
+
+  // a lamp high up and to the left, throwing the pen's shadow onto the paper
+  const sun = new THREE.DirectionalLight(0xfff1dc, 2.4);
+  sun.position.set(-220, 260, 820); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -600, right: 600, top: 600, bottom: -600, near: 1, far: 3000 });
+  sun.shadow.radius = 4; sun.shadow.blurSamples = 16; sun.shadow.bias = -0.0004;
+  scene3d.add(sun);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.4 }));
+  floor.receiveShadow = true; scene3d.add(floor);
+
+  gltf.scene.updateMatrixWorld(true);
+  let mesh;
+  gltf.scene.traverse(o => { if (o.isMesh && /pen_fancy/.test(o.name)) mesh = o; });
+  const g = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+  // the tip is the far end on -x; centre it on the barrel's axis there
+  const pos = g.attributes.position; let minX = Infinity;
+  for (let i = 0; i < pos.count; i++) minX = Math.min(minX, pos.getX(i));
+  let ty = 0, tz = 0, n = 0;
+  for (let i = 0; i < pos.count; i++) if (pos.getX(i) < minX + 0.0015) { ty += pos.getY(i); tz += pos.getZ(i); n++; }
+  g.translate(-minX, -ty / n, -tz / n);
+  const pen = new THREE.Mesh(g, mesh.material);
+  pen.castShadow = true;
+  pivot = new THREE.Group(); pivot.add(pen); scene3d.add(pivot);
+}
+
+const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion();
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+function drawPen(sx, sy, lift, zoom, t) {
+  if (!pivot) return;
+  // held like a hand holds it: coming in from the right, about 33° off the paper
+  const az = (14 + Math.sin(t * 1.3) * 1.5) * Math.PI / 180;
+  const el = (33 + Math.sin(t * 2.1) * 1.2 + lift * 3) * Math.PI / 180;
+  const roll = (65 + Math.sin(t * 1.7) * 4) * Math.PI / 180;
+  qa.setFromAxisAngle(Z, az); qb.setFromAxisAngle(Y, -el); qc.setFromAxisAngle(X, roll);
+  pivot.quaternion.copy(qa).multiply(qb).multiply(qc);
+  pivot.scale.setScalar(3900 * zoom);   // metres -> stage px
+  pivot.position.set(sx - 180, 320 - sy, 12 * lift * zoom);
+  renderer3d.render(scene3d, camera3d);
 }
 
 /* ---------- playback */
@@ -325,6 +356,7 @@ stage.addEventListener("click", () => { if (replay.classList.contains("on")) pla
 window.ready = (async () => {
   await document.fonts.load('700 32px "Aref Ruqaa"', "إذا ١٤/");
   await document.fonts.ready;
+  await setupPen();
   build(); plan(); renderAt(0);
   window.renderAt = renderAt; window.DURATION = DURATION;
   if (!capture) play();
