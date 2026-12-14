@@ -126,16 +126,15 @@
 /* ---------- what gets written: one row per ruled line, colour per row */
 const RLM = "‏";
 const ROWS = [
-  { text: "١٤" + RLM + "/" + RLM + "١٢" + RLM + "/" + RLM + "٢٠٢٦", ink: "red", indent: 0, word: false },
-  { text: "إذا ما أتاكَ الدهرُ يوماً بنكبةٍ", ink: "blk", indent: 0 },
-  { text: "فأفرغْ لها صبراً وأوسعْ لها صدراً", ink: "red", indent: 26 },
-  { text: "فإنَّ تصاريفَ الزمانِ عجيبةٌ", ink: "blk", indent: 0 },
-  { text: "فيوماً ترى يُسراً ويوماً ترى عُسرا", ink: "red", indent: 26 },
+  { text: "إذا ما أتاك الدهر يوماً بنكبة", ink: "blk", indent: 0 },
+  { text: "فأفرغ لها صبراً وأوسع لها صدراً.", ink: "red", indent: 26 },
+  { text: "فإن تصاريف الزمان عجيبة", ink: "blk", indent: 0 },
+  { text: "فيوماً ترى يسراً ويوماً ترى عسرا", ink: "red", indent: 26 },
 ];
 
 const RULE = 46;            // ruled-line spacing on the sheet
 const FIRST_ROW = 12;       // which ruled line the date sits on
-const ROW_STEP = [0, 1, 2, 3, 4]; // ruled line each row sits on
+const ROW_STEP = [0, 1, 2, 3]; // ruled line each row sits on
 const RIGHT = 960;          // where each row starts (RTL), in world px
 const TILT = -36;           // paper tilt, degrees
 const SPEED = 105;           // writing speed, px per second
