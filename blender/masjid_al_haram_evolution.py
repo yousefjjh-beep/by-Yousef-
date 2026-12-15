@@ -92,6 +92,7 @@ HAZE = True                     # distance haze in terrain / city materials
 LIGHT_SCALE = 1.0               # global multiplier for architectural light
 CAM_LENS = 26.0                 # mm, vertical sensor 24 mm
 NEVER = 1.0e7                   # "never removed"
+EXPOSURE_KEYS = [(0, -0.3), (22.0, -0.3), (27.0, 0.2), (30.0, 0.7), (32, 0.85)]  # (s, EV)
 
 # Era timeline in seconds (adjust here; everything else follows)
 T = dict(
@@ -523,6 +524,9 @@ def new_material(name):
     return m, nt, out
 
 
+T_PLAN_HAZE = 5.0   # seconds the opening plan stays haze-free
+
+
 def make_haze_group():
     """Shader group: blends a surface toward the sky-haze colour with
     distance (aerial perspective). The haze colour is keyframed once here."""
@@ -539,6 +543,11 @@ def make_haze_group():
     d = math_node(ng, 'EXPONENT', d)
     fac = math_node(ng, 'SUBTRACT', 1.0, d)
     fac = math_node(ng, 'MULTIPLY', fac, 0.6)
+    # Keep the paper plan of the opening crisp: haze ramps in after it.
+    hz = N(ng, 'ShaderNodeValue', (-200, 150))
+    hz.name = 'HazeAmount'
+    key_socket(hz.outputs[0], [(F(0), 0.12), (F(T_PLAN_HAZE), 0.12), (F(9), 1.0)])
+    fac = math_node(ng, 'MULTIPLY', fac, hz.outputs[0])
     rgb = N(ng, 'ShaderNodeRGB', (-200, -300))
     rgb.name = 'HazeColour'
     em = N(ng, 'ShaderNodeEmission', (0, -250))
@@ -571,11 +580,50 @@ def emission_into(nt, bsdf, color, strength, channel):
     drive(s, 'default_value', channel, strength * LIGHT_SCALE)
 
 
+# Clay wave: every element appears first as white architectural massing,
+# then warms into its real material shortly after it is built (like a
+# study model turning into the finished building).
+CLAY_COLOUR = (0.86, 0.85, 0.82)
+CLAY_HOLD = 16          # frames an element stays white after it starts rising
+CLAY_WARM = 26          # frames for the warm wave into the real material
+CLAY_GROUP = None
+
+
+def make_clay_group():
+    global CLAY_GROUP
+    ng = bpy.data.node_groups.new('ClayWave', 'ShaderNodeTree')
+    ng.interface.new_socket('Clay', in_out='OUTPUT', socket_type='NodeSocketFloat')
+    go = N(ng, 'NodeGroupOutput', (600, 0))
+    ag = N(ng, 'ShaderNodeAttribute', (-600, 100), attribute_type='GEOMETRY', attribute_name='t_on')
+    ai = N(ng, 'ShaderNodeAttribute', (-600, -100), attribute_type='INSTANCER', attribute_name='t_on')
+    t = math_node(ng, 'MAXIMUM', ag.outputs['Fac'], ai.outputs['Fac'], (-400, 0))
+    fr = N(ng, 'ShaderNodeValue', (-400, -250))
+    fr.name = 'Frame'
+    fc = fr.outputs[0].driver_add('default_value')
+    fc.driver.type = 'SCRIPTED'
+    fc.driver.expression = 'frame'
+    age = math_node(ng, 'SUBTRACT', fr.outputs[0], t, (-200, -100))
+    mr = N(ng, 'ShaderNodeMapRange', (100, 0), interpolation_type='SMOOTHSTEP')
+    link(ng, age, mr.inputs[0])
+    mr.inputs[1].default_value = float(CLAY_HOLD)
+    mr.inputs[2].default_value = float(CLAY_HOLD + CLAY_WARM)
+    mr.inputs[3].default_value = 1.0
+    mr.inputs[4].default_value = 0.0
+    link(ng, mr.outputs[0], go.inputs[0])
+    CLAY_GROUP = ng
+
+
+def clay_factor(nt):
+    g = N(nt, 'ShaderNodeGroup', (-150, 450))
+    g.node_tree = CLAY_GROUP
+    return g.outputs[0]
+
+
 def mat_surface(name, c1, c2=None, rough=0.6, metal=0.0, spec=0.5, nscale=1.0,
                 bump=0.0, coord='Object', veins=None, tint=False, emission=None,
-                haze=False, sheen=0.0, coat=0.0, detail=6.0):
+                haze=False, sheen=0.0, coat=0.0, detail=6.0, clay=True):
     """General procedural surface: noise-varied colour, roughness and bump,
-    optional marble veins, instance tint and driven emission."""
+    optional marble veins, instance tint, driven emission and the clay wave."""
     m, nt, out = new_material(name)
     b = N(nt, 'ShaderNodeBsdfPrincipled', (300, 0))
     set_in(b, 'Roughness', rough)
@@ -630,6 +678,8 @@ def mat_surface(name, c1, c2=None, rough=0.6, metal=0.0, spec=0.5, nscale=1.0,
     if tint:
         at = N(nt, 'ShaderNodeAttribute', (-450, 350), attribute_type='INSTANCER', attribute_name='col')
         col = mix_rgb(nt, 1.0, col, at.outputs['Color'], 'MULTIPLY', (-150, 250))
+    if clay:
+        col = mix_rgb(nt, clay_factor(nt), col, (*CLAY_COLOUR, 1.0), 'MIX', (0, 250))
     if isinstance(col, tuple):
         set_in(b, 'Base Color', col)
     else:
@@ -691,7 +741,7 @@ def mat_parchment():
     m, nt, out = new_material('parchment')
     tc = N(nt, 'ShaderNodeTexCoord', (-1300, 0))
     nz = N(nt, 'ShaderNodeTexNoise', (-1000, 200))
-    set_in(nz, 'Scale', 0.035)
+    set_in(nz, 'Scale', 0.14)
     set_in(nz, 'Detail', 8)
     link(nt, tc.outputs['Object'], nz.inputs['Vector'])
     fib = N(nt, 'ShaderNodeTexWave', (-1000, -100))
@@ -701,11 +751,11 @@ def mat_parchment():
     link(nt, tc.outputs['Object'], fib.inputs['Vector'])
     cr = N(nt, 'ShaderNodeValToRGB', (-700, 200))
     e = cr.color_ramp.elements
-    e[0].position, e[0].color = 0.25, (0.48, 0.37, 0.23, 1)
-    e[1].position, e[1].color = 0.75, (0.68, 0.58, 0.42, 1)
+    e[0].position, e[0].color = 0.2, (0.66, 0.57, 0.42, 1)
+    e[1].position, e[1].color = 0.8, (0.76, 0.68, 0.53, 1)
     link(nt, nz.outputs['Fac'], cr.inputs['Fac'])
     ff = math_node(nt, 'MULTIPLY', fib.outputs['Fac'], 0.08, (-700, -100))
-    col = mix_rgb(nt, ff, cr.outputs['Color'], (0.55, 0.43, 0.28, 1), 'MIX', (-450, 100))
+    col = mix_rgb(nt, ff, cr.outputs['Color'], (0.62, 0.52, 0.37, 1), 'MIX', (-450, 100))
     # radial vignette and soft edge (disc of radius ~175 m)
     vl = N(nt, 'ShaderNodeVectorMath', (-1000, -400), operation='LENGTH')
     link(nt, tc.outputs['Object'], vl.inputs[0])
@@ -755,8 +805,8 @@ def mat_terrain():
     link(nt, tc.outputs['Object'], nz.inputs['Vector'])
     sand = N(nt, 'ShaderNodeValToRGB', (-850, 300))
     e = sand.color_ramp.elements
-    e[0].position, e[0].color = 0.3, (0.34, 0.25, 0.16, 1)
-    e[1].position, e[1].color = 0.7, (0.50, 0.38, 0.25, 1)
+    e[0].position, e[0].color = 0.2, (0.40, 0.30, 0.20, 1)
+    e[1].position, e[1].color = 0.8, (0.47, 0.36, 0.24, 1)
     link(nt, nz.outputs['Fac'], sand.inputs['Fac'])
     rk = N(nt, 'ShaderNodeTexNoise', (-1100, -50))
     set_in(rk, 'Scale', 0.05)
@@ -868,6 +918,7 @@ def mat_city(name, c1, c2, glass=(0.05, 0.06, 0.07), floor_h=3.6, bay=3.2):
     at = N(nt, 'ShaderNodeAttribute', (-450, 500), attribute_type='INSTANCER', attribute_name='col')
     wall = mix_rgb(nt, 1.0, cr.outputs['Color'], at.outputs['Color'], 'MULTIPLY', (-250, 350))
     col = mix_rgb(nt, win, wall, (*glass, 1), 'MIX', (-50, 200))
+    col = mix_rgb(nt, clay_factor(nt), col, (*CLAY_COLOUR, 1.0), 'MIX', (100, 200))
     b = N(nt, 'ShaderNodeBsdfPrincipled', (300, 0))
     link(nt, col, b.inputs['Base Color'])
     rough = math_node(nt, 'MULTIPLY', win, -0.6, (-50, -100))
@@ -927,6 +978,7 @@ def mat_water():
 
 def build_materials():
     make_haze_group()
+    make_clay_group()
     mat_parchment()
     mat_ink('ink', (0.10, 0.06, 0.035), T['parchment_fade'])
     mat_ink('ink_light', (0.36, 0.17, 0.10), (T['parchment_fade'][0] - 0.3, T['parchment_fade'][1] - 0.2))
@@ -959,10 +1011,10 @@ def build_materials():
     S('metal_gray', (0.42, 0.43, 0.45), (0.55, 0.56, 0.58), rough=0.35, metal=0.8, nscale=2.0, haze=True)
     S('glass_dark', (0.03, 0.04, 0.05), None, rough=0.08, spec=0.8, haze=True)
     S('canopy', (0.88, 0.87, 0.84), None, rough=0.6, haze=True)
-    S('tunnel_dark', (0.01, 0.01, 0.012), None, rough=0.9,
+    S('tunnel_dark', (0.01, 0.01, 0.012), None, rough=0.9, clay=False,
       emission=((1.0, 0.8, 0.55), 1.2, 'exterior'))
     S('house', (0.42, 0.32, 0.22), (0.55, 0.43, 0.30), rough=0.9, nscale=0.8, bump=0.2, tint=True, haze=True)
-    S('figure', (0.85, 0.84, 0.80), None, rough=0.8, tint=True, sheen=0.3)
+    S('figure', (0.85, 0.84, 0.80), None, rough=0.8, tint=True, sheen=0.3, clay=False)
     mat_city('city', (0.70, 0.64, 0.55), (0.82, 0.78, 0.70))
     mat_city('city_tower', (0.62, 0.62, 0.62), (0.78, 0.78, 0.76), glass=(0.06, 0.08, 0.1), floor_h=4.0)
     mat_emit('lamp_warm', (1.0, 0.70, 0.40), 26.0, 'arcade', base=(0.55, 0.45, 0.3))
@@ -2602,104 +2654,264 @@ def build_camera(coll):
     return cam
 
 
-LABELS = [
-    (0.5, 3.7, 'ISLAMIC TRADITION', '01   Foundations',
-     "The House whose foundations Ibrahim and Isma'il raised,\nas the Qur'an recounts (2:127). Shown here without figures."),
-    (3.9, 6.3, 'DOCUMENTED HISTORY  ·  c. 610-634 CE', 'An open sanctuary',
-     "In the time of the Prophet Muhammad, peace be upon him, and\nAbu Bakr: an open space around the Kaaba, reached between\nhouses from several sides."),
-    (6.5, 8.9, 'c. 638 AND 647 CE', '02   The first enclosures',
+# Editorial overlay, in the manner of an architectural "study":
+#   top    - cream title band: kicker, serif title, subtitle
+#   lower  - caption chip: stage number, tradition/history tag, caption
+#   bottom - stage bar 01-04 with the current stage in bold and a progress line
+# Fonts: a serif / sans installed on the computer is used when found (no
+# fonts are downloaded); otherwise Blender's built-in font.
+
+STAGES = [(0.0, 6.0, 'Foundations'), (6.0, 12.0, 'Early sanctuary'),
+          (12.0, 20.0, 'Historic expansions'), (20.0, 32.0, 'Saudi expansions')]
+
+CAPTIONS = [   # start, end, stage number, tag, caption
+    (0.5, 3.7, '01', 'ISLAMIC TRADITION',
+     "The House whose foundations Ibrahim and Isma'il raised, as the\nQur'an recounts (2:127). Shown here without figures."),
+    (3.9, 6.3, '01', 'DOCUMENTED HISTORY  ·  c. 610-634 CE',
+     "In the time of the Prophet Muhammad, peace be upon him, and Abu Bakr:\nan open space around the Kaaba, reached between houses."),
+    (6.5, 8.9, '02', 'c. 638 AND 647 CE',
      "Caliph Umar sets a low wall around the courtyard; Caliph Uthman\nenlarges it and adds shaded colonnades (as reported)."),
-    (9.1, 11.8, 'c. 684 CE', 'A wider precinct',
-     "Abd Allah ibn al-Zubayr enlarges the courtyard again.\nThe centre around the Kaaba stays open."),
-    (12.0, 14.7, 'UMAYYAD ERA  ·  c. 692-715 CE', '03   Raised enclosure',
-     "Higher walls, teak roofs, and marble columns with restrained\nornament on the arches. Forms are approximate."),
-    (14.9, 17.1, 'ABBASID ERA  ·  754-785 CE', 'Ordered arcades',
+    (9.1, 11.8, '02', 'c. 684 CE',
+     "Abd Allah ibn al-Zubayr enlarges the precinct again.\nThe centre around the Kaaba stays open."),
+    (12.0, 14.7, '03', 'UMAYYAD ERA  ·  c. 692-715 CE',
+     "Higher walls, teak roofs and marble columns with restrained\nornament on the arches. Forms are approximate."),
+    (14.9, 17.1, '03', 'ABBASID ERA  ·  754-785 CE',
      "Al-Mansur extends the north and west sides; al-Mahdi orders\nthe colonnades around the Kaaba and adds minarets."),
-    (17.3, 19.9, 'OTTOMAN ERA  ·  1570s-1630s', 'Domed renewal',
-     "A domed arcade associated with Mimar Sinan; careful repairs\nfollow the flood of 1630. Dome count and spacing approximate."),
-    (20.1, 22.4, 'EARLY SAUDI ERA  ·  1920s-1970s', '04   A living sanctuary',
+    (17.3, 19.9, '03', 'OTTOMAN ERA  ·  1570s-1630s',
+     "A domed arcade associated with Mimar Sinan; careful repairs follow\nthe flood of 1630. Dome count and spacing approximate."),
+    (20.1, 22.4, '04', 'EARLY SAUDI ERA  ·  1920s-1970s',
      "Restoration and electric lighting, then the first expansion:\nmulti-level halls, an enclosed Mas'a, a wider Mataf, minarets."),
-    (22.6, 24.9, 'KING FAHD EXPANSION  ·  from 1988', 'The western wing',
+    (22.6, 24.9, '04', 'KING FAHD EXPANSION  ·  from 1988',
      "Multi-level halls, three domes, King Fahd Gate and two minarets,\nwith escalators, cooling and pale marble courtyards."),
-    (25.1, 27.9, 'KING ABDULLAH EXPANSION  ·  begun 2011', 'The northern expansion',
+    (25.1, 27.9, '04', 'KING ABDULLAH EXPANSION  ·  begun 2011',
      "Inaugurated in 2015 under King Salman, with work continuing\nafterwards: halls, terraces, bridges, tunnels and services."),
-    (28.4, 31.8, 'AL-MASJID AL-HARAM  ·  TODAY', '', ''),
+    (28.3, 31.9, '04', 'AL-MASJID AL-HARAM  ·  TODAY',
+     "A living sanctuary, grown outward over centuries\naround the Kaaba at its centre."),
 ]
-FOOTER = "Procedural, schematic reconstruction  ·  plan oriented to the Kaaba  ·  details approximate"
+KICKER = 'A STUDY IN FOUR STAGES'
+TITLE = 'Al-Masjid al-Haram.'
+SUBTITLE = 'Makkah  /  from the first line to the living sanctuary'
+FOOTER = 'Procedural, schematic reconstruction  ·  plan oriented to the Kaaba  ·  details approximate'
+
+# linear values chosen for the AgX view transform (it lifts darks)
+INK = (0.002, 0.0018, 0.0016)
+GREY = (0.028, 0.026, 0.024)
+ACCENT = (0.34, 0.075, 0.025)
+CREAM = (0.93, 0.90, 0.84)
+PANEL_GAIN = 2.1
+
+FONT_PATHS = {
+    'serif': ['C:/Windows/Fonts/georgiai.ttf', '/System/Library/Fonts/Supplemental/Georgia Italic.ttf',
+              '/Library/Fonts/Georgia Italic.ttf', '/usr/share/fonts/truetype/crosextra/Caladea-Italic.ttf',
+              '/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf',
+              'C:/Windows/Fonts/georgia.ttf', '/System/Library/Fonts/Supplemental/Georgia.ttf',
+              '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf', '/usr/share/fonts/truetype/freefont/FreeSerif.ttf'],
+    'sans': ['C:/Windows/Fonts/arial.ttf', '/System/Library/Fonts/Supplemental/Arial.ttf',
+             '/Library/Fonts/Arial.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+             '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/truetype/freefont/FreeSans.ttf'],
+    'bold': ['C:/Windows/Fonts/arialbd.ttf', '/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+             '/Library/Fonts/Arial Bold.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+             '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', '/usr/share/fonts/truetype/freefont/FreeSansBold.ttf'],
+}
+FONTS = {}
 
 
-def text_obj(name, body, size, mat, loc, cam, coll):
-    cu = bpy.data.curves.new(name, 'FONT')
-    cu.body = body
-    cu.size = size
-    cu.align_x = 'LEFT'
-    cu.align_y = 'TOP'
-    cu.space_line = 1.15
-    cu.materials.append(mat)
-    ob = bpy.data.objects.new(name, cu)
-    coll.objects.link(ob)
-    ob.parent = cam
-    ob.location = loc
+def load_fonts():
+    for kind, paths in FONT_PATHS.items():
+        FONTS[kind] = None
+        for pth in paths:
+            if os.path.exists(pth):
+                try:
+                    FONTS[kind] = bpy.data.fonts.load(pth, check_existing=True)
+                    break
+                except RuntimeError:
+                    continue
+
+
+def overlay_gain_group():
+    """Shared gain for every overlay colour, keyed against the scene
+    exposure so the cream panels stay the same tone into the evening."""
+    ng = bpy.data.node_groups.get('OverlayGain')
+    if ng:
+        return ng
+    ng = bpy.data.node_groups.new('OverlayGain', 'ShaderNodeTree')
+    ng.interface.new_socket('Gain', in_out='OUTPUT', socket_type='NodeSocketFloat')
+    go = N(ng, 'NodeGroupOutput', (300, 0))
+    v = N(ng, 'ShaderNodeValue', (0, 0))
+    v.name = 'Gain'
+    link(ng, v.outputs[0], go.inputs[0])
+    for sec, ev in EXPOSURE_KEYS:
+        v.outputs[0].default_value = 2.0 ** (-ev)
+        v.outputs[0].keyframe_insert('default_value', frame=F(sec))
+    return ng
+
+
+def mat_overlay(name, color, alpha=1.0, gradient=None, visible=False, gain=1.0):
+    """Flat overlay colour (emission x gain) with a keyed Fade value.
+    gradient=(power) fades alpha toward the bottom of the plane."""
+    m, nt, out = new_material(name)
+    g = N(nt, 'ShaderNodeGroup', (-400, 300))
+    g.node_tree = overlay_gain_group()
+    em = N(nt, 'ShaderNodeEmission', (200, 100))
+    set_in(em, 'Color', (*color, 1))
+    link(nt, math_node(nt, 'MULTIPLY', g.outputs[0], gain, (0, 250)), em.inputs['Strength'])
+    tr = N(nt, 'ShaderNodeBsdfTransparent', (200, -100))
+    val = N(nt, 'ShaderNodeValue', (-400, 0))
+    val.name = 'Fade'
+    val.outputs[0].default_value = 1.0 if visible else 0.0
+    a = math_node(nt, 'MULTIPLY', val.outputs[0], alpha, (0, 0))
+    if gradient:
+        tc = N(nt, 'ShaderNodeTexCoord', (-600, -300))
+        sp = N(nt, 'ShaderNodeSeparateXYZ', (-400, -300))
+        link(nt, tc.outputs['Generated'], sp.inputs[0])
+        gr = N(nt, 'ShaderNodeMapRange', (-200, -300), interpolation_type='SMOOTHSTEP')
+        link(nt, sp.outputs['Y'], gr.inputs[0])
+        gr.inputs[1].default_value = 0.0
+        gr.inputs[2].default_value = gradient
+        a = math_node(nt, 'MULTIPLY', a, gr.outputs[0], (100, -100))
+    mx = N(nt, 'ShaderNodeMixShader', (500, 0))
+    link(nt, a, mx.inputs[0])
+    link(nt, tr.outputs[0], mx.inputs[1])
+    link(nt, em.outputs[0], mx.inputs[2])
+    link(nt, mx.outputs[0], out.inputs['Surface'])
+    # depth-tested (dithered) transparency keeps text in front of its panel;
+    # blended sorting by object origin would not
+    for attr, val in (('surface_render_method', 'DITHERED'), ('blend_method', 'HASHED')):
+        try:
+            setattr(m, attr, val)
+        except (AttributeError, TypeError):
+            pass
+    return m
+
+
+def fade_keys(mat, t0, t1, d=0.35):
+    v = mat.node_tree.nodes['Fade'].outputs[0]
+    pts_ = [(F(max(0.0, t0 - 0.01)), 0.0), (F(t0 + d), 1.0)]
+    if t1 < DURATION:
+        pts_ += [(F(t1 - d), 1.0), (F(t1), 0.0)]
+    key_socket(v, pts_)
+
+
+OVERLAY_D = 2.0
+
+
+def no_shading(ob):
     for attr in ('visible_shadow', 'visible_diffuse', 'visible_glossy', 'visible_transmission',
                  'visible_volume_scatter'):
         try:
             setattr(ob, attr, False)
         except AttributeError:
             pass
+
+
+def text_obj(name, body, size, mat, loc, cam, coll, font='sans', align='LEFT', layer=0):
+    cu = bpy.data.curves.new(name, 'FONT')
+    cu.body = body
+    cu.size = size
+    cu.align_x = align
+    cu.align_y = 'TOP'
+    cu.space_line = 1.18
+    if FONTS.get(font):
+        cu.font = FONTS[font]
+    cu.materials.append(mat)
+    ob = bpy.data.objects.new(name, cu)
+    coll.objects.link(ob)
+    ob.parent = cam
+    ob.location = (loc[0], loc[1], -OVERLAY_D + 0.002 * (layer + 1))
+    no_shading(ob)
     return ob
 
 
-def fade_keys(mat, t0, t1, d=0.45):
-    v = mat.node_tree.nodes['Fade'].outputs[0]
-    key_socket(v, [(F(max(0, t0 - 0.01)), 0.0), (F(t0 + d), 1.0), (F(t1 - d), 1.0), (F(t1), 0.0)])
+def panel(name, x0, x1, y0, y1, mat, cam, coll, layer=0):
+    m = MB(name)
+    m.add([(x0, y0, 0), (x1, y0, 0), (x1, y1, 0), (x0, y1, 0)], [(0, 1, 2, 3)], mat.name)
+    ob = m.build(coll, reveal=False)
+    ob.parent = cam
+    ob.location = (0, 0, -OVERLAY_D + 0.002 * layer - 0.004)
+    no_shading(ob)
+    return ob
 
 
 def build_labels(cam, coll):
-    D = 2.0
-    half_h = D * 12.0 / CAM_LENS
-    half_w = half_h * RES_X / RES_Y
-    x = -half_w + 0.08
-    ytop = half_h - 0.085
-    # soft dark gradient behind the titles for legibility
-    m = MB('Label_Shade')
-    hw, y0, y1 = half_w * 1.05, half_h * 1.05, half_h * 0.35
-    m.add([(-hw, y1, 0), (hw, y1, 0), (hw, y0, 0), (-hw, y0, 0)], [(0, 1, 2, 3)], 'label_shade')
-    mat, nt, out = new_material('label_shade')
-    tc = N(nt, 'ShaderNodeTexCoord', (-600, 0))
-    sp = N(nt, 'ShaderNodeSeparateXYZ', (-400, 0))
-    link(nt, tc.outputs['Generated'], sp.inputs[0])
-    a = math_node(nt, 'POWER', sp.outputs['Y'], 1.6, (-200, 0))
-    val = N(nt, 'ShaderNodeValue', (-200, -200))
-    val.name = 'Fade'
-    a = math_node(nt, 'MULTIPLY', a, val.outputs[0], (0, 0))
-    a = math_node(nt, 'MULTIPLY', a, 0.72, (150, 0))
-    tr = N(nt, 'ShaderNodeBsdfTransparent', (150, -200))
-    em = N(nt, 'ShaderNodeEmission', (150, -350))
-    set_in(em, 'Color', (0, 0, 0, 1))
-    mx = N(nt, 'ShaderNodeMixShader', (400, 0))
-    link(nt, a, mx.inputs[0])
-    link(nt, tr.outputs[0], mx.inputs[1])
-    link(nt, em.outputs[0], mx.inputs[2])
-    link(nt, mx.outputs[0], out.inputs['Surface'])
-    set_blend(mat)
-    key_socket(val.outputs[0], [(F(0), 0.0), (F(0.6), 1.0), (F(31.2), 1.0), (F(32), 0.6)])
-    sh = m.build(coll, reveal=False)
-    sh.parent = cam
-    sh.location = (0, 0, -D - 0.02)
-    sh.visible_shadow = False
-    for i, (t0, t1, tag, title, sub) in enumerate(LABELS):
-        mt = mat_fade(f'label_tag_{i}', (0.93, 0.76, 0.48), 1.5, start_visible=False)
-        mb_ = mat_fade(f'label_body_{i}', (0.96, 0.93, 0.87), 1.5, start_visible=False)
-        fade_keys(mt, t0, t1)
-        fade_keys(mb_, t0, t1)
-        text_obj(f'Label_{i}_tag', tag, 0.026, mt, (x, ytop, -D), cam, coll)
-        if title:
-            text_obj(f'Label_{i}_title', title, 0.056, mb_, (x, ytop - 0.045, -D), cam, coll)
-        if sub:
-            text_obj(f'Label_{i}_sub', sub, 0.0285, mb_, (x, ytop - 0.125, -D), cam, coll)
-    mf = mat_fade('label_footer', (0.92, 0.9, 0.85), 1.1, alpha=0.75, start_visible=False)
-    fade_keys(mf, 0.4, 31.9, 0.6)
-    text_obj('Footer', FOOTER, 0.019, mf, (x, -half_h + 0.07, -D), cam, coll)
+    load_fonts()
+    hh = OVERLAY_D * 12.0 / CAM_LENS          # half height of the frame at the overlay plane
+    hw = hh * RES_X / RES_Y
+    mx = 0.055                                  # side margin
+    L, R = -hw + mx, hw - mx
+    show = 0.3
+
+    # --- top title band -----------------------------------------------------
+    band = mat_overlay('ov_band', CREAM, alpha=0.96, gain=PANEL_GAIN)
+    fade_keys(band, show, DURATION)
+    panel('Overlay_Band', -hw * 1.02, hw * 1.02, hh * 0.755, hh * 1.02, band, cam, coll, 0)
+    grey = mat_overlay('ov_grey', GREY)
+    ink = mat_overlay('ov_ink', INK)
+    fade_keys(grey, show, DURATION)
+    fade_keys(ink, show, DURATION)
+    top = hh - 0.06
+    text_obj('Ov_Kicker', KICKER, 0.021, grey, (L, top), cam, coll, 'sans', layer=1)
+    text_obj('Ov_Title', TITLE, 0.082, ink, (L, top - 0.03), cam, coll, 'serif', layer=1)
+    text_obj('Ov_Subtitle', SUBTITLE, 0.022, grey, (L, top - 0.125), cam, coll, 'sans', layer=1)
+
+    # --- bottom stage bar ---------------------------------------------------
+    py0, py1 = -hh + 0.05, -hh + 0.205
+    bar = mat_overlay('ov_bar', CREAM, alpha=0.95, gain=PANEL_GAIN)
+    fade_keys(bar, show, DURATION)
+    panel('Overlay_StageBar', L, R, py0, py1, bar, cam, coll, 0)
+    colw = (R - L - 0.06) / 4
+    for i, (t0, t1, nm) in enumerate(STAGES):
+        x = L + 0.03 + i * colw
+        num = mat_overlay(f'ov_stage_num_{i}', GREY)
+        fade_keys(num, show, DURATION)
+        text_obj(f'Ov_StageNum_{i}', f'0{i + 1}', 0.017, num, (x, py1 - 0.03), cam, coll, layer=1)
+        off = mat_overlay(f'ov_stage_off_{i}', GREY)
+        on = mat_overlay(f'ov_stage_on_{i}', INK)
+        # inactive name is shown outside the stage, bold name during it
+        v = off.node_tree.nodes['Fade'].outputs[0]
+        kv = [(F(0), 0.0), (F(show + 0.35), 1.0)]
+        if t0 > 0:
+            kv += [(F(t0 - 0.2), 1.0), (F(t0 + 0.2), 0.0)]
+        if t1 < DURATION:
+            kv += [(F(t1 - 0.2), 0.0), (F(t1 + 0.2), 1.0)]
+        key_socket(v, sorted(kv))
+        fade_keys(on, max(show, t0 - 0.2), t1 + 0.2 if t1 < DURATION else DURATION, 0.4)
+        text_obj(f'Ov_StageOff_{i}', nm, 0.024, off, (x, py1 - 0.058), cam, coll, 'sans', layer=1)
+        text_obj(f'Ov_StageOn_{i}', nm, 0.024, on, (x, py1 - 0.058), cam, coll, 'bold', layer=2)
+    # progress line: grey track + ink line growing with the timeline
+    track = mat_overlay('ov_track', (0.30, 0.29, 0.27))
+    fade_keys(track, show, DURATION)
+    ly = py1 - 0.112
+    panel('Overlay_Track', L + 0.03, R - 0.03, ly, ly + 0.003, track, cam, coll, 1)
+    prog = mat_overlay('ov_progress', INK)
+    fade_keys(prog, show, DURATION)
+    pr = panel('Overlay_Progress', 0.0, R - L - 0.06, ly - 0.0005, ly + 0.0035, prog, cam, coll, 2)
+    pr.location.x = L + 0.03
+    pr.scale.x = 0.001
+    pr.keyframe_insert('scale', index=0, frame=1)
+    pr.scale.x = 1.0
+    pr.keyframe_insert('scale', index=0, frame=int(DURATION * FPS))
+    for fc in iter_fcurves(pr):
+        for kp in fc.keyframe_points:
+            kp.interpolation = 'LINEAR'
+    foot = mat_overlay('ov_footer', GREY, alpha=0.85)
+    fade_keys(foot, show, DURATION)
+    text_obj('Ov_Footer', FOOTER, 0.0155, foot, (L + 0.03, ly - 0.014), cam, coll, 'sans', layer=1)
+
+    # --- caption chip (one per moment) ---------------------------------------
+    cy1 = py1 + 0.15
+    cy0 = py1 + 0.025
+    chip = mat_overlay('ov_chip', CREAM, alpha=0.95, gain=PANEL_GAIN)
+    fade_keys(chip, CAPTIONS[0][0], DURATION)
+    panel('Overlay_Chip', L, R, cy0, cy1, chip, cam, coll, 0)
+    for i, (t0, t1, num, tag, cap) in enumerate(CAPTIONS):
+        acc = mat_overlay(f'ov_chip_num_{i}', ACCENT)
+        tg = mat_overlay(f'ov_chip_tag_{i}', GREY)
+        tx = mat_overlay(f'ov_chip_text_{i}', INK)
+        for mm in (acc, tg, tx):
+            fade_keys(mm, t0, t1 if i < len(CAPTIONS) - 1 else DURATION)
+        text_obj(f'Ov_ChipNum_{i}', num, 0.06, acc, (L + 0.03, cy1 - 0.028), cam, coll, 'serif', layer=1)
+        text_obj(f'Ov_ChipTag_{i}', tag, 0.017, tg, (L + 0.16, cy1 - 0.026), cam, coll, 'sans', layer=1)
+        text_obj(f'Ov_ChipText_{i}', cap, 0.0235, tx, (L + 0.16, cy1 - 0.055), cam, coll, 'sans', layer=1)
 
 
 # =============================================================================
@@ -2773,7 +2985,7 @@ def setup_render(args):
                 continue
     except TypeError:
         vs.view_transform = 'Filmic'
-    for sec, ev in ((0, -0.3), (22.0, -0.3), (27.0, 0.2), (30.0, 0.7), (32, 0.85)):
+    for sec, ev in EXPOSURE_KEYS:
         vs.exposure = ev
         vs.keyframe_insert('exposure', frame=F(sec))
     r.film_transparent = False
