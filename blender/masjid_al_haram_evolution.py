@@ -2990,7 +2990,10 @@ def setup_render(args):
         vs.keyframe_insert('exposure', frame=F(sec))
     r.film_transparent = False
     r.use_motion_blur = False
-    out = args.output or os.path.join(os.getcwd(), 'masjid_al_haram_render', 'masjid_al_haram.mp4')
+    # Inside the Blender window the working folder can be read-only (e.g. Program
+    # Files), so default to a folder in the user's home directory there.
+    base_dir = os.getcwd() if bpy.app.background else os.path.expanduser('~')
+    out = args.output or os.path.join(base_dir, 'masjid_al_haram_render', 'masjid_al_haram.mp4')
     r.filepath = out
     try:
         r.image_settings.media_type = 'VIDEO'
