@@ -7,10 +7,15 @@ al-Masjid al-Haram around the Kaaba, animated over 32 seconds in Blender.
 
 Everything is generated in this file: terrain, architecture, materials
 (procedural shader nodes only, no image textures), crowds, lights, sky,
-labels, camera and animation. No external models, images or assets.
+labels, camera and animation. No external models or images are used. The
+footprints of today's mosque come from OpenStreetMap (embedded below as
+plain coordinates; (c) OpenStreetMap contributors, ODbL 1.0); nothing is
+downloaded when the script runs.
 
-HOW TO RUN (Blender 4.2 LTS - 4.5 LTS; 5.x is handled where the API changed)
+HOW TO RUN (Blender 4.2 LTS - 5.0; tested with 4.2, 4.5 and 5.0)
 -------------------------------------------------------------------------
+  Inside Blender: Scripting tab > Open > this file > Run Script.
+
   Build the scene, save a .blend and render the 32 s MP4:
       blender --background --python masjid_al_haram_evolution.py -- --render
 
@@ -37,10 +42,11 @@ HISTORICAL AND RELIGIOUS CARE
 * No inscriptions or Arabic calligraphy are drawn. The kiswa band is plain.
 * On-screen labels separate Islamic tradition from documented history, and
   say where the forms are approximate.
-* The plan is schematic: it is oriented to the Kaaba's walls (the Kaaba's
-  door wall faces +X, the Hijr Isma'il side faces +Y; "north" in this file
-  means +Y). Dimensions follow published approximate figures where known;
-  everything else is a restrained approximation, not a survey.
+* The plan is oriented to the Kaaba's walls: the door wall faces +X (about
+  62 degrees east of true north), the Hijr Isma'il side faces +Y. The modern
+  outline follows OpenStreetMap; the historic enclosures, heights, the split
+  of the outline into expansion phases, minaret positions and the clock
+  tower massing are restrained approximations, not a survey.
 
 CODE LAYOUT
 -----------
@@ -117,7 +123,7 @@ T = dict(
     fahd_wing=(22.5, 23.8), fahd_gate=(23.4, 24.6), fahd_domes=(23.6, 24.2),
     fahd_plaza=(23.9, 24.6), fahd_services=(24.2, 24.8),
     abd_wing=(25.1, 26.6), abd_minarets=(26.0, 27.0), abd_plaza=(26.2, 26.8),
-    abd_services=(26.4, 27.4),
+    abd_services=(26.4, 27.4), clock=(25.3, 26.9),
     city=(20.8, 27.2),
     mataf_crowd=(25.4, 26.6), prayer_crowd=(25.8, 28.0),
 )
@@ -128,14 +134,78 @@ ROUTE_ANGLES = [12, 78, 138, 192, 252, 318]        # early access routes (degree
 H_RECT = (-66.0, 62.0, -84.0, 82.0)                # final Abbasid/Ottoman wall lines
 H_DEPTH = 13.0
 COURT = (H_RECT[0] + H_DEPTH, H_RECT[1] - H_DEPTH, H_RECT[2] + H_DEPTH, H_RECT[3] - H_DEPTH)
-SAUDI_OUT = (-108.0, 84.0, -124.0, 124.0)
-SAUDI_IN = (-68.0, 64.0, -86.0, 84.0)
-MASA = (84.0, 106.0, -150.0, 210.0)
-MASA2 = (84.0, 128.0, -160.0, 230.0)
-FAHD = (-190.0, -108.0, -112.0, 104.0)
-ABD = (-150.0, 130.0, 124.0, 330.0)
-ABD_HIGH = (-80.0, 60.0, 180.0, 300.0)
+SAUDI_IN = (-68.0, 64.0, -86.0, 84.0)              # courtyard opening of the Saudi halls
 MATAF_R = 44.0
+
+# Real plan outlines from OpenStreetMap (c) OpenStreetMap contributors, ODbL
+# 1.0 (openstreetmap.org/copyright): relation 1472531, "Al-Masjid al-Haram".
+# Converted to metres around the Kaaba, simplified to 0.8 m and rotated into
+# the plan frame used throughout this file (+X = the Kaaba's door wall, which
+# faces about 62 degrees east of north; +Y = the Hijr side). Only footprints:
+# heights and internal divisions below are approximations.
+OSM_MAIN = [
+    (-253.1, 42.5), (-250.1, 17), (-256.6, 8.8), (-256.1, 5.7), (-261.8, 5.6), (-265, 1.6),
+    (-261.2, -37.3), (-257.1, -40.5), (-251.8, -39.7), (-251.6, -43.3), (-244.6, -49),
+    (-242.3, -75.9), (-202, -109.5), (-165.1, -106.1), (-164.6, -111.2), (-172.3, -111.9),
+    (-173.7, -113.9), (-173.1, -122.5), (-170.7, -124.6), (-150.6, -122.9), (-148.6, -120.3),
+    (-149.6, -112), (-151.6, -110), (-157.5, -110.5), (-158.1, -105.4), (-127.4, -103.1),
+    (-123.7, -104.3), (-123, -110.6), (-92.2, -135.9), (-88.1, -136.1), (-85.1, -134.1),
+    (-74.2, -138.9), (-75.3, -142.4), (-38.8, -153.7), (-36.2, -146.9), (-26.4, -145.9),
+    (-26.1, -149.2), (23.6, -144.3), (23.1, -139.3), (40.1, -137.9), (43.6, -135.6),
+    (45.5, -141.2), (50.3, -143), (55.6, -139), (63.6, -145.5), (74.9, -148.4), (84.4, -148.3),
+    (94.8, -142.6), (100.4, -134.6), (106, -120.7), (110.8, -123), (131.3, -69.4),
+    (145.9, -75.5), (159.3, -41.5), (144.3, -35.7), (173.2, 37.3), (177.7, 35.3),
+    (196.8, 83.4), (210.1, 119.4), (205.2, 121.2), (224.6, 171.6), (239.3, 164.9),
+    (252.6, 199.8), (248.3, 201.7), (260.1, 232.3), (252.5, 235.6), (254.2, 239.9),
+    (207.3, 258.2), (205.2, 253.8), (197, 257), (184.5, 225.2), (181.4, 226.4), (168.3, 192.8),
+    (183.9, 187.6), (163.9, 137.4), (150, 142.8), (137.4, 110.1), (152, 103.8), (148.9, 95),
+    (138.1, 99.5), (140.5, 105.9), (89.3, 148.8), (81, 161.3), (20.9, 178.8), (-55.3, 172.1),
+    (-111.2, 143.8), (-118, 130.6), (-145.6, 96.8), (-145.1, 91.5), (-148.2, 89),
+    (-175.8, 86.6), (-176.3, 91), (-168.7, 93.3), (-170.5, 103.2), (-172.4, 104.9),
+    (-192.1, 103.1), (-193.8, 101), (-192.8, 90.8), (-182.7, 90.3), (-182.4, 86),
+    (-219.2, 82.8),
+]
+OSM_COURT = [
+    (-66.4, -38.3), (-31.5, -67), (14.2, -62.4), (16.3, -83.2), (47.8, -50.1), (80.7, 34.5),
+    (78.3, 64.1), (65.6, 48.8), (30.2, 78.7), (-44.7, 71.4), (-72.6, 36.6),
+]
+OSM_NORTH_IN = [
+    (-268, 292.2), (-260.6, 283.3), (-265.1, 279.8), (-265.8, 272.9), (-261.4, 267.6),
+    (-254.6, 266.9), (-251.1, 269.6), (-230.7, 245.3), (-232.8, 243.6), (-218.2, 226.6),
+    (-216.3, 228.3), (-178.6, 184.6), (-180.7, 182.9), (-173.5, 174.3), (-166.1, 165.9),
+    (-163.9, 167.6), (-143, 143.6), (-138.6, 147.1), (-134.5, 144.9), (-118.8, 158.1),
+    (-120.7, 162.8), (-118.3, 164.7), (-81.8, 185.8), (-78, 183.1), (-59.6, 189.6),
+    (-59.1, 194.1), (-50.7, 196.8), (-39, 199.2), (-33.9, 199.6), (-33.2, 197.2),
+    (-4.3, 200.5), (-3.9, 202.8), (20.3, 201.7), (21.5, 197.7), (41.2, 194.5), (43.9, 198.2),
+    (46.7, 197.5), (86.9, 182.7), (86.1, 177.8), (103.7, 167.8), (107.4, 170.9),
+    (112.4, 167.9), (128.2, 195.3), (130.4, 194.3), (136, 204.1), (141.2, 213.6),
+    (139.1, 214.7), (185.4, 296.9), (191.7, 293.7), (207.2, 318.4), (205.1, 325),
+    (199.9, 327.8), (205.5, 337.5), (180.5, 351.5), (170.9, 333.6), (133.2, 349.6),
+    (72.6, 369.8), (76.2, 387.8), (50.3, 392.2), (48.4, 378.3), (-3.2, 373.2), (-3.8, 378.9),
+    (-9.3, 383.1), (-13.3, 382.8), (-13.8, 386.7), (-64.1, 382.3), (-63.6, 378.1),
+    (-67.4, 377.7), (-71.6, 372.3), (-70.9, 366.6), (-121.6, 362), (-126.8, 374.7),
+    (-130.2, 373.8), (-151.5, 366.9), (-145.1, 349.1), (-200.4, 317.8), (-199.8, 316.5),
+    (-233.6, 295.8), (-246.6, 310.7),
+]
+OSM_NORTH_OUT = [
+    (-404.5, 560.8), (-392, 542.2), (-400.5, 536.5), (-367.6, 492.6), (-401.5, 461.1),
+    (-380.7, 436.2), (-385.4, 431.4), (-339.7, 376.7), (-303.3, 405.7), (-312, 416.9),
+    (-284.7, 435.6), (-279.7, 429), (-266.4, 437.1), (-286.4, 469.5), (-260.7, 484.7),
+    (-240.5, 449.7), (-224.2, 459), (-229, 467.1), (-202, 480), (-196.1, 466.5),
+    (-153.5, 481.5), (-160.2, 502.9), (-148, 507.2), (-147.2, 504.4), (-129.7, 509.8),
+    (-130.8, 513), (-117.1, 516.5), (-116.5, 513.4), (-92.7, 518.7), (-93.4, 522.1),
+    (-81.8, 523.4), (-79.6, 513.3), (-71.9, 514.1), (-77.4, 554.9), (-62.2, 556.4),
+    (-58.6, 551.8), (-55.1, 551.7), (-53.6, 545.7), (-44.2, 546.4), (-44.2, 551.9),
+    (-40.3, 552.4), (-37.7, 558.3), (-23.4, 559.2), (-19, 518.2), (-11.7, 517.9),
+    (-12.2, 528.6), (-0.2, 529), (0.4, 525.8), (17.9, 525.3), (18.4, 529), (36.8, 528.6),
+    (38, 525.3), (60.2, 522.2), (58.2, 497.1), (87.7, 491.9), (99.3, 490.5), (102.1, 514.7),
+    (140.9, 505.3), (139.1, 498.9), (147.9, 496.4), (158.7, 531.5), (194.4, 519.3),
+    (183.8, 483.6), (191.7, 479.8), (194.8, 487.1), (234.8, 468.5), (224.5, 449.4),
+    (264.9, 426.3), (278.3, 449.4), (269.6, 453.6), (286.1, 482.3), (304.2, 471.8),
+    (335.3, 520.3), (315, 532), (338.2, 574), (279.8, 603.3), (287, 623), (195, 659.4),
+    (95.1, 681.4), (5.3, 688.3), (-61.2, 688.3), (-161.4, 668.9), (-264, 641.2),
+    (-341.7, 599.6),
+]
 
 random.seed(SEED)
 
@@ -155,6 +225,178 @@ def clamp01(x):
 
 def in_rect(x, y, r, m=0.0):
     return (r[0] - m) <= x <= (r[1] + m) and (r[2] - m) <= y <= (r[3] + m)
+
+
+# ---- polygon helpers -------------------------------------------------------
+
+def poly_area(p):
+    return 0.5 * sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1]
+                     for i in range(len(p)))
+
+
+def ccw(p):
+    """The polygon with counter-clockwise winding."""
+    return list(p) if poly_area(p) > 0 else list(reversed(p))
+
+
+def poly_centroid(p):
+    a = poly_area(p)
+    cx = cy = 0.0
+    for i in range(len(p)):
+        x0, y0 = p[i]
+        x1, y1 = p[(i + 1) % len(p)]
+        k = x0 * y1 - x1 * y0
+        cx += (x0 + x1) * k
+        cy += (y0 + y1) * k
+    return (cx / (6 * a), cy / (6 * a))
+
+
+def poly_bbox(p, m=0.0):
+    xs, ys = [q[0] for q in p], [q[1] for q in p]
+    return (min(xs) - m, max(xs) + m, min(ys) - m, max(ys) + m)
+
+
+def in_poly(x, y, p):
+    inside = False
+    j = len(p) - 1
+    for i in range(len(p)):
+        xi, yi = p[i]
+        xj, yj = p[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def dist_to_poly(x, y, p):
+    best = 1e18
+    for i in range(len(p)):
+        (x0, y0), (x1, y1) = p[i], p[(i + 1) % len(p)]
+        dx, dy = x1 - x0, y1 - y0
+        L2 = dx * dx + dy * dy or 1e-9
+        t = clamp01(((x - x0) * dx + (y - y0) * dy) / L2)
+        best = min(best, math.hypot(x - x0 - t * dx, y - y0 - t * dy))
+    return best
+
+
+def convex_hull(points):
+    pts_ = sorted(set(points))
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lower, upper = [], []
+    for q in pts_:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], q) <= 0:
+            lower.pop()
+        lower.append(q)
+    for q in reversed(pts_):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], q) <= 0:
+            upper.pop()
+        upper.append(q)
+    return lower[:-1] + upper[:-1]
+
+
+def rect_poly(r):
+    x0, x1, y0, y1 = r
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
+def in_zone(x, y, z, m=0.0):
+    """z is a rectangle (x0, x1, y0, y1) or a polygon (list of points)."""
+    if len(z) == 4 and not isinstance(z[0], (tuple, list)):
+        return in_rect(x, y, z, m)
+    b = poly_bbox(z, m)
+    if not (b[0] <= x <= b[1] and b[2] <= y <= b[3]):
+        return False
+    return in_poly(x, y, z) or (m > 0 and dist_to_poly(x, y, z) < m)
+
+
+def edge_point(p, i, u, out=0.0):
+    """Point at fraction u along edge i of a ccw polygon, pushed `out` metres
+    outward; also returns the edge direction angle."""
+    (x0, y0), (x1, y1) = p[i % len(p)], p[(i + 1) % len(p)]
+    L = math.hypot(x1 - x0, y1 - y0) or 1e-9
+    dx, dy = (x1 - x0) / L, (y1 - y0) / L
+    return (x0 + dx * u * L + dy * out, y0 + dy * u * L - dx * out), math.atan2(dy, dx)
+
+
+class PolyMask:
+    """Fast lookup of which zone a point is in (rasterised on a grid)."""
+
+    def __init__(self, zones, cell=2.0):
+        self.cell = cell
+        allp = [q for (poly, _) in zones for q in poly]
+        self.x0, x1, self.y0, y1 = poly_bbox(allp, 4)
+        self.nx = int((x1 - self.x0) / cell) + 1
+        self.ny = int((y1 - self.y0) / cell) + 1
+        self.grid = [[None] * self.nx for _ in range(self.ny)]
+        for (poly, val) in reversed(zones):        # earlier zones win
+            for j in range(self.ny):
+                y = self.y0 + (j + 0.5) * cell
+                xs = []
+                for i in range(len(poly)):
+                    (xa, ya), (xb, yb) = poly[i], poly[(i + 1) % len(poly)]
+                    if (ya > y) != (yb > y):
+                        xs.append(xa + (y - ya) * (xb - xa) / (yb - ya))
+                xs.sort()
+                row = self.grid[j]
+                for k in range(0, len(xs) - 1, 2):
+                    i0 = max(0, int((xs[k] - self.x0) / cell + 0.5))
+                    i1 = min(self.nx, int((xs[k + 1] - self.x0) / cell + 0.5))
+                    for i in range(i0, i1):
+                        row[i] = val
+
+    def get(self, x, y):
+        i, j = int((x - self.x0) / self.cell), int((y - self.y0) / self.cell)
+        if 0 <= i < self.nx and 0 <= j < self.ny:
+            return self.grid[j][i]
+        return None
+
+
+# ---- parts of the plan, split from the outline (era boundaries approximate) --
+M_ = OSM_MAIN
+FAHD_POLY = ccw(M_[86:] + M_[:27])                          # western King Fahd wing
+MASA_POLY = ccw(M_[47:77] + [(60.0, -115.0)])                # Safa-Marwa gallery
+SAUDI1_POLY = ccw(M_[26:48] + [(60.0, -115.0)] + M_[76:87])  # first Saudi building
+NORTH_IN = ccw(OSM_NORTH_IN)
+NORTH_OUT = ccw(OSM_NORTH_OUT)
+NORTH_HULL = ccw(convex_hull(NORTH_IN + NORTH_OUT + M_[81:87]))   # northern plazas
+ALL_HARAM = ccw(convex_hull(M_ + NORTH_IN + NORTH_OUT))
+
+# Abraj al-Bait (clock tower complex, completed 2012), about 400 m south of
+# the Kaaba; its axes follow true north (= 28 degrees clockwise in this plan).
+CLOCK_C = (-186.0, -351.0)
+CLOCK_ROT = math.radians(-28.0)
+
+
+def clock_xy(u, v):
+    c, s = math.cos(CLOCK_ROT), math.sin(CLOCK_ROT)
+    return (CLOCK_C[0] + u * c - v * s, CLOCK_C[1] + u * s + v * c)
+
+
+CLOCK_PODIUM = [clock_xy(u, v) for (u, v) in ((-120, -85), (120, -85), (120, 70), (-120, 70))]
+SOUTH_PLAZA = ccw([M_[12], M_[28], M_[33], M_[37], M_[47], (110, -175), clock_xy(120, 70),
+                   clock_xy(-120, 70), (-250, -200)])
+WEST_PLAZA = ccw([(-335, -165), (-240, -165), (-240, 150), (-335, 150)])
+
+# The thirteen minarets of today, grouped by the gates they mark (positions
+# approximate, derived from the outline).
+def _minarets():
+    p = OSM_MAIN
+    out = {}
+    out['fahd'] = [edge_point(p, 5, 0.12, 5.0)[0], edge_point(p, 5, 0.88, 5.0)[0]]
+    out['wings'] = [poly_centroid(p[14:24]), poly_centroid(p[89:99])]
+    out['abdulaziz'] = [edge_point(p, 28, 0.0, 4.0)[0], edge_point(p, 33, 0.0, 4.0)[0]]
+    out['fath'] = [edge_point(p, 83, 0.22, 5.0)[0], edge_point(p, 83, 0.78, 5.0)[0]]
+    out['safa'] = [edge_point(p, 48, 0.2, 5.0)[0]]
+    out['salam'] = [edge_point(p, 80, 0.15, 5.0)[0], edge_point(p, 80, 0.85, 5.0)[0]]
+    q = NORTH_OUT
+    i = max(range(len(q)), key=lambda k: q[k][1] + q[(k + 1) % len(q)][1])
+    out['abdullah'] = [edge_point(q, i, 0.1, 5.0)[0], edge_point(q, i, 0.9, 5.0)[0]]
+    return out
+
+
+MINARETS = _minarets()
 
 
 # =============================================================================
@@ -1016,12 +1258,16 @@ def build_materials():
     S('figure', (0.85, 0.84, 0.80), None, rough=0.8, tint=True, sheen=0.3, clay=False)
     mat_city('city', (0.70, 0.64, 0.55), (0.82, 0.78, 0.70))
     mat_city('city_tower', (0.62, 0.62, 0.62), (0.78, 0.78, 0.76), glass=(0.06, 0.08, 0.1), floor_h=4.0)
+    mat_city('clock_stone', (0.72, 0.64, 0.50), (0.84, 0.77, 0.63), glass=(0.12, 0.13, 0.12), floor_h=4.4,
+             bay=4.0)
     mat_emit('lamp_warm', (1.0, 0.70, 0.40), 26.0, 'arcade', base=(0.55, 0.45, 0.3))
     mat_emit('lamp_electric', (1.0, 0.80, 0.55), 22.0, 'electric', base=(0.7, 0.68, 0.62))
     mat_emit('lamp_plaza', (1.0, 0.82, 0.60), 30.0, 'exterior', base=(0.75, 0.74, 0.70))
     mat_emit('led_strip', (1.0, 0.86, 0.68), 14.0, 'led', base=(0.6, 0.6, 0.6))
     mat_emit('minaret_light', (1.0, 0.88, 0.70), 22.0, 'minaret', base=(0.75, 0.73, 0.68))
     mat_emit('column_fixture', (1.0, 0.80, 0.55), 18.0, 'arcade', base=(0.5, 0.48, 0.45))
+    mat_emit('clock_face', (0.92, 0.96, 1.0), 5.0, 'city', base=(0.86, 0.86, 0.83))
+    S('clock_hand', (0.03, 0.03, 0.035), None, rough=0.4, haze=True)
     mat_emit('tawaf_light', (1.0, 0.88, 0.66), 4.0, 'tawaf', base=(0.9, 0.85, 0.75))
 
 
@@ -1681,14 +1927,15 @@ CLEAR = [
     (11.9, 12.3, [(-47, 47, -55, 55)]),                             # Umayyad
     (14.6, 15.2, [(-69, 47, -55, 85)]),                             # al-Mansur
     (15.8, 16.4, [(-69, 65, -87, 85)]),                             # al-Mahdi
-    (20.2, 21.0, [(-110, 86, -126, 126), (84, 108, -152, 212), (-125, 125, -180, -124)]),   # early Saudi
-    (22.3, 23.0, [(-200, -106, -122, 112), (-294, -194, -152, 152), (-202, -106, -172, -118)]),  # King Fahd
-    (24.8, 25.4, [(-162, 137, 120, 342), (-202, 182, 330, 452), (84, 132, -162, 232),
-                  (-142, 122, 440, 505), (-132, 132, 505, 592), (183, 292, 178, 332)]),        # King Abdullah
+    (20.2, 21.0, [SAUDI1_POLY, MASA_POLY, SOUTH_PLAZA]),                    # early Saudi
+    (22.3, 23.0, [FAHD_POLY, WEST_PLAZA]),                                  # King Fahd
+    (24.8, 25.4, [NORTH_HULL, CLOCK_PODIUM, (285, 380, 95, 290)]),          # King Abdullah
 ]
-MODERN_ZONES = [r for (_, _, rs) in CLEAR[6:] for r in rs] + [
+MODERN_ZONES = [z for (_, _, zs) in CLEAR[6:] for z in zs] + [
+    ALL_HARAM,
     (-480, -360, -340, -260),       # cooling plant
     (150, 340, -350, -185),         # tower cluster
+    (-40, 60, 690, 820),            # bus terminal
 ]
 
 
@@ -1708,9 +1955,9 @@ def near_route(x, y, width=4.0, rmax=520.0):
 
 
 def clear_time(x, y):
-    for (s0, s1, rects) in CLEAR:
-        for r in rects:
-            if in_rect(x, y, r):
+    for (s0, s1, zones) in CLEAR:
+        for r in zones:
+            if in_zone(x, y, r):
                 return lerp(F(s0), F(s1), clamp01(math.hypot(x, y) / 300.0))
     return None
 
@@ -1754,7 +2001,7 @@ def build_city(coll):
             r = math.hypot(x, y)
             if r > 1500 or r < 120 or rnd.random() < 0.18:
                 continue
-            if any(in_rect(x, y, z, 14) for z in MODERN_ZONES):
+            if any(in_zone(x, y, z, 14) for z in MODERN_ZONES):
                 continue
             if abs(x) < 16 and (y > 590 or y < -185):
                 continue          # main avenues
@@ -2210,8 +2457,179 @@ def lamp_grid(key_, rect, spacing, z, t, proto_='plaza_lamp'):
             pts(key_, proto_).append(rec(x, y, z, 0.0, (1, 1, 1), t + (i + j) % 9))
 
 
+def split_tri(a, b, c, maxlen):
+    """Split a triangle until no edge is longer than maxlen (so long roof
+    and plaza slivers do not pop in at once during the reveal)."""
+    out, stack = [], [(a, b, c)]
+    while stack:
+        a, b, c = stack.pop()
+        e = [(math.dist(a, b), 0), (math.dist(b, c), 1), (math.dist(c, a), 2)]
+        L, k = max(e)
+        if L <= maxlen:
+            out.append((a, b, c))
+            continue
+        if k == 0:
+            m_ = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            stack += [(a, m_, c), (m_, b, c)]
+        elif k == 1:
+            m_ = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2)
+            stack += [(a, b, m_), (a, m_, c)]
+        else:
+            m_ = ((c[0] + a[0]) / 2, (c[1] + a[1]) / 2)
+            stack += [(a, b, m_), (m_, b, c)]
+    return out
+
+
+def poly_triangles(poly, holes=(), maxlen=18.0):
+    from mathutils import Vector
+    from mathutils.geometry import tessellate_polygon
+    loops = [ccw(poly)] + [list(reversed(ccw(h))) for h in holes]
+    flat = [q for lp in loops for q in lp]
+    tris = []
+    for tri in tessellate_polygon([[Vector((x, y, 0.0)) for (x, y) in lp] for lp in loops]):
+        a, b, c = (flat[i] for i in tri)
+        if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0:
+            b, c = c, b
+        tris += split_tri(a, b, c, maxlen)
+    return tris
+
+
+def poly_building(key_, poly, height, levels, tfun, holes=(), wall_mat='interior_glow',
+                  roof_mat='saudi_stone', band_mat=None, facade_style=None, z0=0.0,
+                  seg=24.0, led=True, toff=NEVER):
+    """A multi-level hall on a real footprint: a lit interior wall on every
+    edge, a stone band at each floor, an arcaded facade (instanced piers and
+    arches), a parapet with a discreet LED line and a triangulated roof.
+    `poly` is counter-clockwise; `holes` are inner courtyards (any winding)."""
+    m = mb(key_)
+    band_mat = band_mat or roof_mat
+    lvl_h = height / levels
+    loops = [ccw(poly)] + [list(reversed(ccw(h))) for h in holes]   # holes clockwise
+    for li, loop in enumerate(loops):
+        n = len(loop)
+        for i in range(n):
+            (xa, ya), (xb, yb) = loop[i], loop[(i + 1) % n]
+            L = math.hypot(xb - xa, yb - ya)
+            if L < 0.05:
+                continue
+            dx, dy = (xb - xa) / L, (yb - ya) / L
+            nx, ny = dy, -dx                       # outward normal
+            rot = math.atan2(dy, dx)
+            k = max(1, int(L / seg + 0.5))
+            for s in range(k):
+                u0, u1 = L * s / k, L * (s + 1) / k
+                cx, cy = xa + dx * (u0 + u1) / 2, ya + dy * (u0 + u1) / 2
+                t = tfun(cx, cy)
+                w = u1 - u0 + 0.6
+                m.box(cx - nx * 0.9, cy - ny * 0.9, z0, w, 0.8, height - 0.6, wall_mat, t, toff,
+                      base=z0, rot=rot)
+                for lv in range(1, levels):
+                    zz = z0 + lv * lvl_h
+                    m.box(cx, cy, zz - 0.7, w, 1.8, 0.7, band_mat, t + 3, toff, base=zz - 0.7, rot=rot)
+                m.box(cx, cy, z0 + height - 0.6, w, 2.2, 2.0, band_mat, t + 10, toff,
+                      base=z0 + height - 0.6, rot=rot)
+                if led:
+                    m.box(cx + nx * 1.1, cy + ny * 1.1, z0 + height + 1.0, w, 0.12, 0.18, 'led_strip',
+                          t + 12, toff, base=z0 + height + 1.0, rot=rot)
+            if facade_style and li == 0 and L >= facade_style[2] * 0.9:
+                pier, arch, span, pier_h = facade_style
+                facade(key_ + '_Piers', key_ + '_Arches', pier, arch, xa, ya, xb, yb, span,
+                       levels, lvl_h, tfun, -1, pier_h, depth_off=0.2)
+    # the hall volume under the roof, built as solid prisms that rise from the
+    # ground (so the building grows as massing, never as a floating lid)
+    zr1 = z0 + height + 0.3
+    for (a, b, c) in poly_triangles(poly, holes, 22.0):
+        cx, cy = (a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3
+        t = tfun(cx, cy) + 4
+        vs = [(q[0], q[1], z0) for q in (a, b, c)] + [(q[0], q[1], zr1) for q in (a, b, c)]
+        m.add(vs, [(0, 2, 1), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)], wall_mat, t, toff, base=z0)
+        m.add([(q[0], q[1], zr1) for q in (a, b, c)], [(0, 1, 2)], roof_mat, t, toff, base=z0)
+
+
+def poly_slab(key_, poly, tfun, mat='marble_floor', z1=0.15, holes=()):
+    m = mb(key_)
+    for (a, b, c) in poly_triangles(poly, holes, 14.0):
+        cx, cy = (a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3
+        m.add([(q[0], q[1], 0.0) for q in (a, b, c)] + [(q[0], q[1], z1) for q in (a, b, c)],
+              [(0, 2, 1), (3, 4, 5)], mat, tfun(cx, cy), base=0.0)
+
+
+def lamps_in(key_, poly, spacing, z, t, proto_='plaza_lamp', avoid=()):
+    x0, x1, y0, y1 = poly_bbox(poly)
+    y = y0 + spacing / 2
+    k = 0
+    while y < y1:
+        x = x0 + spacing / 2
+        while x < x1:
+            if in_poly(x, y, poly) and not any(in_zone(x, y, a, 6) for a in avoid):
+                pts(key_, proto_).append(rec(x, y, z, 0.0, (1, 1, 1), t + k % 9))
+                k += 1
+            x += spacing
+        y += spacing
+
+
+def build_clock_tower(t0, t1):
+    """Abraj al-Bait: podium, six hotel towers and the clock tower (massing
+    only; no inscriptions). Shown because it frames today's view; it is not
+    part of the mosque."""
+    m = mb('City_ClockTower')
+    rot = CLOCK_ROT
+
+    def B(u, v, z0, su, sv, sz, mat, t, base=None):
+        x, y = clock_xy(u, v)
+        m.box(x, y, z0, su, sv, sz, mat, t, base=z0 if base is None else base, rot=rot)
+    B(0, -7.5, 0, 240, 155, 46, 'clock_stone', t0)
+    B(0, -7.5, 46, 236, 151, 1.2, 'modern_marble', t0 + 6)
+    for (u, v, h, w) in ((-82, 28, 262, 46), (82, 28, 262, 46), (-92, -50, 238, 40), (-30, -58, 232, 38),
+                         (30, -58, 232, 38), (92, -50, 238, 40)):
+        tt = lerp(t0, t1, 0.15 + 0.5 * (abs(u) / 100.0))
+        B(u, v, 46, w, w * 0.92, h - 46 - 14, 'clock_stone', tt, base=46)
+        B(u, v, h - 14, w * 0.8, w * 0.72, 10, 'clock_stone', tt + 8, base=46)
+        B(u, v, h - 4, w * 0.5, w * 0.45, 4, 'modern_marble', tt + 10, base=46)
+    # the clock tower: setback shaft, clock stage, crown and spire
+    tc = lerp(t0, t1, 0.35)
+    for (z0, z1, w) in ((46, 220, 66), (220, 330, 58), (330, 378, 52)):
+        B(0, 30, z0, w, w, z1 - z0, 'clock_stone', tc, base=46)
+    B(0, 30, 378, 58, 58, 6, 'modern_marble', tc + 6, base=46)
+    B(0, 30, 384, 46, 46, 50, 'modern_marble', tc + 8, base=46)
+    cx, cy = clock_xy(0, 30)
+    for k in range(4):                                  # four plain clock faces
+        fa = CLOCK_ROT + k * math.pi / 2
+        clock_face(m, (cx + math.cos(fa) * 23.0, cy + math.sin(fa) * 23.0, 409.0), fa, tc + 12)
+    B(0, 30, 434, 50, 50, 4, 'modern_marble', tc + 14, base=46)
+    m.cyl(cx, cy, 438, 470, 22, 15, 8, 'modern_marble', tc + 16, base=46, smooth=False,
+          rot=CLOCK_ROT + math.pi / 8)
+    m.cyl(cx, cy, 470, 474, 16, 16, 8, 'minaret_light', tc + 16, base=46, smooth=False,
+          rot=CLOCK_ROT + math.pi / 8)
+    m.cyl(cx, cy, 474, 520, 14, 6, 8, 'modern_marble', tc + 18, base=46, smooth=False,
+          rot=CLOCK_ROT + math.pi / 8)
+    m.dome(cx, cy, 520, 6.0, 16, 6, 'gold', tc + 20, base=46, hs=1.6)
+    m.cyl(cx, cy, 529, 601, 1.6, 0.25, 8, 'gold', tc + 22, base=46)
+
+
+def clock_face(m, centre, fa, t, R=20.0, seg=48):
+    """A plain round dial (lit at night) with two hands; no numerals or text."""
+    nx, ny = math.cos(fa), math.sin(fa)
+    tx, ty = -ny, nx
+
+    def P(u, w, d):            # u along the facade, w up, d outward
+        return (centre[0] + tx * u + nx * d, centre[1] + ty * u + ny * d, centre[2] + w)
+    vs = [P(R * math.cos(2 * math.pi * i / seg), R * math.sin(2 * math.pi * i / seg), d)
+          for d in (0.0, 0.6) for i in range(seg)]
+    faces = [tuple(range(seg)), tuple(range(2 * seg - 1, seg - 1, -1))]
+    faces += [(i, (i + 1) % seg, seg + (i + 1) % seg, seg + i) for i in range(seg)]
+    m.add(vs, faces, 'clock_face', t, base=46.0)
+    for (L, w, ang) in ((15.0, 1.2, 0.55), (10.0, 1.8, 2.35)):
+        du, dw = math.sin(ang), math.cos(ang)
+        pu, pw = -dw, du
+        q = [(pu * s * w / 2 + du * l, pw * s * w / 2 + dw * l) for (s, l) in ((-1, -1.5), (1, -1.5), (1, L), (-1, L))]
+        hv = [P(u, wv, d) for d in (0.7, 1.0) for (u, wv) in q]
+        m.hexa(hv, 'clock_hand', t + 2, base=46.0)
+
+
 def build_saudi():
-    # ---- early Saudi: lamps, paving, multi-level ring, Mas'a, minarets ---
+    # ---- early Saudi (1955-1973): lamps, the two-storey building on the real
+    # footprint around the historic arcades, the Mas'a and the first minarets
     l0, l1 = F(T['saudi_lamps'][0]), F(T['saudi_lamps'][1])
     for i in range(16):
         a = 2 * math.pi * (i + 0.5) / 16
@@ -2222,71 +2640,63 @@ def build_saudi():
 
     r0, r1 = F(T['saudi_ring'][0]), F(T['saudi_ring'][1])
     tf = lambda x, y: t_angle(x, y, r0, r1)
-    building_ring('Saudi_Ring', SAUDI_OUT, SAUDI_IN, 22.4, 2, tf)
-    ox0, ox1, oy0, oy1 = SAUDI_OUT
+    poly_building('Saudi_Ring', SAUDI1_POLY, 22.4, 2, tf, holes=[rect_poly(SAUDI_IN)],
+                  facade_style=('saudi_pier', 'saudi_arch', 6.0, 5.6))
     ix0, ix1, iy0, iy1 = SAUDI_IN
-    for (a, b, sgn) in (((ox0, oy0), (ox1, oy0), -1), ((ox1, oy1), (ox0, oy1), -1),
-                        ((ox0, oy1), (ox0, oy0), -1), ((ox1, oy0), (ox1, oy1), -1)):
-        facade('Saudi_Piers', 'Saudi_Arches', 'saudi_pier', 'saudi_arch', a[0], a[1], b[0], b[1],
-               6.0, 2, 11.2, tf, sgn, 5.6, depth_off=0.0)
     for (a, b) in (((ix0, iy0), (ix1, iy0)), ((ix1, iy1), (ix0, iy1)), ((ix0, iy1), (ix0, iy0)),
                    ((ix1, iy0), (ix1, iy1))):
         facade('Saudi_Piers_In', 'Saudi_Arches_In', 'saudi_pier', 'saudi_arch', a[0], a[1], b[0], b[1],
                6.0, 2, 11.2, lambda x, y: tf(x, y) + 8, 1, 5.6)
     ma0, ma1 = F(T['masa'][0]), F(T['masa'][1])
-    tm = lambda x, y: lerp(ma0, ma1, clamp01((y - MASA[2]) / (MASA[3] - MASA[2])))
-    solid_block("Masa", MASA, 22.4, 2, tm, roof_mat='saudi_stone', n_div=20)
-    parapet("Masa", MASA, 22.8, tm, 'saudi_stone')
-    facade('Masa_Piers', 'Masa_Arches', 'saudi_pier', 'saudi_arch', MASA[1], MASA[2], MASA[1], MASA[3],
-           6.0, 2, 11.2, tm, -1, 5.6)
+    ys = [q[1] for q in MASA_POLY]
+    tm = lambda x, y: lerp(ma0, ma1, clamp01((y - min(ys)) / (max(ys) - min(ys))))
+    t_masa2 = F(25.0)
+    poly_building('Masa', MASA_POLY, 22.4, 2, tm, facade_style=('saudi_pier', 'saudi_arch', 6.0, 5.6),
+                  toff=t_masa2 + 6)
     s0, s1 = F(T['saudi_minarets'][0]), F(T['saudi_minarets'][1])
-    saudi_min = [(-34, -128.5), (10, -128.5), (-112.5, 64), (-112.5, 100), (-30, 128.5), (6, 128.5), (110.5, -146)]
-    for i, (x, y) in enumerate(saudi_min):
-        minaret('Minarets_Saudi', x, y, 'saudi', 89.0, lerp(s0, s1, i / 7))
-    gate_portal('Saudi_Gates', -12, oy0 - 2.0, 0.0, 34, 28, 6, lerp(s0, s1, 0.1))
-    gate_portal('Saudi_Gates', ox0 - 2.0, 82, math.pi / 2, 30, 28, 6, lerp(s0, s1, 0.4))
-    gate_portal('Saudi_Gates', -12, oy1 + 2.0, 0.0, 30, 28, 6, lerp(s0, s1, 0.6))
+    early = MINARETS['abdulaziz'] + MINARETS['wings'] + MINARETS['safa'] + MINARETS['salam']
+    for i, (x, y) in enumerate(early):
+        minaret('Minarets_Saudi', x, y, 'saudi', 89.0, lerp(s0, s1, i / len(early)))
+    (gx, gy), ga = edge_point(OSM_MAIN, 30, 0.5, 3.0)
+    gate_portal('Saudi_Gates', gx, gy, ga, 34, 28, 6, lerp(s0, s1, 0.1))     # King Abdulaziz Gate
+    (gx, gy), ga = edge_point(OSM_MAIN, 83, 0.5, 3.0)
+    gate_portal('Saudi_Gates', gx, gy, ga, 30, 28, 6, lerp(s0, s1, 0.6))     # Al-Fath Gate
+    p0, p1 = F(T['saudi_paving'][0]), F(T['saudi_paving'][1])
+    poly_slab('Plazas_South', SOUTH_PLAZA, lambda x, y: lerp(p0, p1, 0.5) + abs(x) * 0.04)
 
-    # ---- King Fahd: western wing, three domes, gate and two minarets ----
+    # ---- King Fahd (from 1988): the western wing, three domes, gate, minarets
     f0, f1 = F(T['fahd_wing'][0]), F(T['fahd_wing'][1])
-    tfx = lambda x, y: lerp(f0, f1, clamp01((FAHD[1] - x) / (FAHD[1] - FAHD[0])))
-    solid_block('Fahd_Wing', FAHD, 30.0, 3, tfx)
-    parapet('Fahd_Wing', FAHD, 30.4, tfx)
-    fx0, fx1, fy0, fy1 = FAHD
-    for (a, b) in (((fx0, fy1), (fx0, 16)), ((fx0, -16), (fx0, fy0)), ((fx1, fy1), (fx0, fy1)), ((fx0, fy0), (fx1, fy0))):
-        facade('Fahd_Piers', 'Fahd_Arches', 'modern_pier', 'modern_arch', a[0], a[1], b[0], b[1],
-               8.0, 3, 10.0, tfx, 1 if a[1] != b[1] else -1, 6.4)
+    fx0, fx1, fy0, fy1 = poly_bbox(FAHD_POLY)
+    tfx = lambda x, y: lerp(f0, f1, clamp01((fx1 - x) / (fx1 - fx0)))
+    poly_building('Fahd_Wing', FAHD_POLY, 30.0, 3, tfx, roof_mat='modern_marble',
+                  facade_style=('modern_pier', 'modern_arch', 8.0, 6.4))
     d0, d1 = F(T['fahd_domes'][0]), F(T['fahd_domes'][1])
     m = mb('Fahd_Domes')
     for i, y in enumerate((-48.0, 0.0, 48.0)):
         t = lerp(d0, d1, i / 3)
-        m.cyl(-149, y, 30.4, 34.0, 11.0, 11.0, 32, 'modern_marble', t, base=30.4, smooth=False)
-        m.cyl(-149, y, 34.0, 34.6, 11.6, 11.6, 32, 'led_strip', t, base=30.4, smooth=False)
-        m.dome(-149, y, 34.6, 10.5, 32, 10, 'plaster_white', t + 4, base=34.6)
-        m.cyl(-149, y, 45.0, 49.0, 0.5, 0.05, 8, 'gold', t + 8, base=34.6)
+        m.cyl(-195, y, 30.3, 34.0, 11.0, 11.0, 32, 'modern_marble', t, base=30.3, smooth=False)
+        m.cyl(-195, y, 34.0, 34.6, 11.6, 11.6, 32, 'led_strip', t, base=30.3, smooth=False)
+        m.dome(-195, y, 34.6, 10.5, 32, 10, 'plaster_white', t + 4, base=34.6)
+        m.cyl(-195, y, 45.0, 49.0, 0.5, 0.05, 8, 'gold', t + 8, base=34.6)
     g0, g1 = F(T['fahd_gate'][0]), F(T['fahd_gate'][1])
-    gate_portal('Fahd_Gate', fx0 - 3.0, 0.0, math.pi / 2, 30, 38, 8, g0)
-    minaret('Minarets_Fahd', fx0 - 4.5, -24.0, 'saudi', 89.0, lerp(g0, g1, 0.3))
-    minaret('Minarets_Fahd', fx0 - 4.5, 24.0, 'saudi', 89.0, lerp(g0, g1, 0.5))
-    # rooftop escalator housings, ventilation and air-handling units
+    (gx, gy), ga = edge_point(OSM_MAIN, 5, 0.5, 4.0)
+    gate_portal('Fahd_Gate', gx, gy, ga, 30, 38, 8, g0)                      # King Fahd Gate
+    for i, (x, y) in enumerate(MINARETS['fahd']):
+        minaret('Minarets_Fahd', x, y, 'saudi', 89.0, lerp(g0, g1, 0.3 + 0.2 * i))
     rnd = random.Random(5)
-    for (x, y) in ((-112, -100), (-112, 92), (-186, -100), (-186, 92), (-112, -30), (-112, 30),
-                   (-186, -70), (-186, 62)):
-        pts('Fahd_Escalators', 'escalator').append(rec(x + (4 if x < -150 else -4), y, 31.4,
-                                                       0.0 if abs(y) > 50 else math.pi / 2, (1, 1, 1), F(24.0)))
+    for (x, y) in ((-140, -80), (-140, 70), (-235, -60), (-235, 40), (-140, -20), (-140, 25)):
+        pts('Fahd_Escalators', 'escalator').append(rec(x, y, 30.3, 0.0 if abs(y) > 50 else math.pi / 2,
+                                                       (1, 1, 1), F(24.0)))
     for i in range(6):
         for j in range(2):
-            x = -128 + j * 8 if i % 2 else -170 - j * 8
-            y = -95 + i * 36
-            pts('Fahd_Vents', 'vent').append(rec(x, y, 31.4, 0.0, (1, 1, 1), F(24.1) + rnd.uniform(0, 6)))
-    p0, p1 = F(T['fahd_plaza'][0]), F(T['fahd_plaza'][1])
-    tp = lambda x, y: lerp(p0, p1, clamp01((-x - 100) / 200.0))
-    slab_area('Plazas_Fahd', (-292, -196, -150, 150), tp)
-    slab_area('Plazas_Fahd', (-200, -108, -170, -116), tp)
-    slab_area('Plazas_South', (-108, 120, -178, -126), lambda x, y: lerp(p0, p1, 0.5) + abs(x) * 0.05)
-    lamp_grid('Lamps_Plaza', (-292, -196, -150, 150), 28.0, 0.15, p1)
-    lamp_grid('Lamps_Plaza', (-108, 120, -178, -126), 28.0, 0.15, p1)
-    # cooling plant and service route (understated)
+            x = -160 + j * 8 if i % 2 else -225 - j * 8
+            y = -85 + i * 32
+            pts('Fahd_Vents', 'vent').append(rec(x, y, 30.3, 0.0, (1, 1, 1), F(24.1) + rnd.uniform(0, 6)))
+    pl0, pl1 = F(T['fahd_plaza'][0]), F(T['fahd_plaza'][1])
+    tp = lambda x, y: lerp(pl0, pl1, clamp01((-x - 100) / 220.0))
+    poly_slab('Plazas_Fahd', WEST_PLAZA, tp)
+    lamps_in('Lamps_Plaza', WEST_PLAZA, 28.0, 0.15, pl1, avoid=[FAHD_POLY])
+    lamps_in('Lamps_Plaza', SOUTH_PLAZA, 28.0, 0.15, pl1, avoid=[OSM_MAIN, CLOCK_PODIUM])
     sv0, sv1 = F(T['fahd_services'][0]), F(T['fahd_services'][1])
     m = mb('Services_Fahd')
     for (x, y, sx, sy, h) in ((-420, -300, 70, 40, 14), (-380, -262, 30, 20, 9)):
@@ -2297,86 +2707,78 @@ def build_saudi():
                 for j in range(2):
                     pts('Cooling_Towers', 'cooling').append(
                         rec(x - 24 + i * 16, y - 9 + j * 18, z0 + h, 0.0, (1, 1, 1), sv0 + 8 + i * 2))
-    road('Roads', (-380, -250), (-200, -150), 9, sv0)
-    m.box(-150, fy0 - 5, 0, 30, 10, 6, 'concrete', sv1, base=0.0)      # service bay
+    road('Roads', (-390, -250), (-290, -175), 9, sv0)
 
-    # ---- King Abdullah: northern expansion -------------------------------
+    # ---- King Abdullah (begun 2011): the northern buildings and plazas, the
+    # widened Mas'a, and the clock tower complex rising to the south
     a0, a1 = F(T['abd_wing'][0]), F(T['abd_wing'][1])
-    ta = lambda x, y: lerp(a0, a1, clamp01((y - ABD[2]) / (ABD[3] - ABD[2])))
-    solid_block('Abd_Wing', ABD, 44.0, 4, ta, n_div=28)
-    parapet('Abd_Wing', ABD, 44.4, ta)
-    solid_block('Abd_Upper', ABD_HIGH, 8.0, 1, lambda x, y: ta(x, y) + 20, z0=44.4, n_div=28)
-    parapet('Abd_Upper', ABD_HIGH, 52.8, lambda x, y: ta(x, y) + 20)
-    ax0, ax1, ay0, ay1 = ABD
-    for (a, b) in (((ax1, ay1), (12, ay1)), ((-32, ay1), (ax0, ay1)), ((ax0, ay1), (ax0, ay0)), ((ax1, ay0), (ax1, ay1))):
-        facade('Abd_Piers', 'Abd_Arches', 'modern_pier', 'modern_arch', a[0], a[1], b[0], b[1],
-               8.0, 4, 11.0, ta, -1 if a[1] == b[1] else (1 if a[0] == ax0 else -1), 6.4)
-    for i in range(int((ax1 - ax0) / 24)):
-        for j in range(int((ay1 - ay0) / 24)):
-            x = ax0 + 12 + i * 24
-            y = ay0 + 12 + j * 24
-            if in_rect(x, y, ABD_HIGH, 4):
-                continue
-            pts('Abd_Skylights', 'skylight').append(rec(x, y, 44.4, 0.0, (0.9, 0.9, 0.9), ta(x, y) + 24))
-    gate_portal('Abd_Gate', -10.0, ay1 + 3.0, 0.0, 40, 46, 9, lerp(a0, a1, 0.8))
-    mm0, mm1 = F(T['abd_minarets'][0]), F(T['abd_minarets'][1])
-    for i, (x, y) in enumerate(((-40, ay1 + 5), (20, ay1 + 5), (ax0 - 4, ay1 + 4), (ax1 + 4, ay1 + 4))):
-        minaret('Minarets_Abdullah', x, y, 'saudi', 120.0 if i < 2 else 100.0, lerp(mm0, mm1, i / 4))
-    # widened, taller Mas'a of the same period encloses the earlier one
-    tm2 = lambda x, y: lerp(F(25.0), F(25.6), clamp01((y + 160) / 390))
-    solid_block('Masa_2', MASA2, 36.0, 4, tm2, n_div=24)
-    parapet('Masa_2', MASA2, 36.4, tm2)
-    facade('Masa2_Piers', 'Masa2_Arches', 'modern_pier', 'modern_arch', MASA2[1], MASA2[2], MASA2[1], MASA2[3],
-           8.0, 3, 11.0, tm2, -1, 6.4)
+    ta = lambda x, y: lerp(a0, a1, clamp01((y - 180.0) / 510.0))
     pl0, pl1 = F(T['abd_plaza'][0]), F(T['abd_plaza'][1])
-    tpl = lambda x, y: lerp(pl0, pl1, clamp01((y - 330) / 120))
-    slab_area('Plazas_North', (-200, 180, 334, 450), tpl)
-    slab_area('Plazas_North', (130, 200, 124, 334), tpl)
-    slab_area('Plazas_North', (-215, -150, 104, 334), tpl)
-    lamp_grid('Lamps_Plaza', (-200, 180, 334, 450), 30.0, 0.15, pl1)
-    # pedestrian bridges, tunnels, services, transport and drainage
+    poly_slab('Plazas_North', NORTH_HULL, lambda x, y: lerp(pl0, pl1, clamp01((y - 180) / 500)))
+    poly_building('Abd_Wing', NORTH_IN, 40.0, 4, ta, roof_mat='modern_marble',
+                  facade_style=('modern_pier', 'modern_arch', 8.0, 6.4))
+    poly_building('Abd_Outer', NORTH_OUT, 44.0, 4, lambda x, y: ta(x, y) + 8, roof_mat='modern_marble',
+                  facade_style=('modern_pier', 'modern_arch', 8.0, 6.4))
+    for (poly, z) in ((NORTH_IN, 40.3), (NORTH_OUT, 44.3)):
+        x0, x1, y0, y1 = poly_bbox(poly)
+        for i in range(int((x1 - x0) / 26)):
+            for j in range(int((y1 - y0) / 26)):
+                x, y = x0 + 13 + i * 26, y0 + 13 + j * 26
+                if in_poly(x, y, poly) and dist_to_poly(x, y, poly) > 8:
+                    pts('Abd_Skylights', 'skylight').append(rec(x, y, z, 0.0, (0.9, 0.9, 0.9), ta(x, y) + 24))
+    lamps_in('Lamps_Plaza', NORTH_HULL, 30.0, 0.15, pl1, avoid=[NORTH_IN, NORTH_OUT, OSM_MAIN])
+    mm0, mm1 = F(T['abd_minarets'][0]), F(T['abd_minarets'][1])
+    for i, (x, y) in enumerate(MINARETS['fath'] + MINARETS['abdullah']):
+        minaret('Minarets_Abdullah', x, y, 'saudi', 89.0 if i < 2 else 120.0, lerp(mm0, mm1, i / 4))
+    q = NORTH_OUT
+    i = max(range(len(q)), key=lambda k: q[k][1] + q[(k + 1) % len(q)][1])
+    (gx, gy), ga = edge_point(q, i, 0.5, 4.0)
+    gate_portal('Abd_Gate', gx, gy, ga, 40, 50, 9, lerp(a0, a1, 0.9))       # King Abdullah Gate
+    tm2 = lambda x, y: lerp(t_masa2, F(25.6), clamp01((y - min(ys)) / (max(ys) - min(ys))))
+    poly_building('Masa_2', MASA_POLY, 36.0, 3, tm2, roof_mat='modern_marble',
+                  facade_style=('modern_pier', 'modern_arch', 8.0, 6.4))
+    build_clock_tower(F(T['clock'][0]), F(T['clock'][1]))
+    # tunnels, services, transport and drainage (understated)
     sv0, sv1 = F(T['abd_services'][0]), F(T['abd_services'][1])
-    for x in (-120.0, 0.0, 100.0):
-        ramp_bridge('Bridges', x, 500.0, ay1 + 2.0, 22.0, 10.0, sv0 + abs(x) * 0.05)
     m = mb('Tunnels')
     for (yt, k) in ((-40.0, 0), (60.0, 1)):
-        xp = 130.0
+        xs = 175.0 if yt < 0 else 205.0
+        xp = xs
         while terrain_h(xp, yt) < 16.0 and xp < 900:
             xp += 4.0
         t = sv0 + 6 + k * 6
         m.box(xp - 2.0, yt, -1, 6.0, 34.0, 24.0, 'concrete', t, base=-1)
         m.box(xp - 5.2, yt, 0, 0.6, 22.0, 13.0, 'tunnel_dark', t, base=0.0)
         m.arch_panel(xp - 5.6, yt, math.pi / 2, 24.0, 8.0, 15.0, 1.0, 1.0, 1.0, 'concrete', t + 4, base=8.0)
-        road('Roads', (MASA2[1] + 2, yt), (xp - 6, yt), 16.0, t - 8)
+        road('Roads', (xs, yt), (xp - 6, yt), 16.0, t - 8)
     m = mb('Services_Abdullah')
     rnd = random.Random(11)
-    for i in range(7):
-        x, y = 200 + (i % 3) * 30 + rnd.uniform(-3, 3), 195 + (i // 3) * 45 + rnd.uniform(-3, 3)
+    for i in range(6):
+        x, y = 300 + (i % 2) * 34 + rnd.uniform(-3, 3), 120 + (i // 2) * 44 + rnd.uniform(-3, 3)
         h = rnd.uniform(10, 18)
         m.box(x, y, 0, 24, 30, h, 'concrete', sv0 + i * 4, base=0.0)
         pts('Services_Units', 'vent').append(rec(x - 5, y + 6, h, 0.0, (1, 1, 1), sv0 + i * 4 + 10))
         pts('Services_Units', 'vent').append(rec(x + 5, y - 6, h, 0.0, (1, 1, 1), sv0 + i * 4 + 12))
-    for (x, y) in ((262, 300), (280, 270)):
+    for (x, y) in ((345, 270), (362, 248)):
         pts('Water_Tanks', 'tank').append(rec(x, y, 0.0, 0.0, (1, 1, 1), sv0 + 20))
     m = mb('Transport')
-    for i in range(4):                          # bus terminal canopies
-        y = 515 + i * 18
+    for i in range(4):                          # bus terminal canopies beyond the north buildings
+        y = 735 + i * 18
         m.box(0, y, 6.0, 220, 9.0, 0.6, 'canopy', sv0 + 10 + i * 3, base=6.0)
         for k in range(12):
             m.box(-100 + k * 18, y, 0, 0.6, 0.6, 6.0, 'metal_gray', sv0 + 10 + i * 3, base=0.0)
-    for k in range(40):                         # elevated guideway from the north
-        y = 640 + k * 25
+    for k in range(34):                         # elevated guideway from the north
+        y = 820 + k * 25
         if terrain_h(40, y) > 5:
             continue
         m.box(40, y, 0, 2.4, 2.4, 9.0, 'concrete', sv1 + k * 0.5, base=0.0)
         m.box(40, y, 9.0, 7.0, 25.2, 1.8, 'concrete', sv1 + k * 0.5 + 4, base=9.0)
-    road('Roads', (0, 450), (0, 1500), 26, sv0)
-    road('Roads', (-292, 0), (-1400, 0), 22, F(21.5))
-    road('Roads', (-20, -178), (-20, -1500), 22, F(21.0))
-    road('Roads', (-292, -150), (-292, 300), 14, F(23.0))
-    road('Roads', (-292, 300), (-200, 455), 14, F(26.0))
+    road('Roads', (0, 700), (0, 1500), 26, sv0)
+    road('Roads', (-345, 0), (-1400, 0), 22, F(21.5))
+    road('Roads', (-345, -170), (-345, 160), 14, F(23.0))
+    road('Roads', (-20, -250), (-20, -1500), 22, F(21.0))
     m = mb('Drainage')                          # open drainage channels in the valley
-    for (y0, y1) in ((-1500, -230), (600, 1500)):
+    for (y0, y1) in ((-1500, -420), (760, 1500)):
         n = int((y1 - y0) / 30)
         for i in range(n):
             y = lerp(y0, y1, (i + 0.5) / n)
@@ -2385,7 +2787,6 @@ def build_saudi():
                 continue
             m.box(x, y, 0, 8.0, 30.4, 0.5, 'concrete', sv1 + 6, base=0.0)
             m.box(x, y, 0.5, 5.0, 30.4, 0.02, 'flood_water', sv1 + 10, base=0.5)
-    lamp_grid('Lamps_Plaza', (-280, -200, -400, -200), 40.0, 0.0, F(22.0))
 
 
 # =============================================================================
@@ -2430,12 +2831,12 @@ def build_lights(coll):
     # courtyard and roof fills (wide, soft, no shadows)
     add_light(coll, 'Fill_Courtyard', 'AREA', (-2, -1, 60), 16000, 'exterior', (1.0, 0.82, 0.62),
               (100.0, 140.0), rot=(0, 0, 0), shadow=False)
-    add_light(coll, 'Fill_SaudiRoof', 'AREA', (-12, 0, 80), 14000, 'exterior', (1.0, 0.82, 0.62),
-              (200.0, 250.0), rot=(0, 0, 0), shadow=False)
-    add_light(coll, 'Fill_Fahd', 'AREA', (-200, 0, 90), 12000, 'exterior', (1.0, 0.82, 0.62),
-              (200.0, 300.0), rot=(0, 0, 0), shadow=False)
-    add_light(coll, 'Fill_North', 'AREA', (-10, 300, 100), 20000, 'exterior', (1.0, 0.82, 0.62),
-              (380.0, 320.0), rot=(0, 0, 0), shadow=False)
+    for (nm, poly, z, k) in (('Fill_SaudiRoof', SAUDI1_POLY, 80, 14000), ('Fill_Fahd', FAHD_POLY, 90, 12000),
+                             ('Fill_Masa', MASA_POLY, 90, 9000), ('Fill_North', NORTH_HULL, 120, 26000)):
+        x0, x1, y0, y1 = poly_bbox(poly)
+        k = 0.34 * (x1 - x0) * (y1 - y0) * k / 14000.0       # same brightness per square metre
+        add_light(coll, nm, 'AREA', ((x0 + x1) / 2, (y0 + y1) / 2, z), k, 'exterior', (1.0, 0.82, 0.62),
+                  (x1 - x0, y1 - y0), rot=(0, 0, 0), shadow=False)
     # warm light under the historic arcades (chandeliers implied)
     x0, x1, y0, y1 = H_RECT
     for (cx, cy, sx, sy) in (((x0 + x1) / 2, y1 - 6.5, x1 - x0, 11.0), ((x0 + x1) / 2, y0 + 6.5, x1 - x0, 11.0),
@@ -2443,9 +2844,7 @@ def build_lights(coll):
         add_light(coll, 'Arcade_Glow', 'AREA', (cx, cy, 8.0), 1.6 * sx * sy, 'arcade', (1.0, 0.72, 0.45),
                   (sx, sy), rot=(0, 0, 0), shadow=False)
     # minaret floods from the ground
-    mins = [(-34, -128.5), (10, -128.5), (-112.5, 64), (-112.5, 100), (-30, 128.5), (6, 128.5),
-            (110.5, -146), (FAHD[0] - 4.5, -24), (FAHD[0] - 4.5, 24),
-            (-40, ABD[3] + 5), (20, ABD[3] + 5), (ABD[0] - 4, ABD[3] + 4), (ABD[1] + 4, ABD[3] + 4)]
+    mins = [q for v in MINARETS.values() for q in v]
     for (x, y) in mins:
         r = math.hypot(x, y)
         ox, oy = x - x / r * 10, y - y / r * 10
@@ -2471,27 +2870,30 @@ def figure_colour(rnd):
     return rnd.choice(((0.30, 0.38, 0.50), (0.32, 0.42, 0.34), (0.45, 0.33, 0.24)))
 
 
+SURFACE_MASK = None
+
+
 def surface_at(x, y):
     """Prayer surfaces in the completed sanctuary: (z, keep probability)."""
+    global SURFACE_MASK
     r = math.hypot(x, y)
     if in_rect(x, y, COURT, -1.0):
         return (0.1, 1.0) if r > MATAF_R + 1.5 else None
-    if in_rect(x, y, SAUDI_OUT, -2) and not in_rect(x, y, SAUDI_IN, 2):
-        return (23.0 + 0.4, 0.55)
-    if in_rect(x, y, FAHD, -2):
+    if in_rect(x, y, SAUDI_IN, 2):
+        return None
+    if SURFACE_MASK is None:
+        SURFACE_MASK = PolyMask([(SAUDI1_POLY, (22.8, 0.55)), (MASA_POLY, (36.4, 0.35)),
+                                 (FAHD_POLY, (30.7, 0.55)), (NORTH_IN, (40.7, 0.5)),
+                                 (NORTH_OUT, (44.7, 0.5)), (NORTH_HULL, (0.15, 0.8)),
+                                 (WEST_PLAZA, (0.15, 0.8)), (SOUTH_PLAZA, (0.15, 0.6))])
+    s = SURFACE_MASK.get(x, y)
+    if s and abs(s[0] - 30.7) < 0.01:
         for yy in (-48, 0, 48):
-            if math.hypot(x + 149, y - yy) < 14:
+            if math.hypot(x + 195, y - yy) < 14:
                 return None
-        return (30.8 + 0.4, 0.55)
-    if in_rect(x, y, ABD_HIGH, -2):
-        return (53.2, 0.45)
-    if in_rect(x, y, ABD, -2):
-        return (44.8, 0.5)
-    for rr in ((-290, -198, -148, 148), (-198, -110, -168, -118), (-106, 118, -176, -128),
-               (-198, 178, 336, 448), (132, 198, 126, 332), (-213, -152, 106, 332)):
-        if in_rect(x, y, rr, -1):
-            return (0.15, 0.8)
-    return None
+    if s and s[0] < 1 and in_zone(x, y, CLOCK_PODIUM, 3):
+        return None
+    return s
 
 
 def build_crowds(coll):
@@ -2500,7 +2902,7 @@ def build_crowds(coll):
     rows = pts('Crowd_Prayer', 'figure')
     POINTS['Crowd_Prayer']['uniform'] = 1.0
     r = MATAF_R + 2.0
-    while r < 470.0:
+    while r < 700.0:
         n = int(2 * math.pi * r / 0.85)
         for i in range(n):
             a = 2 * math.pi * (i + rnd.uniform(-0.15, 0.15)) / n
@@ -2511,7 +2913,7 @@ def build_crowds(coll):
             z, pk = s
             if rnd.random() > CROWD_DENSITY * pk:
                 continue
-            ton = lerp(c0, c1, clamp01((r - MATAF_R) / 420.0)) + rnd.uniform(0, 16)
+            ton = lerp(c0, c1, clamp01((r - MATAF_R) / 650.0)) + rnd.uniform(0, 16)
             sc = rnd.uniform(0.92, 1.06)
             rows.append(rec(x, y, z, a + math.pi, (sc, sc, sc), ton, NEVER, figure_colour(rnd)))
         r += 1.25
@@ -2645,13 +3047,13 @@ CAM_KEYS = [
     (12.0, -106.0, 178.0, 110.0, (-2, 0, 5)),
     (15.0, -112.0, 228.0, 136.0, (-2, 2, 5)),
     (18.0, -118.0, 268.0, 152.0, (-2, 0, 5)),
-    (20.2, -122.0, 310.0, 180.0, (-8, 8, 6)),
-    (22.8, -127.0, 430.0, 235.0, (-40, 25, 8)),
-    (25.4, -131.0, 580.0, 295.0, (-30, 75, 10)),
-    (26.9, -135.0, 700.0, 322.0, (-20, 60, 10)),
-    (28.0, -138.0, 640.0, 300.0, (-10, 40, 8)),     # final flight begins over the city
-    (30.0, -140.0, 300.0, 170.0, (0, 8, 5)),
-    (32.0, -142.0, 90.0, 96.0, (0, 0, 4)),
+    (20.2, -122.0, 330.0, 190.0, (-8, 8, 6)),
+    (22.8, -150.0, 480.0, 250.0, (-70, 10, 10)),
+    (25.4, -165.0, 820.0, 400.0, (-60, 260, 25)),
+    (26.9, -205.0, 980.0, 450.0, (-60, 200, 40)),
+    (28.0, -240.0, 820.0, 380.0, (-20, 110, 20)),     # final flight begins over the city
+    (30.0, -257.0, 330.0, 175.0, (0, 8, 5)),
+    (32.0, -262.0, 95.0, 96.0, (0, 0, 4)),
 ]
 
 
@@ -2712,18 +3114,18 @@ CAPTIONS = [   # start, end, stage number, tag, caption
     (17.3, 19.9, '03', 'OTTOMAN ERA  ·  1570s-1630s',
      "A domed arcade associated with Mimar Sinan; careful repairs follow\nthe flood of 1630. Dome count and spacing approximate."),
     (20.1, 22.4, '04', 'EARLY SAUDI ERA  ·  1920s-1970s',
-     "Restoration and electric lighting, then the first expansion:\nmulti-level halls, an enclosed Mas'a, a wider Mataf, minarets."),
+     "Electric lighting, then the first expansion: two-storey halls around\nthe Ottoman arcade and the Mas'a between Safa and Marwa."),
     (22.6, 24.9, '04', 'KING FAHD EXPANSION  ·  from 1988',
      "Multi-level halls, three domes, King Fahd Gate and two minarets,\nwith escalators, cooling and pale marble courtyards."),
     (25.1, 27.9, '04', 'KING ABDULLAH EXPANSION  ·  begun 2011',
-     "Inaugurated in 2015 under King Salman, with work continuing\nafterwards: halls, terraces, bridges, tunnels and services."),
+     "Vast northern halls and plazas, inaugurated in 2015 under King Salman.\nThe clock tower complex to the south (2012) is not part of the mosque."),
     (28.3, 31.9, '04', 'AL-MASJID AL-HARAM  ·  TODAY',
      "A living sanctuary, grown outward over centuries\naround the Kaaba at its centre."),
 ]
 KICKER = 'A STUDY IN FOUR STAGES'
 TITLE = 'Al-Masjid al-Haram.'
 SUBTITLE = 'Makkah  /  from the first line to the living sanctuary'
-FOOTER = 'Procedural, schematic reconstruction  ·  plan oriented to the Kaaba  ·  details approximate'
+FOOTER = 'Footprints after OpenStreetMap contributors (ODbL)  ·  heights and details approximate'
 
 # linear values chosen for the AgX view transform (it lifts darks)
 INK = (0.002, 0.0018, 0.0016)
