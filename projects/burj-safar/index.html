@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burj Safar · برج صفار</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Geist:wght@300;400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;500&display=swap">
+<style>
+/* Plan: one pre-rendered building fills the first screen and reacts floor by floor; a dark glass nav floats over it; quiet sand-on-charcoal sections follow. */
+:root{--bg:#14110f;--bg2:#1c1815;--ink:#f3ece2;--mute:#b9ab99;--sand:#d9c3a0;--oak:#c08a4f;--line:rgba(243,236,226,.14);--ok:#7fd3a0;--res:#f0b057;--sold:#8d847a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Geist,"IBM Plex Sans Arabic",system-ui,sans-serif}
+[dir=rtl] body{font-family:"IBM Plex Sans Arabic",Geist,system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond","IBM Plex Sans Arabic",serif;font-weight:500;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--sand);outline-offset:2px}
+.glass{background:rgba(20,17,15,.62);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;z-index:20;top:14px;left:50%;transform:translateX(-50%);width:min(1100px,calc(100% - 24px));display:flex;align-items:center;gap:14px;padding:8px 10px 8px 22px;border-radius:999px}
+.brand{font:600 21px "Cormorant Garamond",serif;letter-spacing:.02em;white-space:nowrap}
+.brand small{font:400 9px Geist,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin-inline-start:10px}
+.links{display:flex;gap:4px;margin-inline:auto}
+.links a{color:var(--mute);text-decoration:none;font-size:11px;letter-spacing:.16em;text-transform:uppercase;padding:12px 12px;border-radius:999px}
+.links a:hover,.links a.on{color:var(--ink)}
+.links a.on{box-shadow:inset 0 -1px 0 var(--sand)}
+.pill{border:1px solid var(--line);background:transparent;border-radius:999px;min-height:40px;padding:0 14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.pill.cta{background:var(--ink);color:#14110f;border-color:var(--ink);font-weight:500}
+@media (max-width:820px){.links{display:none}.brand small{display:none}.nav{padding-inline-start:16px}.nav .sp{margin-inline-start:auto}}
+</style>
+<nav class="nav glass" aria-label="Main">
+  <span class="brand"><span id="brand">Burj Safar</span><small data-i="tag">Luxury residences</small></span>
+  <span class="links">
+    <a href="#home" data-s="home" data-i="nHome">Home</a>
+    <a href="#apartments" data-s="apartments" data-i="nApt">Apartments</a>
+    <a href="#amenities" data-s="amenities" data-i="nAm">Amenities</a>
+    <a href="#location" data-s="location" data-i="nLoc">Location</a>
+  </span>
+  <span class="sp"></span>
+  <button class="pill" id="lang" type="button" aria-label="Switch language">العربية</button>
+  <a class="pill cta" href="#contact" data-s="contact" data-i="nCon" style="display:inline-flex;align-items:center;text-decoration:none">Contact us</a>
+</nav>
+
+<style>
+#home{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#2a2019}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:ew-resize;animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{scale:1.02}to{scale:1.07}}
+#floors{transition:opacity .3s}
+#scene polygon{fill:rgba(255,255,255,0);stroke:rgba(255,255,255,0);stroke-width:1.5;cursor:pointer;transition:fill .25s,stroke .25s;vector-effect:non-scaling-stroke;outline:none}
+#scene polygon:hover,#scene polygon:focus-visible,#scene polygon.sel{fill:var(--tint);stroke:var(--edge)}
+#scene polygon.sel{stroke-width:2.5}
+.veil{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(20,17,15,.55),rgba(20,17,15,0) 26%,rgba(20,17,15,0) 62%,rgba(20,17,15,.82))}
+.lead{position:absolute;inset-inline-start:max(24px,4vw);bottom:150px;max-width:430px;pointer-events:none}
+.lead h1{font-size:clamp(40px,6vw,76px);line-height:.95}
+.lead p{margin:12px 0 0;color:var(--sand);max-width:36ch}
+.dock{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;width:min(680px,calc(100% - 24px))}
+.hint{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink);display:flex;gap:8px;align-items:center}
+.hint i{width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.views{display:flex;gap:8px;padding:8px;border-radius:16px;align-items:center;max-width:100%;overflow-x:auto}
+.views button{flex:none;width:86px;height:54px;border-radius:10px;border:1px solid var(--line);background:var(--img) center/cover #3a2c22;position:relative;overflow:hidden;padding:0}
+.views button span{position:absolute;inset:auto 0 0 0;font-size:9px;letter-spacing:.1em;text-transform:uppercase;background:rgba(20,17,15,.7);padding:2px 0}
+.views button[aria-pressed=true]{border-color:var(--sand);box-shadow:0 0 0 1px var(--sand)}
+.legend{display:flex;gap:14px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding-inline:10px;color:var(--mute);white-space:nowrap}
+.legend b{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:6px}
+#tip{position:fixed;z-index:15;pointer-events:none;padding:10px 14px;border-radius:14px;font-size:12px;min-width:170px;transform:translate(14px,14px)}
+#tip b{display:block;font:600 19px "Cormorant Garamond",serif}
+#panel{position:absolute;z-index:6;top:86px;inset-inline-end:max(16px,3vw);width:min(340px,calc(100% - 32px));max-height:calc(100% - 250px);overflow:auto;border-radius:22px;padding:18px}
+#panel h2{font-size:28px}
+.unit{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px;min-height:56px}
+.unit:disabled{opacity:.55;cursor:default}
+.unit .id{font:600 20px "Cormorant Garamond",serif;grid-row:span 2}
+.unit small{color:var(--mute);font-size:12px}
+.st{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid currentColor;grid-row:span 2}
+.st.a{color:var(--ok)}.st.r{color:var(--res)}.st.s{color:var(--sold)}
+.x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:transparent}
+@media (max-width:820px){.lead{bottom:190px}.lead p{display:none}#panel{top:auto;bottom:0;inset-inline:0;width:100%;max-height:62%;border-radius:22px 22px 0 0}}
+</style>
+<section id="home" aria-label="The building">
+  <svg id="scene" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="group" aria-label="Burj Safar. Choose a level on the building.">
+    <image class="fr" href="v0.webp" width="1280" height="720" preserveAspectRatio="none" style="opacity:1"/><image class="fr" href="v1.webp" width="1280" height="720" preserveAspectRatio="none" style="opacity:0"/><image class="fr" href="v2.webp" width="1280" height="720" preserveAspectRatio="none" style="opacity:0"/><image class="fr" href="v3.webp" width="1280" height="720" preserveAspectRatio="none" style="opacity:0"/>
+    <g id="floors"></g>
+  </svg>
+  <div class="veil"></div>
+  <div class="lead"><h1 data-i="h1">A court house,<br>eight levels tall.</h1><p data-i="sub">Sand render, fluted oak and triangle screens around a reflecting pool in Wadi Safar, Diriyah.</p></div>
+  <aside id="panel" class="glass" hidden aria-live="polite"></aside>
+  <div class="dock">
+    <div class="hint"><i></i><span data-i="hint">Drag to turn the building · click a level</span></div>
+    <div class="views glass" id="views" role="group" aria-label="Views"></div>
+    <div class="legend glass" style="border-radius:999px;padding:8px 14px"><span><b style="background:var(--ok)"></b><span data-i="av">Available</span></span><span><b style="background:var(--res)"></b><span data-i="rs">Reserved</span></span><span><b style="background:var(--sold)"></b><span data-i="sd">Sold</span></span></div>
+  </div>
+</section>
+<div id="tip" class="glass" hidden></div>
+
+<style>
+section.blk{padding:96px 0;border-top:1px solid var(--line)}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--oak);margin:0 0 10px}
+.blk h2{font-size:clamp(34px,4.6vw,56px);line-height:1}
+.blk .intro{color:var(--mute);max-width:60ch;margin:14px 0 0}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 18px}
+.filters button{border:1px solid var(--line);background:transparent;border-radius:999px;min-height:40px;padding:0 16px;font-size:12px}
+.filters button[aria-pressed=true]{background:var(--sand);color:#14110f;border-color:var(--sand)}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th{text-align:start;font-weight:400;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:10px 12px;border-bottom:1px solid var(--line)}
+.tbl td{padding:14px 12px;border-bottom:1px solid var(--line)}
+.tbl tr.row{cursor:pointer}.tbl tr.row:hover{background:rgba(255,255,255,.03)}
+.tbl td:first-child{font:600 20px "Cormorant Garamond",serif}
+.scroll{overflow-x:auto}
+.note{font-size:12px;color:var(--mute);margin-top:16px}
+</style>
+<section class="blk" id="apartments"><div class="wrap">
+  <p class="eyebrow" data-i="e1">Apartments</p>
+  <h2 data-i="h2a">Twenty-six homes, four to a floor.</h2>
+  <p class="intro" data-i="p2a">Pick a level on the building above, or filter the list. Every home opens to the court on one side and the wadi on the other.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter apartments"></div>
+  <div class="scroll"><table class="tbl"><thead><tr><th data-i="tU">Unit</th><th data-i="tL">Level</th><th data-i="tT">Type</th><th data-i="tA">Area</th><th data-i="tV">Faces</th><th data-i="tS">Status</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" data-i="note">Sample availability, areas and unit mix for this concept. Not a real offer. Prices on request.</p>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:36px}
+.card{background:var(--bg);padding:28px 24px 30px}
+.card svg{color:var(--oak)}
+.card h3{font-size:26px;margin:14px 0 6px}
+.card p{margin:0;color:var(--mute);font-size:14px}
+</style>
+<section class="blk" id="amenities"><div class="wrap">
+  <p class="eyebrow" data-i="e2">Amenities</p>
+  <h2 data-i="h2b">The house rules still apply.</h2>
+  <p class="intro" data-i="p2b">Everything Bayt Safar had at one storey, kept at eight: a court at the centre, shade before glass, and water you can hear from the door.</p>
+  <div class="cards" id="cards"></div>
+</div></section>
+
+<style>
+.loc{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:36px}
+.map{width:100%;height:auto;border:1px solid var(--line);background:var(--bg2);display:block}
+.places{list-style:none;margin:0;padding:0}
+.places li{display:flex;gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.places b{font:600 22px "Cormorant Garamond",serif;color:var(--oak);min-width:26px}
+.places small{display:block;color:var(--mute)}
+@media (max-width:820px){.loc{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="blk" id="location"><div class="wrap">
+  <p class="eyebrow" data-i="e3">Location</p>
+  <h2 data-i="h2c">Wadi Safar, Diriyah.</h2>
+  <p class="intro" data-i="p2c">On the west bank of the wadi, between the escarpment and the palm groves. The map is a sketch, not to scale.</p>
+  <div class="loc">
+    <svg class="map" viewBox="0 0 600 400" role="img" aria-label="Sketch map of the site beside Wadi Hanifah in Diriyah">
+      <path d="M-10 70C120 40 200 110 290 96S470 20 610 60V-10H-10Z" fill="#2a221c"/><path d="M-10 70C120 40 200 110 290 96S470 20 610 60" fill="none" stroke="#6b5a48" stroke-dasharray="2 5"/>
+      <path d="M380 410C360 320 430 270 410 200S330 120 360 -10" fill="none" stroke="#3f5a4a" stroke-width="26" stroke-linecap="round" opacity=".55"/><path d="M380 410C360 320 430 270 410 200S330 120 360 -10" fill="none" stroke="#6f9a7f" stroke-width="1.5"/>
+      <path d="M-10 300C120 280 220 300 300 250S470 300 610 270" fill="none" stroke="#5a4c3f" stroke-width="5"/><path d="M180 410C190 330 150 250 170 150S150 60 160 -10" fill="none" stroke="#5a4c3f" stroke-width="3"/>
+      <g fill="none" stroke="#d9c3a0" stroke-width="1.4"><rect x="226" y="170" width="46" height="46"/><rect x="240" y="184" width="18" height="18"/></g><circle cx="249" cy="193" r="60" fill="none" stroke="#c08a4f" stroke-dasharray="3 4"/>
+      <g fill="#c08a4f" font-family="Cormorant Garamond,serif" font-size="20" font-weight="600"><text x="236" y="160">1</text><text x="470" y="150">2</text><text x="452" y="250">3</text><text x="88" y="56">4</text><text x="540" y="330">5</text></g>
+      <g fill="#b9ab99" font-family="Geist,sans-serif" font-size="9" letter-spacing="1.6"><text x="396" y="330" transform="rotate(-78 396 330)">WADI HANIFAH</text><text x="20" y="34">TUWAIQ ESCARPMENT</text></g>
+      <g fill="#d9c3a0"><circle cx="486" cy="160" r="3"/><circle cx="468" cy="262" r="3"/><circle cx="556" cy="342" r="3"/></g>
+    </svg>
+    <ol class="places" id="places"></ol>
+  </div>
+</div></section>
+
+<style>
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:10px}
+form{display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+input,select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;letter-spacing:0;text-transform:none;font-size:15px;color:var(--ink)}
+.send{background:var(--sand);color:#14110f;border:0;border-radius:999px;min-height:48px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+#done{border:1px solid var(--ok);color:var(--ok);border-radius:12px;padding:12px 14px}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:12px}
+@media (max-width:820px){.contact{grid-template-columns:minmax(0,1fr)}section.blk{padding:64px 0}}
+</style>
+<section class="blk" id="contact"><div class="wrap contact">
+  <div><p class="eyebrow" data-i="e4">Contact</p><h2 data-i="h2d">Ask about a home.</h2><p class="intro" data-i="p2d">Choose a unit and leave a note. This page is a design concept, so the form does not send anything yet.</p></div>
+  <form id="form" novalidate>
+    <label><span data-i="fN">Name</span><input id="fName" autocomplete="name" required></label>
+    <label><span data-i="fP">Phone</span><input id="fPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <label><span data-i="fU">Unit</span><select id="fUnit"></select></label>
+    <label><span data-i="fM">Message</span><textarea id="fMsg" rows="3"></textarea></label>
+    <button class="send" type="submit" data-i="fS">Send enquiry</button>
+    <div id="done" role="status" hidden></div>
+  </form>
+</div></section>
+<footer><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between"><span>Burj Safar · برج صفار · Built by Yousef</span><span data-i="foot">Concept render generated with AI. Figures are placeholders.</span></div></footer>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], NS='http://www.w3.org/2000/svg';
+/* ---- floor outlines traced over the render (image pixels, 1280 x 720): left edge, corner, right edge ---- */
+const L=[178,226,274,322,371,419,467], C=[115,177,237,295,353,412,467], R=[190,235,281,326,371,417,462];
+const POLY={0:[[300,467],[700,467],[1035,462],[1035,600],[300,600]],7:[[335,150],[700,62],[1035,160],[1035,190],[700,115],[335,178]]};
+for(let f=1;f<=6;f++){const t=6-f,b=7-f;POLY[f]=[[335,L[t]],[700,C[t]],[1035,R[t]],[1035,R[b]],[700,C[b]],[335,L[b]]];}
+/* ---- sample units ---- */
+const TYPES={A:['2 bedroom',118,'Court and street'],B:['3 bedroom',164,'Court and wadi'],C:['3 bedroom',171,'Wadi corner'],D:['2 bedroom',124,'Court and garden']};
+const STAT={1:'srsa',2:'arss',3:'aars',4:'raas',5:'aara',6:'raar'};
+const UNITS=[]; for(let f=1;f<=6;f++)'ABCD'.split('').forEach((k,i)=>UNITS.push({id:f+k,level:f,type:TYPES[k][0],beds:+TYPES[k][0][0],area:TYPES[k][1]+f*2,faces:TYPES[k][2],st:STAT[f][i]}));
+UNITS.push({id:'PH1',level:7,type:'Penthouse, 4 bedroom',beds:4,area:312,faces:'Roof terrace, wadi',st:'r'},{id:'PH2',level:7,type:'Penthouse, 4 bedroom',beds:4,area:298,faces:'Roof terrace, court',st:'a'});
+const T={en:{tag:'Luxury residences',nHome:'Home',nApt:'Apartments',nAm:'Amenities',nLoc:'Location',nCon:'Contact us',h1:'A court house,<br>eight levels tall.',sub:'Sand render, fluted oak and triangle screens around a reflecting pool in Wadi Safar, Diriyah.',hint:'Drag to turn the building · click a level',av:'Available',rs:'Reserved',sd:'Sold',e1:'Apartments',h2a:'Twenty-six homes, four to a floor.',p2a:'Pick a level on the building above, or filter the list. Every home opens to the court on one side and the wadi on the other.',tU:'Unit',tL:'Level',tT:'Type',tA:'Area',tV:'Faces',tS:'Status',note:'Sample availability, areas and unit mix for this concept. Not a real offer. Prices on request.',e2:'Amenities',h2b:'The house rules still apply.',p2b:'Everything Bayt Safar had at one storey, kept at eight: a court at the centre, shade before glass, and water you can hear from the door.',e3:'Location',h2c:'Wadi Safar, Diriyah.',p2c:'On the west bank of the wadi, between the escarpment and the palm groves. The map is a sketch, not to scale.',e4:'Contact',h2d:'Ask about a home.',p2d:'Choose a unit and leave a note. This page is a design concept, so the form does not send anything yet.',fN:'Name',fP:'Phone',fU:'Unit',fM:'Message',fS:'Send enquiry',foot:'Concept render generated with AI. Figures are placeholders.',
+  level:'Level',ground:'Ground · Lobby and court',pent:'Level 7 · Penthouses',homes:'homes',avail:'available',all:'All',b2:'2 bedroom',b3:'3 bedroom',b4:'Penthouse',enquire:'Enquire',any:'No unit in mind',need:'Please add your name.',ok:'Demo only: nothing was sent. Your note about {u} would go to the sales team here.',gdesc:'Double-height lobby, majlis lounge and the court with its pool and olive tree.',views:['Front','Corner','Oak face','Side'],lang:'العربية'},
+ ar:{tag:'مساكن فاخرة',nHome:'الرئيسية',nApt:'الشقق',nAm:'المرافق',nLoc:'الموقع',nCon:'تواصل معنا',h1:'بيت بفناء،<br>بارتفاع ثمانية أدوار.',sub:'لياسة رملية وخشب بلوط مضلّع ومشربيات مثلثة حول بركة عاكسة في وادي صفار بالدرعية.',hint:'اسحب لتدوير المبنى · انقر على دور',av:'متاح',rs:'محجوز',sd:'مباع',e1:'الشقق',h2a:'ستة وعشرون مسكنًا، أربعة في كل دور.',p2a:'اختر دورًا من المبنى أعلاه أو صفِّ القائمة. كل مسكن يطل على الفناء من جهة وعلى الوادي من الأخرى.',tU:'الوحدة',tL:'الدور',tT:'النوع',tA:'المساحة',tV:'الإطلالة',tS:'الحالة',note:'التوفر والمساحات وتوزيع الوحدات أمثلة لهذا التصور وليست عرضًا حقيقيًا. الأسعار عند الطلب.',e2:'المرافق',h2b:'قواعد البيت باقية.',p2b:'كل ما كان في بيت صفار بدور واحد بقي في ثمانية: فناء في الوسط، وظل قبل الزجاج، وماء تسمعه من الباب.',e3:'الموقع',h2c:'وادي صفار، الدرعية.',p2c:'على الضفة الغربية للوادي بين الجرف وبساتين النخيل. الخريطة رسم تقريبي بلا مقياس.',e4:'تواصل',h2d:'اسأل عن مسكن.',p2d:'اختر وحدة واترك ملاحظة. هذه الصفحة تصور تصميمي، فالنموذج لا يرسل شيئًا بعد.',fN:'الاسم',fP:'الجوال',fU:'الوحدة',fM:'الرسالة',fS:'إرسال الاستفسار',foot:'المنظور مولّد بالذكاء الاصطناعي والأرقام للتوضيح فقط.',
+  level:'الدور',ground:'الأرضي · البهو والفناء',pent:'الدور ٧ · البنتهاوس',homes:'مساكن',avail:'متاح',all:'الكل',b2:'غرفتان',b3:'ثلاث غرف',b4:'بنتهاوس',enquire:'استفسر',any:'بدون وحدة محددة',need:'فضلًا أضف اسمك.',ok:'للعرض فقط: لم يُرسل شيء. ملاحظتك عن {u} كانت ستصل لفريق المبيعات.',gdesc:'بهو بارتفاع مزدوج ومجلس والفناء ببركته وشجرة الزيتون.',views:['الواجهة','الزاوية','واجهة البلوط','الجانب'],lang:'English'}};
+const AM={en:[['Court and reflecting pool','A seven-metre court at the heart of the plan, with one olive tree and still water.'],['Roof terrace','A shaded pergola level above the penthouses, facing the escarpment at sunset.'],['Majlis lounge','A double-height reception room off the lobby for guests and gatherings.'],['Triangle screens','Perforated screens on every bay give privacy and patterned shade without closing the view.'],['Palm drop-off','A paved arrival under date palms, with covered parking below the court.'],['Fluted oak and travertine','The same materials as the house: warm timber above, honed stone at the base.']],
+ ar:[['الفناء والبركة العاكسة','فناء بسبعة أمتار في قلب المخطط، فيه زيتونة واحدة وماء ساكن.'],['تراس السطح','دور مظلل ببرجولة فوق البنتهاوس يقابل الجرف عند الغروب.'],['المجلس','قاعة استقبال بارتفاع مزدوج بجوار البهو للضيوف والمناسبات.'],['المشربيات المثلثة','ستائر مخرّمة في كل واجهة تمنح الخصوصية والظل دون حجب الإطلالة.'],['مدخل النخيل','وصول مرصوف تحت النخيل ومواقف مغطاة أسفل الفناء.'],['بلوط مضلّع وترافرتين','مواد البيت نفسها: خشب دافئ في الأعلى وحجر مصقول في القاعدة.']]};
+const PL={en:[['Burj Safar','The site, on the west bank'],['At-Turaif','The mud-brick district of old Diriyah'],['Bujairi Terrace','Dining and walks across the wadi'],['Tuwaiq escarpment','The limestone edge behind the site'],['Riyadh','The city, to the south-east']],
+ ar:[['برج صفار','الموقع على الضفة الغربية'],['حي الطريف','الحي الطيني في الدرعية القديمة'],['مطل البجيري','مطاعم وممشى على الضفة المقابلة'],['جرف طويق','الحافة الجيرية خلف الموقع'],['الرياض','المدينة إلى الجنوب الشرقي']]};
+const ICON=['<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>','<path d="M3 10h18M5 10v10M19 10v10M3 6h18"/>','<path d="M4 20V9l8-5 8 5v11M9 20v-6h6v6"/>','<path d="M4 20L12 4l8 16zM8 20l4-8 4 8"/>','<path d="M12 21V9M12 9C9 5 5 6 4 8M12 9c3-4 7-3 8-1M12 9C10 4 12 3 12 3s2 1 0 6"/>','<path d="M5 3v18M10 3v18M15 3v18M20 3v18"/>'];
+let lang='en', sel=null, filt='all';
+const t=k=>T[lang][k], num=n=>lang==='ar'?String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]):String(n);
+const stName=s=>s==='a'?t('av'):s==='r'?t('rs'):t('sd');
+const typeName=u=>u.beds===4?t('b4'):u.beds===3?t('b3'):t('b2');
+const of=f=>UNITS.filter(u=>u.level===f);
+const fName=f=>f===0?t('ground'):f===7?t('pent'):t('level')+' '+num(f);
+
+/* ---- building overlay ---- */
+const g=$('#floors'), tip=$('#tip'), panel=$('#panel');
+Object.keys(POLY).map(Number).sort((a,b)=>b-a).forEach(f=>{
+  const p=document.createElementNS(NS,'polygon'); p.setAttribute('points',POLY[f].map(q=>q.join(',')).join(' ')); p.dataset.f=f; p.setAttribute('tabindex',0); p.setAttribute('role','button');
+  p.addEventListener('pointermove',e=>{ if(e.pointerType==='touch'||drag)return; tip.hidden=false; tip.innerHTML=tipHTML(f); const w=tip.offsetWidth; tip.style.left=Math.min(e.clientX,innerWidth-w-24)+'px'; tip.style.top=e.clientY+'px'; });
+  p.addEventListener('pointerleave',()=>tip.hidden=true);
+  p.addEventListener('click',()=>{ if(!moved) pick(f); }); p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(f);}});
+  g.appendChild(p);
+});
+function tint(){ $$('#floors polygon').forEach(p=>{const f=+p.dataset.f,us=of(f),a=us.filter(u=>u.st==='a').length; const c=f===0?'217,195,160':a?'127,211,160':us.some(u=>u.st==='r')?'240,176,87':'141,132,122';
+  p.style.setProperty('--tint','rgba('+c+',.34)'); p.style.setProperty('--edge','rgba('+c+',.95)'); p.classList.toggle('sel',sel===f); p.setAttribute('aria-label',fName(f)+(f?', '+num(a)+' '+t('avail'):'')); }); }
+function tipHTML(f){ if(f===0) return '<b>'+t('ground')+'</b>'; const us=of(f),a=us.filter(u=>u.st==='a').length; return '<b>'+fName(f)+'</b>'+num(us.length)+' '+t('homes')+' · '+num(a)+' '+t('avail'); }
+function pick(f){ sel=f; tip.hidden=true; tint(); drawPanel(); }
+function drawPanel(){ if(sel===null){panel.hidden=true;return;} panel.hidden=false; const us=of(sel);
+  panel.innerHTML='<button class="x" type="button" aria-label="Close">✕</button><p class="eyebrow" style="margin:0 0 4px">'+(sel?num(us.filter(u=>u.st==='a').length)+' '+t('avail'):(lang==='ar'?'برج صفار':'Burj Safar'))+'</p><h2>'+fName(sel)+'</h2>'+(sel?'':'<p style="color:var(--mute);margin:10px 0 0">'+t('gdesc')+'</p>');
+  us.forEach(u=>{const b=document.createElement('button');b.type='button';b.className='unit';b.disabled=u.st==='s';b.innerHTML='<span class="id">'+u.id+'</span><span>'+typeName(u)+'</span><span class="st '+u.st+'">'+stName(u.st)+'</span><small>'+num(u.area)+' m² · '+(u.st==='s'?stName('s'):t('enquire')+' →')+'</small>';b.addEventListener('click',()=>enquire(u.id));panel.appendChild(b);});
+  panel.querySelector('.x').addEventListener('click',()=>{sel=null;tint();drawPanel();}); }
+
+/* ---- views: zooms into the one render ---- */
+const N=4, frames=$$('#scene .fr'), scene=$('#scene'); let pos=0, target=1, drag=null, moved=false, shown=-1;
+function show(){ const i=Math.min(N-2,Math.floor(pos)), f=pos-i; frames.forEach((im,k)=>im.style.opacity=k===i?1:k===i+1?f:0); const on=Math.abs(pos-1)<.1; g.style.opacity=on?1:0; g.style.pointerEvents=on?'auto':'none'; if(!on) tip.hidden=true; }
+function drawViews(){ const cur=Math.round(target); shown=cur; const box=$('#views'); box.textContent=''; for(let i=0;i<N;i++){const b=document.createElement('button');b.type='button';b.style.setProperty('--img','url(v'+i+'.webp)');b.setAttribute('aria-pressed',i===cur);b.innerHTML='<span>'+t('views')[i]+'</span>';b.addEventListener('click',()=>{target=i;drawViews();});box.appendChild(b);} }
+scene.addEventListener('pointerdown',e=>{drag={x:e.clientX,p:pos};moved=false;});
+addEventListener('pointermove',e=>{ if(!drag)return; const dx=e.clientX-drag.x; if(Math.abs(dx)>6)moved=true; if(moved){pos=Math.max(0,Math.min(N-1,drag.p-dx/(innerWidth*.28)));target=pos;tip.hidden=true;show();} });
+const drop=()=>{ if(!drag)return; drag=null; if(moved){target=Math.round(pos);drawViews();} }; addEventListener('pointerup',drop); addEventListener('pointercancel',drop);
+scene.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){target=Math.max(0,Math.min(N-1,Math.round(target)+(e.key==='ArrowRight'?1:-1)));drawViews();} });
+(function loop(){ if(!drag&&pos!==target){ const d=target-pos; pos=Math.abs(d)<.004?target:pos+d*.07; show(); } requestAnimationFrame(loop); })();
+
+/* ---- list, amenities, places, form ---- */
+function drawFilters(){ const box=$('#filters'); box.textContent=''; [['all',t('all')],['a',t('av')],['r',t('rs')],['2',t('b2')],['3',t('b3')],['4',t('b4')]].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',filt===k);b.addEventListener('click',()=>{filt=k;drawFilters();drawRows();});box.appendChild(b);}); }
+function drawRows(){ const tb=$('#rows'); tb.textContent=''; UNITS.filter(u=>filt==='all'||u.st===filt||String(u.beds)===filt).forEach(u=>{const r=document.createElement('tr');r.className='row';r.tabIndex=0;
+  r.innerHTML='<td>'+u.id+'</td><td>'+num(u.level)+'</td><td>'+typeName(u)+'</td><td>'+num(u.area)+' m²</td><td>'+(lang==='ar'?'الفناء والوادي':u.faces)+'</td><td><span class="st '+u.st+'">'+stName(u.st)+'</span></td>';
+  const go=()=>{ target=1; drawViews(); pick(u.level); $('#home').scrollIntoView({behavior:'smooth'}); }; r.addEventListener('click',go); r.addEventListener('keydown',e=>{if(e.key==='Enter')go();}); tb.appendChild(r);}); }
+function drawStatic(){ $('#cards').innerHTML=AM[lang].map((a,i)=>'<div class="card"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">'+ICON[i]+'</svg><h3>'+a[0]+'</h3><p>'+a[1]+'</p></div>').join('');
+  $('#places').innerHTML=PL[lang].map((p,i)=>'<li><b>'+num(i+1)+'</b><span>'+p[0]+'<small>'+p[1]+'</small></span></li>').join('');
+  const s=$('#fUnit'),v=s.value; s.innerHTML='<option value="">'+t('any')+'</option>'+UNITS.filter(u=>u.st!=='s').map(u=>'<option>'+u.id+'</option>').join(''); s.value=v; }
+function enquire(id){ $('#fUnit').value=id; $('#contact').scrollIntoView({behavior:'smooth'}); setTimeout(()=>$('#fName').focus({preventScroll:true}),600); }
+$('#form').addEventListener('submit',e=>{e.preventDefault();const d=$('#done');d.hidden=false; if(!$('#fName').value.trim()){d.textContent=t('need');$('#fName').focus();return;} d.textContent=t('ok').replace('{u}',$('#fUnit').value||(lang==='ar'?'برج صفار':'Burj Safar'));});
+
+/* ---- language and nav ---- */
+function apply(){ document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr'; $$('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i)); $('#lang').textContent=t('lang'); $('#brand').textContent=lang==='ar'?'برج صفار':'Burj Safar'; tint(); drawPanel(); drawViews(); show(); drawFilters(); drawRows(); drawStatic(); }
+$('#lang').addEventListener('click',()=>{lang=lang==='en'?'ar':'en';apply();});
+$$('[data-s]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.getElementById(a.dataset.s).scrollIntoView({behavior:'smooth'});}));
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)$$('.links a').forEach(a=>a.classList.toggle('on',a.dataset.s===en.target.id));}),{rootMargin:'-45% 0px -45% 0px'});
+['home','apartments','amenities','location'].forEach(id=>io.observe(document.getElementById(id)));
+apply();
+})();
+</script>
+</body>
+</html>

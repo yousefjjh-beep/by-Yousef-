@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bayt Safar Tower – Live Site Twin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap">
+<style>
+/* Plan: a real 3D site model fills the screen; dark warm glass panels float over it and drive it. */
+:root{--ink:#f4efe9;--mute:rgba(244,239,233,.68);--line:rgba(255,255,255,.13);--glass:rgba(40,32,27,.56);--or:#f0883e;--gr:#6fcf8e;--rd:#e5534b;--gy:#9a928a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:linear-gradient(#17161c,#3d2c25 50%,#9a5a32 85%,#c9773f);background-attachment:fixed;color:var(--ink);font:13px/1.4 Geist,Inter,system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(22px) saturate(1.15);-webkit-backdrop-filter:blur(22px) saturate(1.15);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(13,11,10,.5),rgba(13,11,10,.05) 45%,rgba(13,11,10,.5))}
+#pins{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:12px;font-size:12px;white-space:nowrap;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);min-height:34px;will-change:transform}
+.pin i{width:8px;height:8px;border-radius:50%;background:var(--gr);box-shadow:0 0 0 0 currentColor;animation:ping 2.2s infinite}
+.pin.on{border-color:var(--or)}
+@keyframes ping{from{box-shadow:0 0 0 0 rgba(255,255,255,.5)}to{box-shadow:0 0 0 12px rgba(255,255,255,0)}}
+#ui{position:relative;z-index:2;display:flex;flex-direction:column;gap:18px;padding:20px 24px 24px;min-height:100vh;pointer-events:none}
+#ui>*{pointer-events:none}
+#ui .glass,#ui .hit{pointer-events:auto}
+</style>
+<canvas id="stage" aria-label="3D model of Bayt Safar Tower. Drag to rotate, scroll or pinch to zoom."></canvas>
+<div id="shade"></div>
+<div id="pins"></div>
+
+<div id="ui">
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 12px 10px 20px;border-radius:20px;position:relative}
+.logo{font-size:19px;font-weight:500}.logo b{color:var(--or);font-weight:300}
+.chipbtn{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:7px 12px;text-align:left}
+.chipbtn small{display:block;font-size:11px;color:var(--mute)}
+.search{flex:1 1 200px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:0 12px;height:44px;min-width:0}
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gr);flex:none}
+.round{position:relative;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);display:grid;place-items:center}
+.pop{position:absolute;right:12px;top:calc(100% + 8px);width:min(320px,calc(100vw - 48px));padding:10px;border-radius:18px;display:grid;gap:6px;z-index:5}
+.pop button{text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 12px;min-height:44px}
+.pop button small{display:block;color:var(--mute)}
+</style>
+<header class="top glass rise">
+  <div class="logo">Structa <b>AI</b></div>
+  <div class="chipbtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-4h4v4"/></svg><span><span style="font-weight:500">Bayt Safar Tower</span><small>Wadi Safar, Diriyah · 10 storeys · Phase 3 of 5</small></span></div>
+  <form class="search" id="searchF"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr" for="q">Search</label><input id="q" type="search" placeholder="Search zones, crane, scaffold… then Enter" autocomplete="off"></form>
+  <div class="chips"><span class="chip"><span class="dot"></span>Crew 42 on site</span><span class="chip"><span class="dot"></span>Pour window OK</span><span class="chip"><span class="dot" style="background:var(--or)"></span>AI model sync</span></div>
+  <button class="round" id="bell" type="button" aria-label="Site alerts" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 21h4"/></svg><span class="dot" style="position:absolute;top:10px;right:11px;background:var(--or)"></span></button>
+  <div class="pop glass" id="alerts" hidden>
+    <button type="button" data-go="zone:4:C4">Zone C4 · Level 04 delayed 6 days<small>Formwork crew short by 4</small></button>
+    <button type="button" data-go="pin:pour">Level 10 slab pour at 72%<small>Pour window closes 14:30</small></button>
+    <button type="button" data-go="pin:scaf">Scaffold inspection due<small>East facade · tie check</small></button>
+  </div>
+</header>
+
+<style>
+.cols{flex:1;display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.left{flex:1 1 280px;max-width:330px;padding:20px;display:flex;flex-direction:column;gap:16px;animation-delay:.15s}
+h2{margin:0;font-weight:400;font-size:20px}
+.left h2{font-size:22px;font-weight:300}
+.stat{padding:12px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.stat small,.sub{font-size:11px;color:var(--mute)}
+.stat b{display:block;font-size:18px;font-weight:400;margin-top:4px}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:6px;transition:width .8s}
+#arc{transition:stroke-dashoffset 1.4s cubic-bezier(.3,.7,.2,1)}
+.sample{font-size:11px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+</style>
+<div class="cols">
+<aside class="left glass rise">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Construction Progress</h2><span class="chip" style="padding:4px 8px;border-radius:8px;font-size:11px">PH-03</span></div>
+  <div style="position:relative;display:flex;justify-content:center">
+    <svg width="220" height="122" viewBox="0 0 220 122" role="img" aria-labelledby="pctL"><path d="M20 112A90 90 0 0 1 200 112" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14" stroke-linecap="round"/><path id="arc" d="M20 112A90 90 0 0 1 200 112" fill="none" stroke="#f0883e" stroke-width="14" stroke-linecap="round" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg>
+    <div style="position:absolute;bottom:0;text-align:center"><div style="font-size:42px;font-weight:300;line-height:1"><span id="pct">0</span><span style="font-size:20px;color:var(--mute)">%</span></div><div id="pctL" style="font-size:12px;color:#f0a36a;margin-top:4px">Overall completion</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <div class="stat"><small>AI forecast</small><b>Mar 2027</b><small id="risk" style="color:#f0a36a">+6 days at risk</small></div>
+    <div class="stat"><small>This month</small><b>+8.4%</b><small style="color:#7fd89c">Ahead of plan</small></div>
+  </div>
+  <div class="stat" style="display:grid;gap:10px;border-radius:18px;padding:14px">
+    <div style="display:flex;justify-content:space-between;gap:8px"><div><div style="font-size:15px;font-weight:500">Facade</div><div class="sub">Triangle screens · east</div></div><div class="sub" style="text-align:right">Last update<br>2 min ago</div></div>
+    <div class="bar"><i id="facBar" style="width:0"></i></div>
+    <div class="sub" style="display:flex;justify-content:space-between"><span id="facTxt">Screens installed</span><span>Crew 9</span></div>
+  </div>
+  <div class="sample">Sample data. Percentages, dates and crew numbers are placeholders, not a real programme.</div>
+</aside>
+
+<style>
+.mid{flex:999 1 380px;min-width:0;min-height:560px;position:relative;display:flex;flex-direction:column;animation-delay:.05s}
+h1{margin:0;font-size:clamp(34px,4.4vw,52px);font-weight:300;line-height:1.02;letter-spacing:-.025em}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:14px}
+.seg button{border:0;border-radius:10px;padding:0 14px;min-height:36px;font-size:12px;background:transparent;color:rgba(244,239,233,.78)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:rgba(244,239,233,.92);color:#1d150f;font-weight:500}
+.tools{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:18px}
+.tools button{width:44px;height:44px;border:0;background:transparent;border-radius:12px;display:grid;place-items:center;font-size:12px;font-weight:500;color:rgba(244,239,233,.8)}
+.tools button[aria-pressed=true]{background:rgba(244,239,233,.92);color:#1d150f}
+.tools hr{width:70%;border:0;border-top:1px solid var(--line);margin:2px auto}
+#layers{position:absolute;right:66px;top:50%;transform:translateY(-50%);padding:12px 14px;border-radius:16px;display:grid;gap:8px}
+#layers label{display:flex;align-items:center;gap:8px;min-height:28px}
+#insp{margin-top:auto;align-self:center;max-width:440px;padding:12px 16px;border-radius:18px;display:flex;gap:12px;align-items:center}
+#insp b{font-weight:500}
+.hint{margin-top:12px;font-size:12px;color:var(--mute)}
+</style>
+<main class="mid rise">
+  <div class="hit" style="max-width:460px;pointer-events:none">
+    <h1>Construction<br>Overview</h1>
+    <p style="margin:10px 0 0;color:rgba(244,239,233,.78);display:flex;align-items:center;gap:8px"><span class="dot"></span>Live digital twin · synced 09:14</p>
+    <div class="seg glass" role="tablist" id="tabs" style="margin-top:16px;pointer-events:auto">
+      <button type="button" role="tab" aria-selected="true" data-tab="site">3D Site</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="plans">Plans</button>
+      <button type="button" role="tab" aria-selected="false" data-tab="drone">Drone</button>
+    </div>
+    <p class="hint">Drag to rotate · scroll or pinch to zoom · tap a pin or a zone</p>
+  </div>
+  <nav class="tools glass" aria-label="View controls">
+    <button type="button" id="b2d" aria-pressed="false">2D</button>
+    <button type="button" id="b3d" aria-pressed="true">3D</button>
+    <hr>
+    <button type="button" id="bLay" aria-label="Layers" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg></button>
+    <button type="button" id="bRot" aria-label="Auto rotate" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v5h5"/></svg></button>
+    <button type="button" id="bFull" aria-label="Fullscreen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button type="button" id="bOut" aria-label="Zoom out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+    <button type="button" id="bIn" aria-label="Zoom in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+  </nav>
+  <div id="layers" class="glass" hidden>
+    <label><input type="checkbox" data-layer="crane" checked> Crane</label>
+    <label><input type="checkbox" data-layer="scaffold" checked> Scaffold</label>
+    <label><input type="checkbox" data-layer="finishes" checked> Finishes</label>
+    <label><input type="checkbox" data-layer="site" checked> Palms and pool</label>
+  </div>
+  <div id="insp" class="glass" role="status" hidden><span class="dot" id="inspDot"></span><div><b id="inspT"></b><div class="sub" id="inspS"></div></div><button type="button" id="inspX" class="round" style="width:36px;height:36px;flex:none" aria-label="Close and reset view">✕</button></div>
+</main>
+
+<style>
+.right{flex:1 1 330px;max-width:400px;display:flex;flex-direction:column;gap:18px}
+.card{padding:20px;display:flex;flex-direction:column;gap:14px}
+select{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px;min-height:40px}
+select option{background:#2a211c}
+#plan{width:100%;height:auto;display:block}
+#plan .z{cursor:pointer;stroke-width:1.2;transition:fill .4s,stroke .4s}
+#plan .z.sel{stroke:#fff;stroke-width:2.6}
+#plan text{font-size:11px;font-weight:500;fill:#f4efe9;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:rgba(244,239,233,.78)}
+.tip{display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:14px;background:rgba(240,136,62,.1);border:1px solid rgba(240,136,62,.28);font-size:12px}
+.tip button{border:0;border-radius:10px;padding:0 12px;min-height:36px;background:var(--or);color:#1d150f;font-weight:500}
+.tip button:disabled{background:rgba(255,255,255,.12);color:var(--mute);cursor:default}
+.tl{display:grid;gap:10px;position:relative}
+.tl .row{display:flex;align-items:center;gap:10px}
+.tl .row span{width:86px;flex:none;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .trk{position:relative;flex:1;height:18px;border-radius:9px;background:rgba(255,255,255,.04)}
+.tl .trk i{position:absolute;top:3px;height:12px;border-radius:6px;transition:left .7s,width .7s}
+.tcols{display:grid;grid-template-columns:repeat(6,1fr);font-size:10px;color:var(--mute);margin-left:96px}
+@media (max-width:900px){#ui{padding:12px}.mid{min-height:58vh;flex-basis:100%}.left,.right{max-width:none}.chips{display:none}.tools{top:auto;bottom:70px;transform:none}#layers{top:auto;bottom:70px;transform:none}}
+</style>
+<div class="right">
+  <section class="card glass rise" style="animation-delay:.3s">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h2>Active Zone Map</h2><div class="sub" id="zoneSum" style="font-size:12px;margin-top:3px"></div></div>
+      <label><span class="sr">Level</span><select id="level"></select></label></div>
+    <svg id="plan" viewBox="-1 -1 20 20" role="group" aria-label="Zone plan of the selected level"></svg>
+    <div class="legend"><span><span style="color:var(--gr)">●</span> Complete</span><span><span style="color:var(--or)">●</span> In progress</span><span><span style="color:var(--rd)">●</span> Delayed</span><span><span style="color:var(--gy)">●</span> Not started</span></div>
+    <div class="tip"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f6b07c" stroke-width="1.7" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span id="tipT" style="flex:1">AI suggests moving 4 crew from B1 to C4</span><button type="button" id="apply">Apply</button></div>
+  </section>
+  <section class="card glass rise" style="animation-delay:.45s">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><h2>Project Timeline</h2><div class="sub" id="tlNote" style="font-size:12px;margin-top:3px"></div></div>
+      <div class="seg" id="range" role="group" aria-label="Timeline range" style="background:rgba(255,255,255,.06);border-radius:12px;padding:3px"><button type="button" aria-pressed="true" data-r="month">Month</button><button type="button" aria-pressed="false" data-r="year">Year</button></div></div>
+    <div class="tcols" id="tcols"></div>
+    <div class="tl" id="tl"></div>
+  </section>
+</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+/* ---------- data (sample) ---------- */
+const ZONES={A1:[0,0,6,5.5],B1:[6,0,12.5,5.5],C4:[12.5,0,18,6.5],C2:[12.5,6.5,18,12.5],C1:[5.5,12.5,18,18],B2:[0,12,5.5,18],A2:[0,5.5,5.5,12]};
+const ZN=Object.keys(ZONES), FH=3.6, LEVELS=10;
+const all=s=>Object.fromEntries(ZN.map(z=>[z,s]));
+const ST={}; // c complete, p in progress, d delayed, n not started
+for(let l=1;l<=3;l++) ST[l]=all('c');
+ST[4]={A1:'c',A2:'c',B1:'p',C1:'p',C4:'d',B2:'n',C2:'n'};
+ST[5]={...all('n'),A1:'p',A2:'p'}; ST[6]={...all('n'),A1:'p'};
+for(let l=7;l<=9;l++) ST[l]=all('n');
+ST[10]={A1:'p',A2:'p',B1:'p',B2:'p',C1:'p',C2:'n',C4:'n'};
+const COL={c:'#6fcf8e',p:'#f0883e',d:'#e5534b',n:'#9a928a'}, NAME={c:'Complete',p:'In progress',d:'Delayed',n:'Not started'};
+let level=4, selZone=null, tab='site', cut=false, auto=false, showFin=true;
+
+/* ---------- three ---------- */
+const canvas=$('#stage'); let ok=true, renderer;
+try{ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true}); }catch(e){ ok=false; }
+if(!ok||!window.THREE){ $('.hint').textContent='3D is not available in this browser; the panels still work.'; }
+const scene=new THREE.Scene(); scene.fog=new THREE.Fog(0x6b4630,120,330);
+const cam=new THREE.PerspectiveCamera(40,1,.5,600);
+if(ok){ renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.outputEncoding=THREE.sRGBEncoding; }
+scene.add(new THREE.HemisphereLight(0xffc9a0,0x241a15,.75));
+const sun=new THREE.DirectionalLight(0xffa25a,1.15); sun.position.set(-60,35,-30); scene.add(sun);
+const fill=new THREE.DirectionalLight(0x8fa6c8,.25); fill.position.set(40,50,60); scene.add(fill);
+[[0,37.5,0,1.6],[12,6,14,1.2],[-12,20,-12,.9]].forEach(([x,y,z,i])=>{const p=new THREE.PointLight(0xff9a3c,i,60,2);p.position.set(x,y,z);scene.add(p);});
+
+function tex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;return t;}
+function bay(g,w,h,emis){ // one 5 m facade bay: window, fluted oak, triangle screen
+  g.fillStyle=emis?'#000':'#b09272';g.fillRect(0,0,w,h);
+  if(!emis){g.fillStyle='#d3c2a4';g.fillRect(0,h-14,w,14);}
+  g.fillStyle=emis?'#ffb469':'#3b2c22';g.fillRect(14,22,70,h-52);
+  if(!emis){g.fillStyle='#6a4a30';g.fillRect(96,22,56,h-52);g.strokeStyle='#8a6340';g.lineWidth=3;for(let x=102;x<152;x+=9){g.beginPath();g.moveTo(x,22);g.lineTo(x,h-30);g.stroke();}
+    g.fillStyle='#2e241e';g.fillRect(164,22,78,h-52);g.fillStyle='#c4a57c';const th=(h-52)/3;for(let r=0;r<3;r++)for(let c=0;c<3;c++){const x=164+c*26,y=22+r*th;g.beginPath();g.moveTo(x,y+th);g.lineTo(x+13,y);g.lineTo(x+26,y+th);g.fill();}}
+}
+const facT=tex((g,w,h)=>bay(g,w,h,false),256,160), facE=tex((g,w,h)=>bay(g,w,h,true),256,160);
+const M={
+  slab:new THREE.MeshStandardMaterial({color:0x8a7a6a,roughness:.9}),
+  conc:new THREE.MeshStandardMaterial({color:0x6f6258,roughness:.95}),
+  col:new THREE.MeshStandardMaterial({color:0x5e5047,roughness:.9}),
+  trav:new THREE.MeshStandardMaterial({color:0xc9b79c,roughness:.8}),
+  steel:new THREE.MeshStandardMaterial({color:0xe3a13f,roughness:.6,metalness:.3}),
+  rebar:new THREE.MeshStandardMaterial({color:0xb08a5e,roughness:.7}),
+  ground:new THREE.MeshStandardMaterial({color:0x3a2c22,roughness:1}),
+  water:new THREE.MeshStandardMaterial({color:0x4d6470,roughness:.15,metalness:.6}),
+  leaf:new THREE.MeshStandardMaterial({color:0x3a4a2c,roughness:.9}),
+  trunk:new THREE.MeshStandardMaterial({color:0x4a3626,roughness:1})
+};
+const facMat=(w)=>{const t=facT.clone(),e=facE.clone();t.needsUpdate=e.needsUpdate=true;t.repeat.set(Math.max(1,Math.round(w/5)),1);e.repeat.copy(t.repeat);return new THREE.MeshStandardMaterial({map:t,emissiveMap:e,emissive:0xffffff,emissiveIntensity:.85,roughness:.85});};
+const box=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o;};
+const zc=z=>{const [a,b,c,d]=ZONES[z];return {w:c-a,d:d-b,x:(a+c)/2-9,z:(b+d)/2-9};};
+
+const floors=[], finMeshes=[];
+function buildFloor(l){
+  const old=floors[l]; if(old){scene.remove(old);} const g=new THREE.Group(); g.position.y=(l-1)*FH; floors[l]=g; scene.add(g);
+  ZN.forEach(z=>{const s=ST[l][z], q=zc(z);
+    if(l===10){ if(s==='p') box(q.w,.3,q.d,M.slab,q.x,.15,q.z,g); else {box(q.w,.08,q.d,M.col,q.x,.04,q.z,g); for(let i=-1;i<=1;i+=2)for(let j=-1;j<=1;j+=2) box(.12,2.2,.12,M.rebar,q.x+i*(q.w/2-.5),1.1,q.z+j*(q.d/2-.5),g);} return; }
+    box(q.w,.3,q.d,M.slab,q.x,.15,q.z,g);
+    if(s==='c'){ const m=box(q.w,FH-.3,q.d,l===1?M.trav:facMat(Math.max(q.w,q.d)),q.x,.3+(FH-.3)/2,q.z,g); m.userData.fin=true; finMeshes.push(m); const c=box(q.w-.3,FH-.3,q.d-.3,M.conc,q.x,.3+(FH-.3)/2,q.z,g); c.userData.core=true; c.visible=false; finMeshes.push(c); }
+    else if(s==='p'||s==='d') box(q.w-.3,FH-.3,q.d-.3,M.conc,q.x,.3+(FH-.3)/2,q.z,g);
+    else for(let i=-1;i<=1;i+=2)for(let j=-1;j<=1;j+=2) box(.45,FH-.3,.45,M.col,q.x+i*(q.w/2-.3),.3+(FH-.3)/2,q.z+j*(q.d/2-.3),g);
+  });
+  applyLayers();
+}
+function applyLayers(){ finMeshes.forEach(m=>{ if(m.userData.fin) m.visible=showFin; if(m.userData.core) m.visible=!showFin; }); floors.forEach((g,l)=>{ if(g) g.visible=!cut||l<=level; }); }
+for(let l=1;l<=LEVELS;l++) buildFloor(l);
+
+/* site */
+const site=new THREE.Group(); scene.add(site);
+const gr=new THREE.Mesh(new THREE.CircleGeometry(300,48),M.ground); gr.rotation.x=-Math.PI/2; scene.add(gr);
+box(7,.1,7,M.water,0,.06,0,site); // court pool
+const ol=new THREE.Mesh(new THREE.SphereGeometry(1.6,12,10),M.leaf); ol.position.set(1.6,3,1.4); site.add(ol); box(.3,2.2,.3,M.trunk,1.6,1.1,1.4,site);
+box(4,.1,10,M.water,14.5,.06,0,site); // lap pool
+[[-15,13],[-13,17],[15,-14],[19,-11],[-18,-4],[17,14],[12,19]].forEach(([x,z],i)=>{const h=7+i%3; const t=new THREE.Mesh(new THREE.CylinderGeometry(.22,.34,h,8),M.trunk);t.position.set(x,h/2,z);site.add(t);
+  for(let k=0;k<7;k++){const f=new THREE.Mesh(new THREE.ConeGeometry(.5,4,5),M.leaf);const a=k/7*Math.PI*2;f.position.set(x+Math.cos(a)*1.5,h+.2,z+Math.sin(a)*1.5);f.rotation.z=Math.cos(a)*-1.25;f.rotation.x=Math.sin(a)*1.25;site.add(f);}});
+
+/* scaffold on the east facade */
+const scaf=new THREE.Group(); scene.add(scaf);
+(function(){const p=[],x=9.9,top=9*FH; for(let z=-9;z<=9;z+=2.25){p.push(x,0,z,x,top,z,x+1.1,0,z,x+1.1,top,z);} for(let y=0;y<=top;y+=1.8){p.push(x,y,-9,x,y,9,x+1.1,y,-9,x+1.1,y,9); for(let z=-9;z<=9;z+=2.25)p.push(x,y,z,x+1.1,y,z);}
+  for(let z=-9;z<9;z+=4.5)for(let y=0;y<top-.1;y+=3.6)p.push(x+1.1,y,z,x+1.1,y+3.6,z+4.5);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));scaf.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xc2a078,transparent:true,opacity:.75})));})();
+
+/* crane */
+const crane=new THREE.Group(); crane.position.set(-17,0,-15); scene.add(crane);
+const CH=50; box(1.6,CH,1.6,M.steel,0,CH/2,0,crane); box(4,.6,4,M.col,0,.3,0,crane);
+const jib=new THREE.Group(); jib.position.y=CH; crane.add(jib);
+box(40,1,1,M.steel,17,.5,0,jib); box(12,1,1,M.steel,-7,.5,0,jib); box(4,2.4,2,M.col,-11,-.8,0,jib); box(.5,6,.5,M.steel,0,3.5,0,jib); box(2,1.6,1.6,M.steel,1.4,-.6,1.2,jib);
+const tie=(a,b)=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]);jib.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0xe3a13f})));};
+tie([0,6.5,0],[34,1,0]); tie([0,6.5,0],[-12,1,0]);
+const trolley=new THREE.Group(); jib.add(trolley); box(1.6,.5,1.2,M.col,0,-.2,0,trolley);
+const cable=box(.08,1,.08,M.col,0,0,0,trolley), load=box(3,.8,2,M.trunk,0,0,0,trolley);
+jib.rotation.y=-.75;
+
+/* selection helpers in 3D */
+const hi=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false})); hi.visible=false; scene.add(hi);
+const ring=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(18.6,FH,18.6)),new THREE.LineBasicMaterial({color:0xf0883e})); scene.add(ring);
+
+/* camera rig */
+const HOME={th:-.72,ph:1.12,r:92,t:new THREE.Vector3(0,16,0)};
+const cur={th:HOME.th-.9,ph:1.3,r:150,t:HOME.t.clone()}, goal={th:HOME.th,ph:HOME.ph,r:HOME.r,t:HOME.t.clone()};
+function fly(o){ if(o.th!=null)goal.th=o.th; if(o.ph!=null)goal.ph=o.ph; if(o.r!=null)goal.r=o.r; if(o.t)goal.t.copy(o.t); }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ptr=new Map(); let pinch=0;
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);setAuto(false);});
+canvas.addEventListener('pointermove',e=>{ if(!ptr.has(e.pointerId))return; const p=ptr.get(e.pointerId),dx=e.clientX-p[0],dy=e.clientY-p[1]; ptr.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptr.size===1){ goal.th-=dx*.006; goal.ph=clamp(goal.ph-dy*.005,.03,1.5); if(goal.ph>.2) set2d(false,true); }
+  else if(ptr.size===2){ const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]); if(pinch) goal.r=clamp(goal.r*pinch/d,22,190); pinch=d; } });
+const up=e=>{ptr.delete(e.pointerId);pinch=0;}; canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',up);
+canvas.addEventListener('wheel',e=>{e.preventDefault();goal.r=clamp(goal.r*(e.deltaY>0?1.1:.9),22,190);},{passive:false});
+
+/* pins */
+const PINS=[
+ {id:'crane',label:'Tower Crane TC-02 · 3.2 t',sub:'Lifting formwork to Level 10 · wind 14 km/h',col:COL.c,pos:()=>jib.localToWorld(new THREE.Vector3(0,7,0)),view:{r:70,ph:1.2}},
+ {id:'pour',label:'Level 10 · Slab pour 72%',sub:'5 of 7 zones poured · C2 and C4 waiting on rebar check',col:COL.p,pos:()=>new THREE.Vector3(-5,9*FH+1.2,-5),view:{r:48,ph:.85}},
+ {id:'scaf',label:'Scaffold · East facade',sub:'9 lifts erected · inspection due today',col:COL.c,pos:()=>new THREE.Vector3(11,15,2),view:{r:55,ph:1.25,th:.35}}
+];
+PINS.forEach(p=>{const b=document.createElement('button');b.type='button';b.className='pin';b.innerHTML='<i></i><span></span>';b.querySelector('i').style.background=p.col;b.querySelector('span').textContent=p.label;b.addEventListener('click',()=>pickPin(p.id));$('#pins').appendChild(b);p.el=b;});
+function inspect(t,s,c){ $('#insp').hidden=false; $('#inspT').textContent=t; $('#inspS').textContent=s; $('#inspDot').style.background=c; }
+function pickPin(id){ const p=PINS.find(x=>x.id===id); if(!p)return; PINS.forEach(x=>x.el.classList.toggle('on',x===p)); setAuto(false); set2d(false,true); selZone=null; drawPlan(); fly({t:p.pos(),...p.view}); inspect(p.label,p.sub,p.col); }
+$('#inspX').addEventListener('click',reset);
+function reset(){ $('#insp').hidden=true; PINS.forEach(x=>x.el.classList.remove('on')); selZone=null; drawPlan(); if(tab==='plans') planView(); else fly({th:HOME.th,ph:HOME.ph,r:HOME.r,t:HOME.t}); }
+
+/* zone map */
+const NS='http://www.w3.org/2000/svg', plan=$('#plan');
+function drawPlan(){
+  plan.textContent=''; const s=ST[level];
+  const mk=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);plan.appendChild(e);return e;};
+  ZN.forEach(z=>{const [a,b,c,d]=ZONES[z],col=COL[s[z]];
+    const r=mk('rect',{x:a+.15,y:b+.15,width:c-a-.3,height:d-b-.3,rx:.7,fill:col+'55',stroke:col,class:'z'+(selZone===z?' sel':''),tabindex:0,role:'button','aria-label':'Zone '+z+', '+NAME[s[z]],'vector-effect':'non-scaling-stroke'});
+    r.addEventListener('click',()=>pickZone(z)); r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pickZone(z);}});
+    const t=mk('text',{x:a+.8,y:b+1.7}); t.textContent=z; t.style.fontSize='1.15px';
+    if(s[z]==='d'){ mk('rect',{x:a+.6,y:d-2,width:4.3,height:1.4,rx:.4,fill:'#c9403a','pointer-events':'none'}); const u=mk('text',{x:a+.9,y:d-1}); u.textContent='Delayed 6d'; u.style.fontSize='.82px'; }});
+  mk('rect',{x:5.8,y:5.8,width:6.4,height:6.4,rx:.6,fill:'none',stroke:'rgba(255,255,255,.3)','stroke-dasharray':'3 3','vector-effect':'non-scaling-stroke'});
+  const ct=mk('text',{x:9,y:9.3,'text-anchor':'middle'}); ct.textContent='Court'; ct.style.cssText='font-size:.9px;fill:rgba(244,239,233,.6);font-weight:400';
+  const v=Object.values(s), nd=v.filter(x=>x==='d').length; $('#zoneSum').textContent='7 zones · '+(nd?nd+' delayed':v.every(x=>x==='c')?'all complete':v.filter(x=>x==='p').length+' in progress');
+  ring.position.y=(level-1)*FH+FH/2;
+  if(selZone){const q=zc(selZone);hi.visible=true;hi.scale.set(q.w+.3,FH+.1,q.d+.3);hi.position.set(q.x,(level-1)*FH+FH/2,q.z);hi.material.color.set(COL[s[selZone]]);}else hi.visible=false;
+}
+function pickZone(z){ selZone=z; PINS.forEach(x=>x.el.classList.remove('on')); setAuto(false); drawPlan(); const q=zc(z), s=ST[level][z];
+  inspect('Zone '+z+' · Level '+String(level).padStart(2,'0'),NAME[s]+(s==='d'?' · 6 days behind · needs 4 crew':s==='p'?' · crew on zone':s==='c'?' · handed over':' · queued'),COL[s]);
+  if(tab==='plans'||is2d) fly({t:new THREE.Vector3(q.x,(level-1)*FH,q.z),r:44}); else fly({t:new THREE.Vector3(q.x,(level-1)*FH+2,q.z),r:46,ph:1.0,th:Math.atan2(q.x,q.z)+.5}); }
+const sel=$('#level'); for(let l=1;l<=LEVELS;l++){const o=document.createElement('option');o.value=l;o.textContent='Level '+String(l).padStart(2,'0');sel.appendChild(o);} sel.value=level;
+sel.addEventListener('change',()=>{ level=+sel.value; selZone=null; $('#insp').hidden=true; applyLayers(); drawPlan(); if(tab==='plans') planView(); else fly({t:new THREE.Vector3(0,(level-1)*FH+2,0),r:70,ph:1.05}); });
+
+/* AI tip */
+$('#apply').addEventListener('click',()=>{ ST[4].C4='p'; $('#apply').disabled=true; $('#apply').textContent='Applied'; $('#tipT').textContent='4 crew moved from B1 to C4 · delay recovering'; $('#risk').textContent='+2 days at risk';
+  level=4; sel.value=4; finMeshes.length=0; for(let l=1;l<=LEVELS;l++) buildFloor(l); stats(); pickZone('C4'); });
+
+/* tabs and tools */
+let is2d=false;
+function planView(){ fly({ph:.03,th:0,r:62,t:new THREE.Vector3(0,(level-1)*FH,0)}); }
+function set2d(v,quiet){ is2d=v; $('#b2d').setAttribute('aria-pressed',v); $('#b3d').setAttribute('aria-pressed',!v); if(quiet)return; if(v) fly({ph:.03,th:0,r:95,t:new THREE.Vector3(0,10,0)}); else fly({ph:HOME.ph,th:HOME.th,r:HOME.r,t:HOME.t}); }
+function setAuto(v){ auto=v; $('#bRot').setAttribute('aria-pressed',v); }
+function setTab(t){ tab=t; $$('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t)); cut=t==='plans'; applyLayers(); $('#insp').hidden=true; selZone=null; drawPlan();
+  if(t==='plans'){ setAuto(false); set2d(true,true); planView(); } else if(t==='drone'){ set2d(false,true); setAuto(true); fly({ph:.92,r:120,t:new THREE.Vector3(0,22,0)}); } else { setAuto(false); set2d(false); } }
+$$('#tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('#b2d').addEventListener('click',()=>{setAuto(false);set2d(true);}); $('#b3d').addEventListener('click',()=>set2d(false));
+$('#bRot').addEventListener('click',()=>setAuto(!auto));
+$('#bIn').addEventListener('click',()=>goal.r=clamp(goal.r*.78,22,190)); $('#bOut').addEventListener('click',()=>goal.r=clamp(goal.r*1.28,22,190));
+$('#bFull').addEventListener('click',()=>{try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){}});
+$('#bLay').addEventListener('click',()=>{const l=$('#layers');l.hidden=!l.hidden;$('#bLay').setAttribute('aria-expanded',!l.hidden);});
+$$('#layers input').forEach(i=>i.addEventListener('change',()=>{const k=i.dataset.layer; if(k==='crane')crane.visible=i.checked; if(k==='scaffold')scaf.visible=i.checked; if(k==='site')site.visible=i.checked; if(k==='finishes'){showFin=i.checked;applyLayers();}}));
+$('#bell').addEventListener('click',()=>{const a=$('#alerts');a.hidden=!a.hidden;$('#bell').setAttribute('aria-expanded',!a.hidden);});
+function go(s){ const [k,a,b]=s.split(':'); if(k==='pin') pickPin(a); else { if(tab==='plans') setTab('site'); level=+a; sel.value=level; applyLayers(); pickZone(b); } }
+$$('#alerts button').forEach(b=>b.addEventListener('click',()=>{$('#alerts').hidden=true;$('#bell').setAttribute('aria-expanded',false);go(b.dataset.go);}));
+$('#searchF').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value.trim().toLowerCase(); if(!q)return; const z=ZN.find(n=>q.includes(n.toLowerCase())); const m=q.match(/(?:level|l)\s*0?(\d+)/);
+  if(z){ if(m&&+m[1]>=1&&+m[1]<=LEVELS){level=+m[1];sel.value=level;applyLayers();} pickZone(z); } else if(q.includes('crane')) pickPin('crane'); else if(q.includes('scaf')||q.includes('facade')) pickPin('scaf'); else if(q.includes('pour')||q.includes('slab')) pickPin('pour'); else if(m&&+m[1]>=1&&+m[1]<=LEVELS){ sel.value=+m[1]; sel.dispatchEvent(new Event('change')); } else inspect('No match for “'+$('#q').value+'”','Try a zone such as C4, or crane, scaffold, pour, level 6','#9a928a'); });
+
+/* stats and timeline */
+function stats(){ let s=0,n=0,fc=0,ft=0; for(let l=1;l<=LEVELS;l++) ZN.forEach(z=>{const v=ST[l][z]; s+=v==='c'?1:v==='p'?.5:v==='d'?.3:0; n++; if(['C4','C2'].includes(z)&&l<10){ft++; if(v==='c')fc++;}});
+  const pct=Math.round(s/n*100); $('#pct').textContent=pct; $('#arc').style.strokeDashoffset=282.7*(1-pct/100); const f=Math.round(fc/ft*100); $('#facBar').style.width=f+'%'; $('#facTxt').textContent='Screens installed '+f+'%'; }
+const TL={month:{note:'December · 5 active tasks',cols:['Wk 1','Wk 2','Wk 3','Wk 4','Wk 5','Wk 6'],today:38,rows:[['Slab L10',0,55,'p'],['Screens east',10,70,'p'],['C4 formwork',5,45,'d'],['MEP rough-in',45,50,'n'],['Crane lift',0,20,'c']]},
+  year:{note:'2026 · Phase 3 of 5',cols:['Jan','Mar','May','Jul','Sep','Nov'],today:92,rows:[['Foundations',0,22,'c'],['Structure',12,62,'p'],['Facade',40,48,'p'],['MEP',58,36,'n'],['Interiors',72,28,'n']]}};
+function drawTL(k){ const d=TL[k]; $('#tlNote').textContent=d.note; $('#tcols').innerHTML=d.cols.map(c=>'<span>'+c+'</span>').join('');
+  const tl=$('#tl'); if(!tl.children.length){ tl.innerHTML=d.rows.map(()=>'<div class="row"><span></span><div class="trk"><i style="left:0;width:0"></i></div></div>').join('')+'<i id="today" style="position:absolute;top:-4px;bottom:-4px;width:2px;background:#f4efe9;opacity:.7;transition:left .7s"></i>'; }
+  requestAnimationFrame(()=>{ d.rows.forEach(([n,l,w,s],i)=>{const r=tl.children[i]; r.firstChild.textContent=n; const b=r.querySelector('i'); b.style.left=l+'%'; b.style.width=w+'%'; b.style.background=COL[s]; }); $('#today').style.left='calc(96px + (100% - 96px) * '+d.today/100+')'; }); }
+$$('#range button').forEach(b=>b.addEventListener('click',()=>{$$('#range button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTL(b.dataset.r);}));
+
+/* loop */
+const v3=new THREE.Vector3(); let tPrev=performance.now(), W=0, H=0;
+function frame(now){
+  const dt=Math.min(.05,(now-tPrev)/1000); tPrev=now;
+  const w=innerWidth,h=innerHeight; if(ok&&(w!==W||h!==H)){W=w;H=h;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+  if(auto) goal.th+=dt*.18;
+  const k=1-Math.pow(.001,dt); cur.th+=(goal.th-cur.th)*k; cur.ph+=(goal.ph-cur.ph)*k; cur.r+=(goal.r-cur.r)*k; cur.t.lerp(goal.t,k);
+  const sp=Math.sin(cur.ph); cam.position.set(cur.t.x+cur.r*sp*Math.sin(cur.th),cur.t.y+cur.r*Math.cos(cur.ph),cur.t.z+cur.r*sp*Math.cos(cur.th)); cam.lookAt(cur.t);
+  const t=now/1000; jib.rotation.y=-.75+Math.sin(t*.16)*.55; trolley.position.x=20+Math.sin(t*.23)*10; const drop=CH-9*FH-4+Math.sin(t*.31)*3; cable.scale.y=drop; cable.position.y=-drop/2; load.position.y=-drop-.4;
+  hi.material.opacity=.3+Math.sin(t*4)*.14;
+  cam.updateMatrixWorld();
+  PINS.forEach(p=>{ v3.copy(p.pos()).project(cam); const show=v3.z<1&&(p.id!=='crane'||crane.visible)&&(p.id!=='scaf'||scaf.visible)&&!(cut&&p.id==='pour'&&level<10); p.el.style.display=show?'':'none'; if(show) p.el.style.transform='translate('+((v3.x+1)/2*w).toFixed(1)+'px,'+((1-v3.y)/2*h).toFixed(1)+'px) translate(-12px,-50%)'; });
+  if(ok) renderer.render(scene,cam);
+  requestAnimationFrame(frame);
+}
+drawPlan(); stats(); drawTL('month'); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

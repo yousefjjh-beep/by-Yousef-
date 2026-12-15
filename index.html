@@ -1,5 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Built by Yousef</title>
+<meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: houses, buildings, graphic work and presentations. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with key-plan thumbnails. A portfolio of houses, a mosque, an airport miniature and more.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +64,7 @@ h1 span{color:var(--amber)}
 .proj .no{font-family:var(--f-head);font-weight:600;font-size:34px;line-height:1;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .proj .thumb{width:100%;max-width:100%;aspect-ratio:3/2;border:1px solid var(--rule);background:var(--paper-2);display:block}
 .proj h2{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(22px,2.6vw,32px);line-height:1;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+.proj .meta .made{color:var(--amber)}
 .proj .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .proj p.desc{margin:10px 0 0;max-width:62ch;line-height:1.6;color:var(--ink-2)}
 .views{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -72,6 +74,23 @@ h1 span{color:var(--amber)}
 .view small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .view .go{color:var(--amber)}
 .proj .main-view b{color:var(--amber)}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chip{display:inline-flex;align-items:baseline;gap:8px;font-family:var(--f-mono);background:var(--paper);color:var(--ink);border:1px solid var(--ink-3);padding:7px 11px 6px;cursor:pointer;min-height:34px}
+.chip b{font-family:var(--f-head);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+.chip small{font-size:10px;letter-spacing:.1em;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip[aria-pressed="true"] small{color:var(--amber)}
+.cat-h{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:baseline;gap:6px 12px;margin:0;padding:26px 0 10px;border-bottom:1px solid var(--ink);
+  background:color-mix(in srgb, var(--paper) 78%, transparent);font-weight:400}
+.cat-h:first-child{padding-top:14px}
+.cat-h i{font-style:normal;font-family:var(--f-head);font-weight:600;font-size:13px;color:var(--paper);background:var(--amber);padding:3px 7px 2px;letter-spacing:.06em}
+.cat-h b{font-family:var(--f-head);font-weight:600;font-size:clamp(18px,2.2vw,24px);letter-spacing:.06em;text-transform:uppercase}
+.cat-h span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);min-width:0}
+.cat-h em{font-style:normal;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.proj .no small{display:block;font-family:var(--f-mono);font-weight:500;font-size:10px;letter-spacing:.16em;color:var(--amber);margin-bottom:5px}
+@media (max-width:640px){.cat-h{grid-template-columns:auto minmax(0,1fr) auto}.cat-h span{grid-column:1/-1;grid-row:2}}
 
 .how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;font-size:11px;line-height:1.6;color:var(--ink-2)}
 .how div{border-top:1px solid var(--rule);padding-top:10px;min-width:0}
@@ -142,19 +161,21 @@ body.viewing{overflow:hidden}
 <main id="home">
   <header class="top">
     <div>
-      <p class="kicker">Architecture · Riyadh · drawing register</p>
+      <p class="kicker">Architecture · Graphic · Riyadh · drawing register</p>
       <h1>Built by <span>Yousef</span></h1>
-      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section.</p>
+      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: houses, buildings, graphic work and presentations.</p>
     </div>
     <div class="tblock" aria-label="Title block">
       <div><span>Register</span><b id="countT">00 projects</b></div>
+      <div><span>Types</span><b id="typesT">00</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
       <div><span>Updated</span><b>13.12.2026</b></div>
     </div>
   </header>
 
   <section aria-labelledby="regH">
-    <h2 class="sec-h" id="regH"><b>Projects</b><span>Newest first</span></h2>
+    <h2 class="sec-h" id="regH"><b>Projects</b><span>By type · newest first in each, by creation date</span></h2>
+    <div class="filters" id="filters" role="group" aria-label="Show one type of project"></div>
     <div class="projects" id="projects"></div>
   </section>
 
@@ -191,17 +212,73 @@ body.viewing{overflow:hidden}
    `plan` draws the thumbnail: rectangles [x0, z0, x1, z1] in metres,
    `site` is the plot outline, `void` marks courts and pools.
 ================================================================ */
+const CATS = [
+  { key:'houses',        code:'H', name:'Houses',        kind:'Architecture', note:'Private houses, their walkthroughs and build stories' },
+  { key:'buildings',     code:'B', name:'Buildings',     kind:'Architecture', note:'Towers, a mosque and an airport' },
+  { key:'graphic',       code:'G', name:'Graphic',       kind:'Image',        note:'Photographs and images made to move' },
+  { key:'presentations', code:'P', name:'Presentations', kind:'Story',        note:'Maps and stories told on screen' },
+];
 const PROJECTS = [
   {
-    slug:'al-haramain', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · 88 s',
-    desc:'الحرمان الشريفان. One map of each holy city, built in front of you. The paper map of Makkah rises into its valley and mountains, all 26,032 mapped buildings go up, Al-Masjid al-Haram climbs floor by floor, Abraj Al Bait assembles part by part to the crescent, and the Kaaba is set stone by stone before the kiswa falls and the tawaf begins. Then Isha, and on to Madinah: the city, Al-Masjid an-Nabawi with its ten minarets and opening umbrellas, the Green Dome, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by a Miami build posted by @kaiven_official on X.',
+    cat:'buildings', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · about 2 min',
+    desc:'الحرمين الشريفين. One map of each holy city, built in front of you. It opens on the map of Arabia and flies down to Makkah: the Kaaba is built first, then Al-Masjid al-Haram, all 26,032 mapped buildings of the city, and the Clock Tower panel by panel to the crescent. The camera climbs to the top, dives back to the Kaaba, makes the seven circuits of the tawaf and stops on the mataf facing the tower at Isha. Then the road journey of 419 km to Madinah: the old mosque and the Green Dome first, the expansions, the city, the opening umbrellas, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
     views:[ { id:'al-haramain', label:'Build film', note:'Makkah · Madinah · Arabic and English', file:'projects/al-haramain/index.html' } ],
     site:[0,0,60,40],
     plan:[[5,5,27,9],[5,31,27,35],[5,9,9,31],[23,9,27,31],[15,18.5,17.5,21],[34,9,57,31]],
     void:[[9,9,23,31]],
   },
   {
-    slug:'al-shafa-house', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
+    cat:'graphic', slug:'golden-hour', created:'09.12.2026', title:'Golden Hour, in Layers', place:'Seaside boardwalk', year:'2026', size:'1 photograph · 4 depth layers',
+    desc:'One sunset photograph taken apart. It opens as a flat print on paper; scroll and it separates into four sheets of depth: the planter, the boardwalk with its silhouettes, the headland with the palms, and the sky and sea. The camera drifts along the fence, lines up on the gap between two shoulders and walks through toward the sun and the moving water. The sea and sand hidden behind the people are painted in, not photographed.',
+    views:[ { id:'golden-hour', label:'Layered photo', note:'Scroll · print to parallax · live water', file:'projects/golden-hour/index.html' } ],
+    noScale:true,
+    site:[0,0,20,15],
+    plan:[[0,10.4,20,11.2],[0,12.4,20,13.1],[13.2,11.1,20,15],[1.6,5.5,4.4,10.4],[4.9,6.6,7.2,10.4],[10.5,7.6,13,10.4],[15,7.4,17.8,10.4]],
+    void:[[0,9.4,20,9.45],[10,5,20,9.4],[2.3,6.3,3.3,7.3]],
+  },
+  {
+    cat:'houses', slug:'bayt-safar-build', created:'09.12.2026', title:'Bayt Safar · Built in 320 Days', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · 8 stages · 320 days',
+    desc:'بيت صفار يُبنى. Scroll and the court house builds itself in order: the plot set out in chalk, footings and ground slab, the concrete frame inside its scaffold, blockwork, sand render, then finishes, palms and the pool, until the lights come on at handover and the oak front door opens. A day counter and a stage rail follow the scroll. Arabic and English. The stages are the 3D model, not site photographs, and the 320-day programme is illustrative. The idea is inspired by the work of AIパースおじさん, @uncle_render on X.',
+    views:[ { id:'bayt-safar-build', label:'Build story', note:'Scroll to build · day counter · Arabic and English', file:'projects/bayt-safar-build/index.html' } ],
+    site:[-16,-8,34,26],
+    plan:[[0,0,18,5.5],[0,5.5,5.5,18],[5.5,12.5,18,18],[12.5,0,18,12.5]],
+    void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
+  },
+  {
+    cat:'buildings', slug:'kingdom-centre', created:'10.12.2026', title:'Kingdom Centre, Piece by Piece', place:'Al-Olaya, Riyadh', year:'2026', size:'302.3 m · 41 floors · 65 m sky bridge',
+    desc:'مركز المملكة. A one-minute film of the tower assembling itself at dusk. Olaya rises on its real street layout, the podium goes down between King Fahd Road and Olaya Street, the elliptical tower climbs level by level, the inverted arch opens and the 65 m sky bridge is lowered in. Then the lights come on and the camera rides up the south face, through the arch, to the observation deck, looking down the corridor to Al Faisaliah. Afterwards drag to orbit and pinch to zoom. The streets are from OpenStreetMap; the tower is stylised and the heights of the ordinary buildings are generated. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
+    views:[ { id:'kingdom-centre', label:'Build film', note:'One-minute film · then orbit and zoom', file:'projects/kingdom-centre/index.html' } ],
+    site:[-190,-200,190,220],
+    plan:[[-150,-25,110,170],[-38,-19,38,19]],
+    void:[[-190,-200,-165,220],[165,-200,190,220]],
+  },
+  {
+    cat:'buildings', slug:'ruh-airport', created:'10.12.2026', title:'King Khalid International Airport', place:'Riyadh', year:'2026', size:'Island 1,320 × 800 m · 4 terminals · 2 runways',
+    desc:'مطار الملك خالد الدولي. A living miniature of RUH on a floating cutaway island, drawn entirely in code. Aircraft land, taxi to the jet bridges, are refuelled and loaded, push back and take off, while passengers move through a cut-open terminal and bags ride the conveyors in the hall beneath it. The light runs from golden hour through sunset to night and back. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera follows the action. The layout is compressed to fit the island. In Hangar 1 a royal wide-body, Airframe 001, is built from its own drawing: enter the hangar from the miniature, scroll from the plan on the floor through the structure, cabins, suites and flight deck, and watch it take off.',
+    views:[ { id:'ruh-airport', label:'Living miniature', note:'Orbit and zoom · auto camera · day to night', file:'projects/ruh-airport/index.html' },
+            { id:'airframe-001', label:'Hangar 1: Airframe 001', note:'Scroll · from the drawing to take-off', file:'projects/airframe-001/index.html' } ],
+    site:[-660,-400,660,400],
+    plan:[[-560,282,560,328],[-560,-343,560,-297],[-385,-110,-215,-20],[-185,-110,-15,-20],[15,-110,185,-20],[215,-110,385,-20],[470,-215,640,-100]],
+    void:[[-455,-248,455,-110],[172,-78,290,30],[-21,77,21,119]],
+  },
+  {
+    cat:'buildings', slug:'burj-safar', created:'04.12.2026', title:'Burj Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'8 levels · 26 homes · court and reflecting pool',
+    desc:'برج صفار. Bayt Safar made modern and stacked into an apartment building, shown the way a sales site would show it. Drag the building to turn it between four rendered angles, click a level to see its homes and which are available, reserved or sold, then filter the full list, read the amenities and the location sketch, and send an enquiry. Arabic and English. The renders are AI-generated and every figure is sample data. The idea is inspired by the work of Sumit, @visualised3sign on X.',
+    views:[ { id:'burj-safar', label:'Residences', note:'Turn the building · pick a level · Arabic and English', file:'projects/burj-safar/index.html' } ],
+    site:[-16,-8,34,26],
+    plan:[[0,0,18,5.5],[0,5.5,5.5,18],[5.5,12.5,18,18],[12.5,0,18,12.5]],
+    void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
+  },
+  {
+    cat:'buildings', slug:'bayt-safar-tower', created:'03.12.2026', title:'Bayt Safar Tower', place:'Wadi Safar, Diriyah', year:'2026', size:'10 storeys · plan 18 × 18 m · court 7 × 7 m',
+    desc:'برج بيت صفار. Bayt Safar stacked ten storeys high and shown mid-construction as a live site dashboard. Drag the 3D model to rotate it, tap the crane, the slab pour or the scaffold, pick a level and a zone on the plan, cut the tower open floor by floor, and apply the AI crew suggestion to clear the delayed zone. All figures are sample data. The dashboard idea is inspired by the work of Arafat Hosen, @Uiarafathosen on X.',
+    views:[ { id:'bayt-safar-tower', label:'Site twin', note:'3D model · zone map · timeline', file:'projects/bayt-safar-tower/index.html' } ],
+    site:[-16,-8,34,26],
+    plan:[[0,0,18,5.5],[0,5.5,5.5,18],[5.5,12.5,18,18],[12.5,0,18,12.5]],
+    void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
+  },
+  {
+    cat:'houses', slug:'al-shafa-house', created:'10.11.2026', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
     desc:'A two-story granite house on the mountainside of Jabal Daka, inspired from AURA, The living sanctuary. Scroll: the plan on the architect’s desk rises into nine masses, they come down into place, the stone prints across them, the mountain arrives, and the camera walks in through the glass. Then change the hour and the weather, or walk the house yourself.',
     views:[ { id:'al-shafa-house', label:'Scroll film', note:'Desk plan · nine masses · walk mode', file:'projects/al-shafa-house/index.html' } ],
     site:[-15,-13,20,18],
@@ -209,7 +286,7 @@ const PROJECTS = [
     void:[[3.5,-8,17,-4.4],[-9,10,15,16]],
   },
   {
-    slug:'al-shuaib', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
+    cat:'houses', slug:'al-shuaib', created:'25.11.2026', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
     desc:'مشروع الشعيب. Three houses drawn first, then built. Scroll: a plan, a section and an elevation fold up into a paper corner, the three drawings project the first house between them, the materials sweep across it, and two more houses rise out of their own sheets. Then choose between Bayt Safar, Bayt Mustaqil and Bayt Mustatil, in Arabic or English, dark or light, and walk Bayt Safar room by room. The prices shown are not real. The idea is inspired by the work of Samnang Aing, @SammmAing on X.',
     views:[ { id:'al-shuaib', label:'Scroll story', note:'Three houses · Arabic and English', file:'projects/al-shuaib/index.html' } ],
     site:[-31,-5,28,54],
@@ -217,7 +294,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14],[-14.5,6.7,-12.3,11.3],[3.2,44.4,18.8,47.4]],
   },
   {
-    slug:'bayt-safar', title:'Bayt Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · one level · court 7 × 7 m',
+    cat:'houses', slug:'bayt-safar', created:'13.11.2026', title:'Bayt Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · one level · court 7 × 7 m',
     desc:'بيت صفار. A court house in the Wadi Safar manner: sand render, fluted oak, travertine and triangle screens around a court with a reflecting pool and an olive tree. Walk it yourself in first person or play the tour through the living room, dining, bedroom and up the court stair to the roof, past date palms to the pool. A hand-sketched master plan shows the whole plot from above.',
     views:[
       { id:'bayt-safar',      label:'Walkthrough', note:'First-person walk · 75 s tour', file:'projects/bayt-safar/index.html' },
@@ -228,7 +305,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    slug:'a-house', title:'A House Built by Yousef', place:'Riyadh', year:'2026', size:'Plot 36 × 16 m · 2 floors',
+    cat:'houses', slug:'a-house', created:'30.10.2026', title:'A House Built by Yousef', place:'Riyadh', year:'2026', size:'Plot 36 × 16 m · 2 floors',
     desc:'A courtyard house drawn from the client’s ground floor. The plan rises into a walk through every room, a section opens through a dolly-zoom lens, and a 26-week programme builds it in order.',
     views:[
       { id:'a-house',       label:'Walkthrough',  note:'Plan, then section A–A', file:'projects/a-house/walk.html' },
@@ -239,7 +316,7 @@ const PROJECTS = [
     void:[[5.7,0,10.1,5.6],[19.8,9.9,28,13],[-5.6,9.9,.9,15.6]],
   },
   {
-    slug:'yousef-the-first', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
+    cat:'houses', slug:'yousef-the-first', created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
     desc:'A courtyard house you enter through its own floor plan: the drawing becomes the house, room by room, from the reflecting pool at the door to the walled spa.',
     views:[ { id:'yousef-the-first', label:'Walkthrough', note:'Seven rooms, one walk', file:'projects/yousef-the-first/index.html' } ],
     site:[0,0,46,21],
@@ -247,7 +324,7 @@ const PROJECTS = [
     void:[[17,1,23,8],[12.5,8,15,14],[22,15,36,19.5],[43.5,1,46,7]],
   },
   {
-    slug:'villa', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
+    cat:'houses', slug:'villa', created:'13.11.2026', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
     desc:'A three-level villa built to scale from its plans. Walk it freely with the keyboard or by touch, jump between rooms, and switch any floor to its top-down plan.',
     views:[ { id:'villa', label:'Free walk', note:'Basement · ground · first', file:'projects/villa/index.html' } ],
     site:[0,0,49,47],
@@ -255,7 +332,7 @@ const PROJECTS = [
     void:[[26,9,38,20],[29,30,39,37]],
   },
   {
-    slug:'the-simple-house', title:'The Simple House', place:'Riyadh', year:'2026', size:'Plot 20 × 25 m · 2 floors',
+    cat:'houses', slug:'the-simple-house', created:'02.11.2026', title:'The Simple House', place:'Riyadh', year:'2026', size:'Plot 20 × 25 m · 2 floors',
     desc:'A two-storey courtyard house on a 20 × 25 m plot, drawn with a Mexican hand: arches, timber beam ends and clay lattice. Study it as a white clay model, from the street, the courtyard and the garden, move the sun, then cut it open floor by floor with the furniture sketched in.',
     views:[
       { id:'simple-house',       label:'Clay model',  note:'Street-side aerial · five views', file:'projects/the-simple-house/model.html' },
@@ -266,7 +343,7 @@ const PROJECTS = [
     void:[[5,11.5,12,16],[11.5,.3,18.5,5.2]],
   },
   {
-    slug:'al-kareem', title:'Al-Kareem Mosque', place:'Jeddah', year:'2026', size:'Prayer hall 27.6 × 13.7 m · minaret 26.6 m',
+    cat:'buildings', slug:'al-kareem', created:'18.11.2026', title:'Al-Kareem Mosque', place:'Jeddah', year:'2026', size:'Prayer hall 27.6 × 13.7 m · minaret 26.6 m',
     desc:'A mosque built straight from its SketchUp model. Scroll: the ground plan cut at 1.2 m rises into the building, the camera lands at the corner by the minaret, enters through the limestone porch and the walnut doors, walks under the bronze dome to the mihrab, then rises out over the lit building at dusk.',
     views:[
       { id:'al-kareem',      label:'Scroll walk', note:'Plan · porch · dome · mihrab · dusk', file:'projects/al-kareem/index.html' },
@@ -278,7 +355,7 @@ const PROJECTS = [
     void:[[3,16,15,34]],
   },
   {
-    slug:'arabia', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 4 sources',
+    cat:'presentations', slug:'arabia', created:'17.11.2026', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 4 sources',
     desc:'الجزيرة العربية مهد الرسالات السماوية. An interactive map of the prophets’ story from Adam to Muhammad ﷺ, set across Arabia. The map flies to each chapter, an animated scene rises from the place itself with a recorded narrator, an era timeline runs below, and a side panel compares the concept with the books of Mansour, Salibi and al-Rubaie.',
     views:[ { id:'arabia', label:'Presentation', note:'Map · scenes · narrator · sources', file:'projects/arabia/index.html' } ],
     site:[0,0,30,26],
@@ -286,7 +363,7 @@ const PROJECTS = [
     void:[[1,6,8,24]],
   },
   {
-    slug:'another-one', title:'Another One by Yousef', place:'Riyadh', year:'2026', size:'Plot 12 × 28.8 m · ground, first and roof annex',
+    cat:'houses', slug:'another-one', created:'19.11.2026', title:'Another One by Yousef', place:'Riyadh', year:'2026', size:'Plot 12 × 28.8 m · ground, first and roof annex',
     desc:'فيلا من ثلاثة أدوار. A three-level villa built to scale from its plans, furnished and lit room by room in a warm, dark finish. Fly over it from above, read each floor as a plan, or walk through it at eye height. Tap any room label to fly there, slide the time of day and the light warmth, and set each room to Bright, Focus, Cinema or Lights off. Arabic and English.',
     views:[ { id:'another-one', label:'3D viewer', note:'Aerial · floor plans · walk-through', file:'projects/another-one/index.html' } ],
     site:[0,0,12,28.8],
@@ -294,9 +371,13 @@ const PROJECTS = [
     void:[[8.2,15,10.8,24.5],[1.2,25,10.8,28]],
   },
 ];
+/* grouped by type; inside a type newest first by creation date (ties keep the order above) */
+const dayOf = p => { const [d,m,y] = (p.created||'01.01.2000').split('.').map(Number); return Date.UTC(y,m-1,d); };
+PROJECTS.sort((a,b)=>CATS.findIndex(c=>c.key===a.cat)-CATS.findIndex(c=>c.key===b.cat) || dayOf(b)-dayOf(a));
 
 /* ---------------- sharing: the site's public link + #view id ---------------- */
-const SITE_URL = 'https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw';
+/* on GitHub Pages the links point to this copy; inside Claude they point to the artifact */
+const SITE_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw';
 const linkOf = v => SITE_URL + '#' + v.id;
 let openPop = null;
 function closePop(){ if(!openPop) return; openPop.pop.hidden = true; openPop.btn.setAttribute('aria-expanded','false'); openPop = null; }
@@ -350,26 +431,48 @@ function thumb(p){
   r(...p.site, { fill:'none', stroke:'#1d1c19', 'stroke-width':1.2 });
   p.void.forEach(v=>r(...v, { fill:'none', stroke:'#1d1c19', 'stroke-width':.8, 'stroke-dasharray':'3 2' }));
   p.plan.forEach(v=>r(...v, { fill:'rgba(29,28,25,.13)', stroke:'#1d1c19', 'stroke-width':1.4 }));
+  if(p.noScale) return svg;
   const ln = document.createElementNS(NS,'line'); Object.entries({ x1:8, y1:H-8, x2:8+5*k, y2:H-8, stroke:'#e85d04', 'stroke-width':2 }).forEach(([n,v])=>ln.setAttribute(n,v)); svg.appendChild(ln);
   const tx = document.createElementNS(NS,'text'); Object.entries({ x:12+5*k, y:H-5, 'font-size':8, 'font-family':'IBM Plex Mono, monospace', fill:'#1d1c19' }).forEach(([n,v])=>tx.setAttribute(n,v)); tx.textContent = '5 m'; svg.appendChild(tx);
   return svg;
 }
+let FILTER = 'all';
+function renderFilters(){
+  const box = $('#filters'); box.textContent = '';
+  const mk = (key,label,n)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(FILTER === key));
+    b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = label; b.querySelector('small').textContent = String(n).padStart(2,'0');
+    b.addEventListener('click', ()=>{ FILTER = key; renderFilters(); renderRegister(); }); box.appendChild(b); };
+  mk('all','All',PROJECTS.length);
+  CATS.forEach(c=>mk(c.key, c.name, PROJECTS.filter(p=>p.cat === c.key).length));
+}
 function renderRegister(){
   const list = $('#projects'); list.textContent = '';
-  PROJECTS.forEach((p,i)=>{
-    const art = document.createElement('article'); art.className = 'proj'; art.id = 'p-' + p.slug;
-    const no = document.createElement('div'); no.className = 'no'; no.textContent = String(i+1).padStart(2,'0');
-    const body = document.createElement('div'); body.className = 'body';
-    body.innerHTML = `<h2></h2><p class="meta"><span></span><span></span><span></span></p><p class="desc"></p><div class="views"></div>`;
-    body.querySelector('h2').textContent = p.title;
-    const m = body.querySelectorAll('.meta span'); m[0].textContent = p.place; m[1].textContent = p.year; m[2].textContent = p.size;
-    body.querySelector('.desc').textContent = p.desc;
-    p.views.forEach((v,vi)=>{ const a = document.createElement('a'); a.className = 'view' + (vi===0 ? ' main-view' : ''); a.href = '#' + v.id;
-      a.innerHTML = `<b></b><small></small>`; a.querySelector('b').textContent = v.label + ' →'; a.querySelector('small').textContent = v.note; body.querySelector('.views').appendChild(a); });
-    body.querySelector('.views').appendChild(shareMenu(p, p.views));
-    art.append(no, thumb(p), body); list.appendChild(art);
+  CATS.forEach(c=>{
+    const items = PROJECTS.filter(p=>p.cat === c.key);
+    if(!items.length || (FILTER !== 'all' && FILTER !== c.key)) return;
+    const h = document.createElement('h3'); h.className = 'cat-h'; h.id = 'cat-' + c.key;
+    h.innerHTML = '<i></i><b></b><span></span><em></em>';
+    h.querySelector('i').textContent = c.code; h.querySelector('b').textContent = c.name;
+    h.querySelector('span').textContent = c.kind + ' · ' + c.note;
+    h.querySelector('em').textContent = String(items.length).padStart(2,'0') + (items.length === 1 ? ' project' : ' projects');
+    list.appendChild(h);
+    items.forEach((p,i)=>{
+      const art = document.createElement('article'); art.className = 'proj'; art.id = 'p-' + p.slug;
+      const no = document.createElement('div'); no.className = 'no';
+      const cd = document.createElement('small'); cd.textContent = c.code; no.append(cd, String(i+1).padStart(2,'0'));
+      const body = document.createElement('div'); body.className = 'body';
+      body.innerHTML = `<h2></h2><p class="meta"><span class="made"></span><span></span><span></span><span></span></p><p class="desc"></p><div class="views"></div>`;
+      body.querySelector('h2').textContent = p.title;
+      const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[2].textContent = p.size; m[3].remove();
+      body.querySelector('.desc').textContent = p.desc;
+      p.views.forEach((v,vi)=>{ const a = document.createElement('a'); a.className = 'view' + (vi===0 ? ' main-view' : ''); a.href = '#' + v.id;
+        a.innerHTML = `<b></b><small></small>`; a.querySelector('b').textContent = v.label + ' →'; a.querySelector('small').textContent = v.note; body.querySelector('.views').appendChild(a); });
+      body.querySelector('.views').appendChild(shareMenu(p, p.views));
+      art.append(no, thumb(p), body); list.appendChild(art);
+    });
   });
   $('#countT').textContent = String(PROJECTS.length).padStart(2,'0') + ' projects';
+  $('#typesT').textContent = String(CATS.filter(c=>PROJECTS.some(p=>p.cat === c.key)).length).padStart(2,'0');
   $('#sheetsT').textContent = String(ROUTES.size).padStart(2,'0');
 }
 
@@ -403,6 +506,7 @@ addEventListener('keydown', e=>{ if(e.key === 'Escape' && current) { location.ha
 /* a project page can ask the site to open another view: parent.postMessage({ go:'<view id>' }, '*') */
 addEventListener('message', e=>{ if(e.source === frame.contentWindow && e.data && typeof e.data.go === 'string' && ROUTES.has(e.data.go)) location.hash = e.data.go; });
 
+renderFilters();
 renderRegister();
 show(route());
 </script>

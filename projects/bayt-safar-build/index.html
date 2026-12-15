@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bayt Safar · Built in 320 days</title>
+<meta name="claude:search" content="Bayt Safar construction story: a scroll-driven 3D page that builds a Najdi courtyard house stage by stage, from the empty plot to foundations, concrete frame, blockwork, render, finishes and handover at night, ending with the front door opening. A day counter and stage rail follow the scroll. Arabic and English. Similar to a home builder's time-lapse homepage.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Reem+Kufi:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* plan: the building is the page. White lettering sits on the scene; one paper card at the very end. Reem Kufi for the stage word and numerals, Plex Sans Arabic for reading. Amber only when the lights come on. */
+:root{--paper:#f3efe6;--ink:#1e1b17;--amber:#e8b266;--line:rgba(255,255,255,.28);--d:"Reem Kufi","IBM Plex Sans Arabic",system-ui,sans-serif;--b:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#b9a98c;color:#fff;font:400 15px/1.65 var(--b);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#track{height:1100vh}
+.scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(20,16,10,.42),rgba(20,16,10,0) 40%),linear-gradient(180deg,rgba(20,16,10,.3),rgba(20,16,10,0) 18%,rgba(20,16,10,0) 78%,rgba(20,16,10,.3))}
+[dir=rtl] .scrim{background:linear-gradient(270deg,rgba(20,16,10,.42),rgba(20,16,10,0) 40%),linear-gradient(180deg,rgba(20,16,10,.3),rgba(20,16,10,0) 18%,rgba(20,16,10,0) 78%,rgba(20,16,10,.3))}
+header{position:fixed;inset:0 0 auto 0;height:64px;padding:0 clamp(16px,3vw,40px);display:flex;align-items:center;gap:14px;z-index:5}
+.logo{display:flex;align-items:center;gap:11px;font:500 19px/1 var(--d);letter-spacing:.01em}
+.logo svg{width:26px;height:26px}
+.logo small{display:block;font:400 11px/1.2 var(--b);opacity:.75;margin-top:4px}
+header .sp{flex:1}
+.lang{height:36px;min-width:44px;padding:0 12px;border:1px solid var(--line);border-radius:18px;font-weight:500}
+.walk{height:36px;padding:0 16px;border-radius:18px;background:var(--paper);color:var(--ink);font-weight:500}
+#stage{position:fixed;inset-inline-start:clamp(16px,4vw,64px);bottom:clamp(96px,14vh,150px);width:min(400px,calc(100vw - 110px));pointer-events:none;text-shadow:0 1px 18px rgba(0,0,0,.45)}
+#stage .n{font:500 13px/1 var(--d);opacity:.8;margin-bottom:10px;font-variant-numeric:tabular-nums}
+#stage h1{margin:0 0 14px;font:500 clamp(46px,6.6vw,104px)/1 var(--d);letter-spacing:-.01em}
+[dir=rtl] #stage h1{line-height:1.25;margin-bottom:6px}
+#stage h2{margin:0 0 10px;font:500 clamp(19px,2.1vw,26px)/1.35 var(--b)}
+#stage p{margin:0 0 16px;max-width:44ch;opacity:.92}
+#stage dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-size:13px;border-top:1px solid var(--line);padding-top:12px;max-width:340px}
+#stage dt{opacity:.7}#stage dd{margin:0}
+#stage>*{transition:opacity .35s,transform .35s}
+#stage.sw>*{opacity:0;transform:translateY(10px)}
+#day{position:fixed;inset-inline-end:clamp(16px,3vw,40px);top:84px;text-align:end;font-family:var(--d);text-shadow:0 1px 14px rgba(0,0,0,.4);pointer-events:none}
+#day span{display:block;font-size:12px;opacity:.8;letter-spacing:.04em}
+#day b{font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+#rail{position:fixed;inset-inline-end:clamp(12px,3vw,40px);top:50%;transform:translateY(-42%);display:flex;flex-direction:column;gap:4px;z-index:4}
+#rail button{display:flex;align-items:center;justify-content:flex-end;gap:10px;height:30px;font-size:12.5px;opacity:.6;transition:opacity .2s}
+#rail button::after{content:"";width:16px;height:1px;background:#fff;transition:width .2s}
+#rail button.on{opacity:1}#rail button.on::after{width:34px;height:2px}
+#rail button.on span{background:rgba(255,255,255,.16);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:4px;padding:1px 9px}
+#stats{position:fixed;inset:auto clamp(16px,4vw,64px) 22px;display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-top:1px solid var(--line);padding-top:12px;opacity:0;transform:translateY(12px);transition:.4s;pointer-events:none}
+#stats.on{opacity:1;transform:none}
+#stats div{padding-inline-end:14px}
+#stats b{display:block;font:400 clamp(24px,3vw,40px)/1.1 var(--d);color:var(--amber);font-variant-numeric:tabular-nums}
+#stats span{font-size:12px;opacity:.85}
+#note{position:fixed;inset-inline-start:clamp(16px,4vw,64px);bottom:8px;font-size:11px;opacity:0;transition:.4s;pointer-events:none}
+#note.on{opacity:.7}
+#hint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);font-size:12px;letter-spacing:.06em;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center}
+#hint::after{content:"";display:block;width:1px;height:34px;background:#fff;margin:8px auto 0;animation:drop 1.8s infinite}
+@keyframes drop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+#welcome{position:fixed;inset-block:0;inset-inline-end:0;width:min(440px,42vw);background:var(--paper);color:var(--ink);padding:clamp(84px,14vh,140px) clamp(22px,3vw,44px) 32px;transform:translateX(105%);transition:transform .7s cubic-bezier(.2,.7,.2,1);z-index:6;display:flex;flex-direction:column;overflow:auto}
+[dir=rtl] #welcome{transform:translateX(-105%)}
+#welcome.on{transform:none}
+#day,#rail{transition:opacity .4s}body.wel #day,body.wel #rail{opacity:0;pointer-events:none}
+#welcome h3{margin:0 0 14px;font:500 clamp(26px,2.6vw,36px)/1.3 var(--d)}
+#welcome p{margin:0 0 22px;max-width:36ch}
+#welcome ul{list-style:none;margin:0 0 26px;padding:0;border-top:1px solid rgba(30,27,23,.2)}
+#welcome li{padding:11px 0;border-bottom:1px solid rgba(30,27,23,.2);display:flex;justify-content:space-between;gap:12px;font-size:14px}
+#welcome li b{font-weight:500}
+#welcome .go{height:48px;border-radius:24px;background:var(--ink);color:var(--paper);font-weight:500;width:100%;margin-bottom:10px}
+#welcome .go2{height:44px;border-radius:22px;border:1px solid rgba(30,27,23,.4);width:100%}
+#welcome small{margin-top:auto;padding-top:20px;font-size:11.5px;opacity:.65;line-height:1.5}
+@media (max-width:760px){
+  header{height:56px}.logo small{display:none}.walk{display:none}
+  #stage{bottom:74px;width:calc(100vw - 32px)}
+  #stage h1{font-size:clamp(50px,17vw,84px)}
+  #stage p{font-size:14px;line-height:1.55;margin-bottom:10px}
+  #stage dl{display:none}
+  #day{top:66px}
+  #rail{top:132px;transform:none}
+  #rail button span{display:none}#rail button{height:20px}
+  #stats{grid-template-columns:repeat(3,1fr);gap:10px 0;inset-inline:16px;bottom:18px}
+  #stats div:nth-child(n+4){display:none}
+  body.night #stage p{display:none}body.night #stage{bottom:112px}
+  #note{display:none}
+  #welcome{inset-block:auto 0;inset-inline:0;width:auto;max-height:68vh;padding:26px 20px 22px;border-radius:18px 18px 0 0;transform:translateY(105%)!important}
+  #welcome.on{transform:none!important}
+  body.end #stage{display:none}
+}
+</style></head>
+<body>
+<canvas id="gl"></canvas>
+<div class="scrim"></div>
+<header>
+  <div class="logo"><svg viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6"><rect x="2" y="2" width="22" height="22"/><rect x="9" y="9" width="8" height="8"/></svg><div><span id="t-name"></span><small id="t-sub"></small></div></div>
+  <div class="sp"></div>
+  <button class="lang" id="lang" aria-label="Change language"></button>
+  <button class="walk" id="walkTop"></button>
+</header>
+<section id="stage" aria-live="polite"><div class="n"></div><h1></h1><h2></h2><p></p><dl></dl></section>
+<div id="day"><span></span><b></b></div>
+<nav id="rail" aria-label="Stages"></nav>
+<div id="stats"></div>
+<div id="note"></div>
+<div id="hint"></div>
+<aside id="welcome"><h3></h3><p></p><ul></ul><button class="go"></button><button class="go2"></button><small></small></aside>
+<div id="track"></div>
+<script type="module" src="./js/app.js"></script>
+</body></html>

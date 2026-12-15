@@ -5,6 +5,7 @@ A drawing register of Yousef's architecture projects. Each project opens full-sc
 - `index.html` is the register (front page).
 - Each project lives in `projects/<name>/`.
 - Plain files, no build step. Published with GitHub Pages from the `main` branch.
+- This is a full copy of the Claude artifact at https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw, taken 15.12.2026 (17 projects). On GitHub Pages the Share links point to this copy; inside Claude they point to the artifact.
 
 Furniture models and textures in `projects/another-one/models/` are CC0 assets from Poly Haven.
 
