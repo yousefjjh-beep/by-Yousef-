@@ -1,0 +1,2890 @@
+"""
+AL-MASJID AL-HARAM - AN EVOLVING SANCTUARY
+==========================================
+
+A respectful, schematic, fully procedural reconstruction of the growth of
+al-Masjid al-Haram around the Kaaba, animated over 32 seconds in Blender.
+
+Everything is generated in this file: terrain, architecture, materials
+(procedural shader nodes only, no image textures), crowds, lights, sky,
+labels, camera and animation. No external models, images or assets.
+
+HOW TO RUN (Blender 4.2 LTS - 4.5 LTS; 5.x is handled where the API changed)
+-------------------------------------------------------------------------
+  Build the scene, save a .blend and render the 32 s MP4:
+      blender --background --python masjid_al_haram_evolution.py -- --render
+
+  Only build and save the scene (open the .blend afterwards to inspect it):
+      blender --background --python masjid_al_haram_evolution.py -- --save masjid_al_haram.blend
+
+  Open Blender with the scene built (interactive):
+      blender --python masjid_al_haram_evolution.py
+
+  Useful options (after the "--"):
+      --engine EEVEE|CYCLES   render engine (default EEVEE)
+      --output PATH           video path (default ./masjid_al_haram_render/masjid_al_haram.mp4)
+      --preview               half resolution, few samples (fast check)
+      --frames 1-960          render a frame range
+      --stills 3,10,18,30     render PNG stills at these seconds instead of the video
+
+HISTORICAL AND RELIGIOUS CARE
+-----------------------------
+* No prophet, companion or sacred figure is depicted. The earliest stage is
+  told through landscape, an inked plan, and the stone courses of the House.
+  Circumambulation in pre-modern stages is suggested by small points of
+  light, not by figures. Worshippers appear only in the modern stage, small
+  and anonymous, seen from a respectful distance.
+* No inscriptions or Arabic calligraphy are drawn. The kiswa band is plain.
+* On-screen labels separate Islamic tradition from documented history, and
+  say where the forms are approximate.
+* The plan is schematic: it is oriented to the Kaaba's walls (the Kaaba's
+  door wall faces +X, the Hijr Isma'il side faces +Y; "north" in this file
+  means +Y). Dimensions follow published approximate figures where known;
+  everything else is a restrained approximation, not a survey.
+
+CODE LAYOUT
+-----------
+  1  Parameters and timeline
+  2  Utilities (frames, noise, node helpers, mesh builder)
+  3  Lighting-control object and drivers
+  4  Materials
+  5  Geometry-node groups (reveal, instancing, circumambulation)
+  6  Prototypes for instancing
+  7  Terrain and parchment plan
+  8  The Kaaba and the Mataf
+  9  Old Makkah (houses) and the modern city
+ 10  Historic enclosures and arcades (early, Umayyad, Abbasid, Ottoman)
+ 11  Saudi expansions and infrastructure
+ 12  Architectural lighting
+ 13  Crowds
+ 14  Sky and sun
+ 15  Camera and labels
+ 16  Render settings and entry point
+"""
+
+import bpy
+import math
+import os
+import random
+import sys
+from mathutils import Vector, noise
+
+# =============================================================================
+# 1  PARAMETERS AND TIMELINE
+# =============================================================================
+
+FPS = 30
+DURATION = 32.0                 # seconds
+RES_X, RES_Y = 1080, 1350
+ENGINE = 'EEVEE'                # 'EEVEE' or 'CYCLES'
+EEVEE_SAMPLES = 48
+CYCLES_SAMPLES = 96
+SEED = 1447
+
+RAMP = 14                       # frames for one element to rise / sink
+CROWD_DENSITY = 0.40            # prayer rows, 0..1
+MATAF_DENSITY = 0.60            # circumambulation crowd, 0..1
+OLD_CITY_SPACING = 14.0         # metres between traditional houses
+MODERN_CITY_SPACING = 36.0      # metres between modern blocks
+TERRAIN_SIZE = 3600.0
+TERRAIN_RES = 220
+HAZE = True                     # distance haze in terrain / city materials
+LIGHT_SCALE = 1.0               # global multiplier for architectural light
+CAM_LENS = 26.0                 # mm, vertical sensor 24 mm
+NEVER = 1.0e7                   # "never removed"
+
+# Era timeline in seconds (adjust here; everything else follows)
+T = dict(
+    ink_start=0.6, ink_end=4.6,
+    kaaba_courses=(1.6, 3.8),
+    houses_first=2.6,
+    kiswa=(3.8, 4.9),
+    tawaf_lights=5.0,
+    parchment_fade=(5.6, 6.9),
+    umar=(6.5, 7.6),
+    uthman_wall=(8.2, 9.0), uthman_cols=(8.8, 10.0),
+    zubayr_wall=(10.0, 10.8), zubayr_cols=(10.6, 11.8),
+    umayyad_wall=(12.0, 12.8), umayyad_arcade=(12.4, 14.0),
+    mansur=(14.8, 15.8),
+    mahdi=(16.0, 17.0),
+    abbasid_minarets=(16.6, 17.3),
+    ottoman_arches=(17.3, 18.5), ottoman_domes=(17.4, 18.7),
+    ottoman_minarets=(18.0, 19.0), ottoman_paving=(18.3, 18.9),
+    flood=(18.9, 19.8),
+    saudi_lamps=(20.2, 20.7), saudi_paving=(20.6, 21.1),
+    saudi_ring=(20.6, 22.0), masa=(21.0, 21.8), saudi_minarets=(21.3, 22.3),
+    fahd_wing=(22.5, 23.8), fahd_gate=(23.4, 24.6), fahd_domes=(23.6, 24.2),
+    fahd_plaza=(23.9, 24.6), fahd_services=(24.2, 24.8),
+    abd_wing=(25.1, 26.6), abd_minarets=(26.0, 27.0), abd_plaza=(26.2, 26.8),
+    abd_services=(26.4, 27.4),
+    city=(20.8, 27.2),
+    mataf_crowd=(25.4, 26.6), prayer_crowd=(25.8, 28.0),
+)
+
+# Plan geometry (metres). Lines are the INNER faces of enclosure walls.
+KAABA_X, KAABA_Y, KAABA_H = 10.2, 12.0, 13.1      # approximate footprint and height
+ROUTE_ANGLES = [12, 78, 138, 192, 252, 318]        # early access routes (degrees)
+H_RECT = (-66.0, 62.0, -84.0, 82.0)                # final Abbasid/Ottoman wall lines
+H_DEPTH = 13.0
+COURT = (H_RECT[0] + H_DEPTH, H_RECT[1] - H_DEPTH, H_RECT[2] + H_DEPTH, H_RECT[3] - H_DEPTH)
+SAUDI_OUT = (-108.0, 84.0, -124.0, 124.0)
+SAUDI_IN = (-68.0, 64.0, -86.0, 84.0)
+MASA = (84.0, 106.0, -150.0, 210.0)
+MASA2 = (84.0, 128.0, -160.0, 230.0)
+FAHD = (-190.0, -108.0, -112.0, 104.0)
+ABD = (-150.0, 130.0, 124.0, 330.0)
+ABD_HIGH = (-80.0, 60.0, 180.0, 300.0)
+MATAF_R = 44.0
+
+random.seed(SEED)
+
+
+def F(sec):
+    """Seconds -> frame number (frame 1 is t = 0)."""
+    return 1.0 + sec * FPS
+
+
+def lerp(a, b, t):
+    return a + (b - a) * t
+
+
+def clamp01(x):
+    return max(0.0, min(1.0, x))
+
+
+def in_rect(x, y, r, m=0.0):
+    return (r[0] - m) <= x <= (r[1] + m) and (r[2] - m) <= y <= (r[3] + m)
+
+
+# =============================================================================
+# 2  UTILITIES
+# =============================================================================
+
+def fbm(x, y, octaves=4):
+    v, amp, f = 0.0, 0.5, 1.0
+    for _ in range(octaves):
+        v += amp * noise.noise(Vector((x * f, y * f, 0.37)))
+        amp *= 0.5
+        f *= 2.03
+    return v
+
+
+def ridged(x, y, octaves=4):
+    v, amp, f = 0.0, 0.5, 1.0
+    for _ in range(octaves):
+        n = 1.0 - abs(noise.noise(Vector((x * f, y * f, 1.71))))
+        v += amp * n * n
+        amp *= 0.5
+        f *= 2.1
+    return v
+
+
+def new_collection(name, parent=None):
+    c = bpy.data.collections.new(name)
+    (parent or bpy.context.scene.collection).children.link(c)
+    return c
+
+
+def N(nt, kind, loc=(0, 0), **props):
+    n = nt.nodes.new(kind)
+    n.location = loc
+    for k, v in props.items():
+        setattr(n, k, v)
+    return n
+
+
+def link(nt, a, b):
+    nt.links.new(a, b)
+
+
+def sock(node, name, kind='inputs', stype=None):
+    for s in getattr(node, kind):
+        if s.name == name and (stype is None or s.type == stype):
+            return s
+    raise KeyError(f"{node.bl_idname}: no socket {name} ({stype})")
+
+
+def set_in(node, name, value):
+    try:
+        node.inputs[name].default_value = value
+    except (KeyError, TypeError, ValueError):
+        pass
+
+
+def feed(nt, socket, value):
+    """Connect a socket or set a constant on an input socket."""
+    if isinstance(value, (int, float)):
+        socket.default_value = value
+    elif isinstance(value, tuple):
+        socket.default_value = value
+    else:
+        link(nt, value, socket)
+
+
+def math_node(nt, op, a, b=None, loc=(0, 0)):
+    n = N(nt, 'ShaderNodeMath', loc, operation=op)
+    feed(nt, n.inputs[0], a)
+    if b is not None:
+        feed(nt, n.inputs[1], b)
+    return n.outputs[0]
+
+
+def mix_rgb(nt, fac, a, b, blend='MIX', loc=(0, 0)):
+    n = N(nt, 'ShaderNodeMix', loc, data_type='RGBA', blend_type=blend)
+    feed(nt, sock(n, 'Factor', stype='VALUE'), fac)
+    feed(nt, sock(n, 'A', stype='RGBA'), a)
+    feed(nt, sock(n, 'B', stype='RGBA'), b)
+    return sock(n, 'Result', 'outputs', 'RGBA')
+
+
+def iter_fcurves(id_block):
+    ad = getattr(id_block, 'animation_data', None)
+    if not ad or not ad.action:
+        return []
+    act = ad.action
+    try:
+        return list(act.fcurves)
+    except AttributeError:
+        out = []
+        for layer in act.layers:
+            for strip in layer.strips:
+                for cb in strip.channelbags:
+                    out.extend(cb.fcurves)
+        return out
+
+
+def key(obj, path, frames_values, index=-1, interp=None):
+    """Insert keyframes: frames_values = [(frame, value), ...]."""
+    for fr, val in frames_values:
+        if index >= 0:
+            getattr(obj, path)[index] = val
+            obj.keyframe_insert(path, index=index, frame=fr)
+        else:
+            setattr(obj, path, val)
+            obj.keyframe_insert(path, frame=fr)
+    if interp:
+        for fc in iter_fcurves(obj.id_data if hasattr(obj, 'id_data') else obj):
+            for kp in fc.keyframe_points:
+                kp.interpolation = interp
+
+
+def key_socket(socket, frames_values):
+    for fr, val in frames_values:
+        socket.default_value = val
+        socket.keyframe_insert('default_value', frame=fr)
+
+
+class MB:
+    """Mesh builder. Every element carries per-vertex reveal data:
+    t_on / t_off (frames) and base (z it grows from)."""
+
+    def __init__(self, name):
+        self.name = name
+        self.v, self.f, self.fm, self.fs = [], [], [], []
+        self.ton, self.toff, self.base = [], [], []
+        self.mats = []
+
+    def mi(self, mat):
+        if mat not in self.mats:
+            self.mats.append(mat)
+        return self.mats.index(mat)
+
+    def add(self, verts, faces, mat, ton=0.0, toff=NEVER, base=None, smooth=False):
+        o = len(self.v)
+        self.v.extend(verts)
+        m = self.mi(mat)
+        for i, fc in enumerate(faces):
+            self.f.append(tuple(j + o for j in fc))
+            self.fm.append(m)
+            self.fs.append(smooth[i] if isinstance(smooth, (list, tuple)) else smooth)
+        b = min(v[2] for v in verts) if base is None else base
+        n = len(verts)
+        self.ton += [ton] * n
+        self.toff += [toff] * n
+        self.base += [b] * n
+
+    def box(self, cx, cy, z0, sx, sy, sz, mat, ton=0.0, toff=NEVER, base=None, rot=0.0):
+        hx, hy = sx * 0.5, sy * 0.5
+        c, s = math.cos(rot), math.sin(rot)
+        vs = []
+        for z in (z0, z0 + sz):
+            for (u, v) in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)):
+                vs.append((cx + u * c - v * s, cy + u * s + v * c, z))
+        faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        self.add(vs, faces, mat, ton, toff, z0 if base is None else base)
+
+    def boxr(self, x0, x1, y0, y1, z0, z1, mat, ton=0.0, toff=NEVER, base=None):
+        self.box((x0 + x1) * 0.5, (y0 + y1) * 0.5, z0, abs(x1 - x0), abs(y1 - y0), z1 - z0,
+                 mat, ton, toff, base)
+
+    def hexa(self, p, mat, ton=0.0, toff=NEVER, base=None):
+        """Eight corner points: bottom ring (ccw), top ring (ccw)."""
+        faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+        self.add(list(p), faces, mat, ton, toff, base)
+
+    def cyl(self, cx, cy, z0, z1, r0, r1, seg, mat, ton=0.0, toff=NEVER, base=None,
+            top=True, smooth=True, rot=0.0):
+        vs = []
+        for z, r in ((z0, r0), (z1, r1)):
+            for i in range(seg):
+                a = rot + 2.0 * math.pi * i / seg
+                vs.append((cx + r * math.cos(a), cy + r * math.sin(a), z))
+        faces = [(i, (i + 1) % seg, seg + (i + 1) % seg, seg + i) for i in range(seg)]
+        sm = [smooth] * seg
+        if top and r1 > 1e-4:
+            faces.append(tuple(seg + i for i in range(seg)))
+            sm.append(False)
+        self.add(vs, faces, mat, ton, toff, z0 if base is None else base, sm)
+
+    def dome(self, cx, cy, z0, r, seg, rings, mat, ton=0.0, toff=NEVER, base=None, hs=1.0):
+        vs = []
+        for j in range(rings):
+            ph = 0.5 * math.pi * j / rings
+            rr, z = r * math.cos(ph), z0 + r * math.sin(ph) * hs
+            for i in range(seg):
+                a = 2.0 * math.pi * i / seg
+                vs.append((cx + rr * math.cos(a), cy + rr * math.sin(a), z))
+        vs.append((cx, cy, z0 + r * hs))
+        apex = len(vs) - 1
+        faces = []
+        for j in range(rings - 1):
+            for i in range(seg):
+                a0, a1 = j * seg + i, j * seg + (i + 1) % seg
+                faces.append((a0, a1, a1 + seg, a0 + seg))
+        for i in range(seg):
+            faces.append(((rings - 1) * seg + i, (rings - 1) * seg + (i + 1) % seg, apex))
+        self.add(vs, faces, mat, ton, toff, z0 if base is None else base, True)
+
+    def arch_panel(self, cx, cy, rot, span, spring, top, thick, pier, point, mat,
+                   ton=0.0, toff=NEVER, base=0.0, segs=8):
+        """Spandrel panel with an arched opening between two columns.
+        Local u along the span, v through the thickness. point = centre offset
+        for a two-centred (pointed) arch; 0 gives a round arch."""
+        hw = span * 0.5 - pier * 0.5
+        e = point
+        R = hw + e
+        th_apex = math.acos(max(-1.0, min(1.0, -e / R)))
+        left = []
+        for i in range(segs + 1):
+            th = math.pi + (th_apex - math.pi) * i / segs
+            left.append((e + R * math.cos(th), spring + R * math.sin(th)))
+        left[-1] = (0.0, left[-1][1])
+        right = [(-u, z) for (u, z) in reversed(left[:-1])]
+        curve = left + right
+        c, s = math.cos(rot), math.sin(rot)
+
+        def P(u, v, z):
+            return (cx + u * c - v * s, cy + u * s + v * c, z)
+        vs, faces = [], []
+        for v in (-thick * 0.5, thick * 0.5):
+            for (u, z) in curve:
+                vs.append(P(u, v, z))
+            for (u, z) in curve:
+                vs.append(P(u, v, top))
+        n = len(curve)
+        F0, T0, F1, T1 = 0, n, 2 * n, 3 * n      # front curve/top, back curve/top
+        for i in range(n - 1):
+            faces.append((F0 + i, F0 + i + 1, T0 + i + 1, T0 + i))        # front spandrel
+            faces.append((F1 + i + 1, F1 + i, T1 + i, T1 + i + 1))        # back spandrel
+            faces.append((F1 + i, F1 + i + 1, F0 + i + 1, F0 + i))        # intrados
+            faces.append((T0 + i, T0 + i + 1, T1 + i + 1, T1 + i))        # top
+        # piers above the springing (both ends)
+        o = len(vs)
+        hs = span * 0.5
+        for sign in (-1, 1):
+            u0, u1 = sign * hw, sign * hs
+            q = [P(u0, -thick / 2, spring), P(u1, -thick / 2, spring), P(u1, thick / 2, spring),
+                 P(u0, thick / 2, spring), P(u0, -thick / 2, top), P(u1, -thick / 2, top),
+                 P(u1, thick / 2, top), P(u0, thick / 2, top)]
+            k = len(vs)
+            vs.extend(q)
+            faces += [(k + 0, k + 1, k + 5, k + 4), (k + 2, k + 3, k + 7, k + 6),
+                      (k + 0, k + 3, k + 2, k + 1), (k + 4, k + 5, k + 6, k + 7),
+                      (k + 1, k + 2, k + 6, k + 5)]
+        self.add(vs, faces, mat, ton, toff, base)
+
+    def build(self, coll, reveal=True, ramp=RAMP, location=(0, 0, 0)):
+        if not self.v:
+            return None
+        me = bpy.data.meshes.new(self.name)
+        me.from_pydata(self.v, [], self.f)
+        for m in self.mats:
+            me.materials.append(MAT[m])
+        me.polygons.foreach_set('material_index', self.fm)
+        me.polygons.foreach_set('use_smooth', self.fs)
+        if reveal:
+            for nm, data in (('t_on', self.ton), ('t_off', self.toff), ('base', self.base)):
+                a = me.attributes.new(nm, 'FLOAT', 'POINT')
+                a.data.foreach_set('value', data)
+        me.update()
+        ob = bpy.data.objects.new(self.name, me)
+        ob.location = location
+        coll.objects.link(ob)
+        if reveal:
+            mod = ob.modifiers.new('Reveal', 'NODES')
+            mod.node_group = GN['reveal_mesh']
+            mod[gn_id(GN['reveal_mesh'], 'Ramp')] = float(ramp)
+        return ob
+
+
+MESHES = {}
+
+
+def mb(key_):
+    if key_ not in MESHES:
+        MESHES[key_] = MB(key_)
+    return MESHES[key_]
+
+
+# Instance records: (x, y, z, rot, sx, sy, sz, t_on, t_off, (r, g, b))
+POINTS = {}
+
+
+def pts(key_, proto):
+    if key_ not in POINTS:
+        POINTS[key_] = {'proto': proto, 'recs': [], 'uniform': 0.0}
+    return POINTS[key_]['recs']
+
+
+def rec(x, y, z, rot=0.0, s=(1, 1, 1), ton=0.0, toff=NEVER, col=(1, 1, 1)):
+    return (x, y, z, rot, s[0], s[1], s[2], ton, toff, col)
+
+
+# =============================================================================
+# 3  LIGHTING-CONTROL OBJECT AND DRIVERS
+# =============================================================================
+# One empty carries the dimmer channels of the (discreet) lighting-control
+# system. Every emissive material and every architectural light reads its
+# channel through a driver, so the whole evening sequence is set by a few
+# keyframed values.
+
+CTRL = None
+CHANNELS = ['electric', 'arcade', 'interior', 'exterior', 'minaret', 'led', 'city', 'dusk', 'tawaf']
+
+
+def make_control(coll):
+    global CTRL
+    CTRL = bpy.data.objects.new('Lighting_Control', None)
+    CTRL.empty_display_size = 5
+    CTRL.location = (0, 0, -30)
+    coll.objects.link(CTRL)
+    for ch in CHANNELS:
+        CTRL[ch] = 0.0
+
+
+def drive(owner, path, channel, scale=1.0, offset=0.0, index=-1):
+    fc = owner.driver_add(path, index) if index >= 0 else owner.driver_add(path)
+    d = fc.driver
+    d.type = 'SCRIPTED'
+    v = d.variables.new()
+    v.name = 'v'
+    v.type = 'SINGLE_PROP'
+    v.targets[0].id_type = 'OBJECT'
+    v.targets[0].id = CTRL
+    v.targets[0].data_path = f'["{channel}"]'
+    d.expression = f'v*{scale:.5f}+{offset:.5f}' if offset else f'v*{scale:.5f}'
+    return fc
+
+
+def key_channels():
+    """Keyframes of the lighting-control channels (seconds, value)."""
+    table = {
+        'electric': [(0, 0), (20.2, 0), (20.9, 0.55), (24.5, 0.6), (28.0, 1.0)],
+        'arcade':   [(0, 0), (20.4, 0), (21.0, 0.25), (24.0, 0.3), (27.6, 1.0)],
+        'interior': [(0, 0), (21.5, 0), (23.0, 0.12), (25.0, 0.3), (27.8, 1.0)],
+        'exterior': [(0, 0), (24.4, 0), (26.0, 0.35), (28.2, 1.0)],
+        'minaret':  [(0, 0), (24.0, 0), (25.8, 0.4), (27.6, 1.0)],
+        'led':      [(0, 0), (24.8, 0), (27.2, 1.0)],
+        'city':     [(0, 0), (23.5, 0), (26.0, 0.35), (28.6, 1.0)],
+        'dusk':     [(0, 0), (20.5, 0), (24.0, 0.3), (27.0, 0.72), (29.6, 1.0)],
+        'tawaf':    [(0, 0), (5.0, 0), (5.8, 1.0), (25.0, 1.0), (26.0, 0.0)],
+    }
+    for ch, kv in table.items():
+        for sec, val in kv:
+            CTRL[ch] = float(val)
+            CTRL.keyframe_insert(f'["{ch}"]', frame=F(sec))
+
+
+# =============================================================================
+# 4  MATERIALS (procedural only)
+# =============================================================================
+
+MAT = {}
+HAZE_GROUP = None
+
+
+def new_material(name):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = N(nt, 'ShaderNodeOutputMaterial', (900, 0))
+    MAT[name] = m
+    return m, nt, out
+
+
+def make_haze_group():
+    """Shader group: blends a surface toward the sky-haze colour with
+    distance (aerial perspective). The haze colour is keyframed once here."""
+    global HAZE_GROUP
+    ng = bpy.data.node_groups.new('HazeMix', 'ShaderNodeTree')
+    ng.interface.new_socket('Shader', in_out='INPUT', socket_type='NodeSocketShader')
+    ng.interface.new_socket('Shader', in_out='OUTPUT', socket_type='NodeSocketShader')
+    gi = N(ng, 'NodeGroupInput', (-600, 0))
+    go = N(ng, 'NodeGroupOutput', (500, 0))
+    cam = N(ng, 'ShaderNodeCameraData', (-600, -200))
+    d = math_node(ng, 'SUBTRACT', cam.outputs['View Distance'], 380.0)
+    d = math_node(ng, 'MAXIMUM', d, 0.0)
+    d = math_node(ng, 'MULTIPLY', d, -1.0 / 3200.0)
+    d = math_node(ng, 'EXPONENT', d)
+    fac = math_node(ng, 'SUBTRACT', 1.0, d)
+    fac = math_node(ng, 'MULTIPLY', fac, 0.6)
+    rgb = N(ng, 'ShaderNodeRGB', (-200, -300))
+    rgb.name = 'HazeColour'
+    em = N(ng, 'ShaderNodeEmission', (0, -250))
+    link(ng, rgb.outputs[0], em.inputs['Color'])
+    mix = N(ng, 'ShaderNodeMixShader', (250, 0))
+    link(ng, fac, mix.inputs[0])
+    link(ng, gi.outputs[0], mix.inputs[1])
+    link(ng, em.outputs[0], mix.inputs[2])
+    link(ng, mix.outputs[0], go.inputs[0])
+    key_socket(rgb.outputs[0], [
+        (F(0), (0.50, 0.40, 0.31, 1)), (F(18), (0.50, 0.38, 0.28, 1)),
+        (F(24), (0.36, 0.25, 0.19, 1)), (F(27.5), (0.10, 0.08, 0.10, 1)),
+        (F(32), (0.025, 0.03, 0.055, 1))])
+    HAZE_GROUP = ng
+
+
+def finish(nt, out, shader, haze=False):
+    if haze and HAZE and HAZE_GROUP:
+        g = N(nt, 'ShaderNodeGroup', (700, 0))
+        g.node_tree = HAZE_GROUP
+        link(nt, shader, g.inputs[0])
+        shader = g.outputs[0]
+    link(nt, shader, out.inputs['Surface'])
+
+
+def emission_into(nt, bsdf, color, strength, channel):
+    set_in(bsdf, 'Emission Color', (*color, 1.0))
+    s = bsdf.inputs['Emission Strength']
+    s.default_value = 0.0
+    drive(s, 'default_value', channel, strength * LIGHT_SCALE)
+
+
+def mat_surface(name, c1, c2=None, rough=0.6, metal=0.0, spec=0.5, nscale=1.0,
+                bump=0.0, coord='Object', veins=None, tint=False, emission=None,
+                haze=False, sheen=0.0, coat=0.0, detail=6.0):
+    """General procedural surface: noise-varied colour, roughness and bump,
+    optional marble veins, instance tint and driven emission."""
+    m, nt, out = new_material(name)
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (300, 0))
+    set_in(b, 'Roughness', rough)
+    set_in(b, 'Metallic', metal)
+    set_in(b, 'Specular IOR Level', spec)
+    if sheen:
+        set_in(b, 'Sheen Weight', sheen)
+        set_in(b, 'Sheen Roughness', 0.4)
+    if coat:
+        set_in(b, 'Coat Weight', coat)
+        set_in(b, 'Coat Roughness', 0.15)
+    tc = N(nt, 'ShaderNodeTexCoord', (-1200, 0))
+    col = (*c1, 1.0)
+    if c2 is not None:
+        nz = N(nt, 'ShaderNodeTexNoise', (-950, 150))
+        set_in(nz, 'Scale', nscale)
+        set_in(nz, 'Detail', detail)
+        set_in(nz, 'Roughness', 0.62)
+        link(nt, tc.outputs[coord], nz.inputs['Vector'])
+        cr = N(nt, 'ShaderNodeValToRGB', (-700, 150))
+        el = cr.color_ramp.elements
+        el[0].position, el[0].color = 0.32, (*c1, 1.0)
+        el[1].position, el[1].color = 0.72, (*c2, 1.0)
+        link(nt, nz.outputs['Fac'], cr.inputs['Fac'])
+        col = cr.outputs['Color']
+        rr = N(nt, 'ShaderNodeMapRange', (-700, -150))
+        link(nt, nz.outputs['Fac'], rr.inputs[0])
+        rr.inputs[3].default_value = max(0.02, rough - 0.12)
+        rr.inputs[4].default_value = min(1.0, rough + 0.12)
+        link(nt, rr.outputs[0], b.inputs['Roughness'])
+        if bump > 0:
+            bp = N(nt, 'ShaderNodeBump', (0, -300))
+            set_in(bp, 'Strength', bump)
+            set_in(bp, 'Distance', 0.04)
+            link(nt, nz.outputs['Fac'], bp.inputs['Height'])
+            link(nt, bp.outputs['Normal'], b.inputs['Normal'])
+    if veins is not None:
+        vcol, vscale = veins
+        vn = N(nt, 'ShaderNodeTexNoise', (-950, -450))
+        set_in(vn, 'Scale', vscale)
+        set_in(vn, 'Detail', 8.0)
+        set_in(vn, 'Distortion', 4.0)
+        link(nt, tc.outputs[coord], vn.inputs['Vector'])
+        vr = N(nt, 'ShaderNodeValToRGB', (-700, -450))
+        e = vr.color_ramp.elements
+        e[0].position, e[0].color = 0.47, (0, 0, 0, 1)
+        e[1].position, e[1].color = 0.5, (1, 1, 1, 1)
+        e.new(0.53).color = (0, 0, 0, 1)
+        link(nt, vn.outputs['Fac'], vr.inputs['Fac'])
+        fac = math_node(nt, 'MULTIPLY', vr.outputs['Color'], 0.55, (-450, -450))
+        col = mix_rgb(nt, fac, col, (*vcol, 1.0), 'MIX', (-250, -200))
+    if tint:
+        at = N(nt, 'ShaderNodeAttribute', (-450, 350), attribute_type='INSTANCER', attribute_name='col')
+        col = mix_rgb(nt, 1.0, col, at.outputs['Color'], 'MULTIPLY', (-150, 250))
+    if isinstance(col, tuple):
+        set_in(b, 'Base Color', col)
+    else:
+        link(nt, col, b.inputs['Base Color'])
+    if emission:
+        emission_into(nt, b, *emission)
+    finish(nt, out, b.outputs[0], haze)
+    return m
+
+
+def mat_emit(name, color, strength, channel, base=(0.05, 0.05, 0.05)):
+    """Fixture glass: dark by day, glowing by its dimmer channel at night."""
+    m, nt, out = new_material(name)
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (300, 0))
+    set_in(b, 'Base Color', (*base, 1))
+    set_in(b, 'Roughness', 0.35)
+    emission_into(nt, b, color, strength, channel)
+    finish(nt, out, b.outputs[0])
+    return m
+
+
+def mat_fade(name, color, strength, alpha=1.0, emissive=True, start_visible=True):
+    """Flat emissive material with a keyframable fade value (labels)."""
+    m, nt, out = new_material(name)
+    if emissive:
+        sh = N(nt, 'ShaderNodeEmission', (200, 100))
+        set_in(sh, 'Color', (*color, 1))
+        set_in(sh, 'Strength', strength)
+    else:
+        sh = N(nt, 'ShaderNodeBsdfPrincipled', (200, 100))
+        set_in(sh, 'Base Color', (*color, 1))
+    tr = N(nt, 'ShaderNodeBsdfTransparent', (200, -100))
+    val = N(nt, 'ShaderNodeValue', (0, 300))
+    val.name = 'Fade'
+    val.outputs[0].default_value = 1.0 if start_visible else 0.0
+    f = math_node(nt, 'MULTIPLY', val.outputs[0], alpha, (200, 300))
+    mx = N(nt, 'ShaderNodeMixShader', (500, 0))
+    link(nt, f, mx.inputs[0])
+    link(nt, tr.outputs[0], mx.inputs[1])
+    link(nt, sh.outputs[0], mx.inputs[2])
+    link(nt, mx.outputs[0], out.inputs['Surface'])
+    set_blend(m)
+    return m
+
+
+def set_blend(m):
+    for attr, val in (('surface_render_method', 'BLENDED'), ('blend_method', 'BLEND')):
+        try:
+            setattr(m, attr, val)
+        except (AttributeError, TypeError):
+            pass
+    try:
+        m.use_transparency_overlap = False
+    except AttributeError:
+        pass
+
+
+def mat_parchment():
+    m, nt, out = new_material('parchment')
+    tc = N(nt, 'ShaderNodeTexCoord', (-1300, 0))
+    nz = N(nt, 'ShaderNodeTexNoise', (-1000, 200))
+    set_in(nz, 'Scale', 0.035)
+    set_in(nz, 'Detail', 8)
+    link(nt, tc.outputs['Object'], nz.inputs['Vector'])
+    fib = N(nt, 'ShaderNodeTexWave', (-1000, -100))
+    set_in(fib, 'Scale', 0.6)
+    set_in(fib, 'Distortion', 9.0)
+    set_in(fib, 'Detail', 6)
+    link(nt, tc.outputs['Object'], fib.inputs['Vector'])
+    cr = N(nt, 'ShaderNodeValToRGB', (-700, 200))
+    e = cr.color_ramp.elements
+    e[0].position, e[0].color = 0.25, (0.48, 0.37, 0.23, 1)
+    e[1].position, e[1].color = 0.75, (0.68, 0.58, 0.42, 1)
+    link(nt, nz.outputs['Fac'], cr.inputs['Fac'])
+    ff = math_node(nt, 'MULTIPLY', fib.outputs['Fac'], 0.08, (-700, -100))
+    col = mix_rgb(nt, ff, cr.outputs['Color'], (0.55, 0.43, 0.28, 1), 'MIX', (-450, 100))
+    # radial vignette and soft edge (disc of radius ~175 m)
+    vl = N(nt, 'ShaderNodeVectorMath', (-1000, -400), operation='LENGTH')
+    link(nt, tc.outputs['Object'], vl.inputs[0])
+    edge = N(nt, 'ShaderNodeMapRange', (-700, -400), interpolation_type='SMOOTHSTEP')
+    link(nt, vl.outputs['Value'], edge.inputs[0])
+    edge.inputs[1].default_value = 105.0
+    edge.inputs[2].default_value = 172.0
+    edge.inputs[3].default_value = 1.0
+    edge.inputs[4].default_value = 0.0
+    burn = math_node(nt, 'SUBTRACT', 1.0, edge.outputs[0], (-450, -350))
+    burn = math_node(nt, 'MULTIPLY', burn, 0.5, (-300, -350))
+    col = mix_rgb(nt, burn, col, (0.35, 0.24, 0.14, 1), 'MIX', (-150, 0))
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (150, 0))
+    set_in(b, 'Roughness', 0.9)
+    set_in(b, 'Specular IOR Level', 0.2)
+    link(nt, col, b.inputs['Base Color'])
+    tr = N(nt, 'ShaderNodeBsdfTransparent', (150, -250))
+    val = N(nt, 'ShaderNodeValue', (-300, -600))
+    val.name = 'Fade'
+    val.outputs[0].default_value = 1.0
+    a = math_node(nt, 'MULTIPLY', edge.outputs[0], val.outputs[0], (0, -500))
+    a = math_node(nt, 'MULTIPLY', a, 0.93, (150, -500))
+    mx = N(nt, 'ShaderNodeMixShader', (500, 0))
+    link(nt, a, mx.inputs[0])
+    link(nt, tr.outputs[0], mx.inputs[1])
+    link(nt, b.outputs[0], mx.inputs[2])
+    link(nt, mx.outputs[0], out.inputs['Surface'])
+    set_blend(m)
+    key_socket(val.outputs[0], [(F(T['parchment_fade'][0]), 1.0), (F(T['parchment_fade'][1]), 0.0)])
+    return m
+
+
+def mat_ink(name, color, t_fade):
+    m = mat_fade(name, color, 1.0, alpha=1.0, emissive=False)
+    v = m.node_tree.nodes['Fade'].outputs[0]
+    key_socket(v, [(F(t_fade[0]), 1.0), (F(t_fade[1]), 0.0)])
+    return m
+
+
+def mat_terrain():
+    m, nt, out = new_material('terrain')
+    tc = N(nt, 'ShaderNodeTexCoord', (-1400, 0))
+    geo = N(nt, 'ShaderNodeNewGeometry', (-1400, -300))
+    nz = N(nt, 'ShaderNodeTexNoise', (-1100, 250))
+    set_in(nz, 'Scale', 0.02)
+    set_in(nz, 'Detail', 10)
+    link(nt, tc.outputs['Object'], nz.inputs['Vector'])
+    sand = N(nt, 'ShaderNodeValToRGB', (-850, 300))
+    e = sand.color_ramp.elements
+    e[0].position, e[0].color = 0.3, (0.34, 0.25, 0.16, 1)
+    e[1].position, e[1].color = 0.7, (0.50, 0.38, 0.25, 1)
+    link(nt, nz.outputs['Fac'], sand.inputs['Fac'])
+    rk = N(nt, 'ShaderNodeTexNoise', (-1100, -50))
+    set_in(rk, 'Scale', 0.05)
+    set_in(rk, 'Detail', 12)
+    set_in(rk, 'Distortion', 0.6)
+    link(nt, tc.outputs['Object'], rk.inputs['Vector'])
+    rock = N(nt, 'ShaderNodeValToRGB', (-850, 0))
+    e = rock.color_ramp.elements
+    e[0].position, e[0].color = 0.35, (0.09, 0.075, 0.065, 1)
+    e[1].position, e[1].color = 0.7, (0.27, 0.21, 0.17, 1)
+    link(nt, rk.outputs['Fac'], rock.inputs['Fac'])
+    sep = N(nt, 'ShaderNodeSeparateXYZ', (-1100, -350))
+    link(nt, geo.outputs['Position'], sep.inputs[0])
+    hz = N(nt, 'ShaderNodeMapRange', (-850, -300), interpolation_type='SMOOTHSTEP')
+    link(nt, sep.outputs['Z'], hz.inputs[0])
+    hz.inputs[1].default_value = 3.0
+    hz.inputs[2].default_value = 40.0
+    nn = math_node(nt, 'MULTIPLY', rk.outputs['Fac'], 0.35, (-850, -500))
+    fac = math_node(nt, 'ADD', hz.outputs[0], nn, (-650, -350))
+    fac = math_node(nt, 'SUBTRACT', fac, 0.17, (-500, -350))
+    fac = math_node(nt, 'MAXIMUM', fac, 0.0, (-380, -350))
+    fac = math_node(nt, 'MINIMUM', fac, 1.0, (-260, -350))
+    col = mix_rgb(nt, fac, sand.outputs['Color'], rock.outputs['Color'], 'MIX', (-400, 100))
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (200, 0))
+    set_in(b, 'Roughness', 0.92)
+    set_in(b, 'Specular IOR Level', 0.25)
+    link(nt, col, b.inputs['Base Color'])
+    bp = N(nt, 'ShaderNodeBump', (0, -300))
+    set_in(bp, 'Strength', 0.35)
+    link(nt, rk.outputs['Fac'], bp.inputs['Height'])
+    link(nt, bp.outputs['Normal'], b.inputs['Normal'])
+    finish(nt, out, b.outputs[0], haze=True)
+    return m
+
+
+def mat_kiswa():
+    """Black cloth with a plain gold band at about two-thirds height.
+    Deliberately without inscriptions: only a faint woven texture."""
+    m, nt, out = new_material('kiswa')
+    tc = N(nt, 'ShaderNodeTexCoord', (-1200, 0))
+    sep = N(nt, 'ShaderNodeSeparateXYZ', (-950, 0))
+    link(nt, tc.outputs['Object'], sep.inputs[0])
+    # object z runs from -12.85 (hem) to 0 (top edge); band at z = 8.6..9.6 m
+    lo = math_node(nt, 'GREATER_THAN', sep.outputs['Z'], 8.6 - 13.15, (-700, 100))
+    hi = math_node(nt, 'LESS_THAN', sep.outputs['Z'], 9.6 - 13.15, (-700, -50))
+    band = math_node(nt, 'MULTIPLY', lo, hi, (-500, 0))
+    weave = N(nt, 'ShaderNodeTexWave', (-950, -300))
+    set_in(weave, 'Scale', 3.0)
+    set_in(weave, 'Distortion', 0.0)
+    weave.wave_type = 'BANDS'
+    link(nt, tc.outputs['Object'], weave.inputs['Vector'])
+    black = N(nt, 'ShaderNodeBsdfPrincipled', (-200, 200))
+    set_in(black, 'Base Color', (0.010, 0.010, 0.011, 1))
+    set_in(black, 'Roughness', 0.78)
+    set_in(black, 'Sheen Weight', 0.55)
+    set_in(black, 'Sheen Tint', (0.25, 0.25, 0.25, 1))
+    set_in(black, 'Specular IOR Level', 0.25)
+    bp = N(nt, 'ShaderNodeBump', (-450, -300))
+    set_in(bp, 'Strength', 0.08)
+    link(nt, weave.outputs['Fac'], bp.inputs['Height'])
+    link(nt, bp.outputs['Normal'], black.inputs['Normal'])
+    gold = N(nt, 'ShaderNodeBsdfPrincipled', (-200, -200))
+    set_in(gold, 'Base Color', (0.80, 0.58, 0.26, 1))
+    set_in(gold, 'Metallic', 1.0)
+    set_in(gold, 'Roughness', 0.38)
+    mx = N(nt, 'ShaderNodeMixShader', (200, 0))
+    link(nt, band, mx.inputs[0])
+    link(nt, black.outputs[0], mx.inputs[1])
+    link(nt, gold.outputs[0], mx.inputs[2])
+    link(nt, mx.outputs[0], out.inputs['Surface'])
+    return m
+
+
+def mat_city(name, c1, c2, glass=(0.05, 0.06, 0.07), floor_h=3.6, bay=3.2):
+    """Facade with a procedural window grid (world-space brick pattern):
+    dark glass by day, a random share of windows lit by the 'city' channel."""
+    m, nt, out = new_material(name)
+    geo = N(nt, 'ShaderNodeNewGeometry', (-1400, 0))
+    sep = N(nt, 'ShaderNodeSeparateXYZ', (-1200, 0))
+    link(nt, geo.outputs['Position'], sep.inputs[0])
+    uu = math_node(nt, 'ADD', sep.outputs['X'], sep.outputs['Y'], (-1000, 100))
+    cmb = N(nt, 'ShaderNodeCombineXYZ', (-850, 0))
+    link(nt, uu, cmb.inputs['X'])
+    link(nt, sep.outputs['Z'], cmb.inputs['Y'])
+    br = N(nt, 'ShaderNodeTexBrick', (-650, 0))
+    link(nt, cmb.outputs[0], br.inputs['Vector'])
+    set_in(br, 'Scale', 1.0)
+    set_in(br, 'Mortar Size', 1.15)
+    set_in(br, 'Mortar Smooth', 0.05)
+    set_in(br, 'Bias', 0.0)
+    set_in(br, 'Brick Width', bay)
+    set_in(br, 'Row Height', floor_h)
+    br.offset = 0.0
+    set_in(br, 'Color1', (0, 0, 0, 1))
+    set_in(br, 'Color2', (1, 1, 1, 1))
+    nrm = N(nt, 'ShaderNodeSeparateXYZ', (-650, -300))
+    link(nt, geo.outputs['Normal'], nrm.inputs[0])
+    vert = math_node(nt, 'ABSOLUTE', nrm.outputs['Z'], None, (-450, -300))
+    vert = math_node(nt, 'LESS_THAN', vert, 0.5, (-300, -300))
+    win = math_node(nt, 'SUBTRACT', 1.0, br.outputs['Fac'], (-400, 0))
+    win = math_node(nt, 'MULTIPLY', win, vert, (-250, 0))
+    nz = N(nt, 'ShaderNodeTexNoise', (-650, 300))
+    set_in(nz, 'Scale', 0.05)
+    link(nt, geo.outputs['Position'], nz.inputs['Vector'])
+    cr = N(nt, 'ShaderNodeValToRGB', (-450, 300))
+    e = cr.color_ramp.elements
+    e[0].color, e[1].color = (*c1, 1), (*c2, 1)
+    link(nt, nz.outputs['Fac'], cr.inputs['Fac'])
+    at = N(nt, 'ShaderNodeAttribute', (-450, 500), attribute_type='INSTANCER', attribute_name='col')
+    wall = mix_rgb(nt, 1.0, cr.outputs['Color'], at.outputs['Color'], 'MULTIPLY', (-250, 350))
+    col = mix_rgb(nt, win, wall, (*glass, 1), 'MIX', (-50, 200))
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (300, 0))
+    link(nt, col, b.inputs['Base Color'])
+    rough = math_node(nt, 'MULTIPLY', win, -0.6, (-50, -100))
+    rough = math_node(nt, 'ADD', rough, 0.78, (100, -100))
+    link(nt, rough, b.inputs['Roughness'])
+    lit = math_node(nt, 'GREATER_THAN', br.outputs['Color'], 0.7, (-400, -150))
+    em = math_node(nt, 'MULTIPLY', win, lit, (-200, -150))
+    set_in(b, 'Emission Color', (1.0, 0.66, 0.36, 1))
+    emv = N(nt, 'ShaderNodeValue', (-200, -350))
+    drive(emv.outputs[0], 'default_value', 'city', 1.1 * LIGHT_SCALE)
+    ems = math_node(nt, 'MULTIPLY', em, emv.outputs[0], (0, -250))
+    link(nt, ems, b.inputs['Emission Strength'])
+    finish(nt, out, b.outputs[0], haze=True)
+    return m
+
+
+def mat_interior():
+    """Deep interiors seen through arches: shaded warm stone by day, softly
+    lit by the 'interior' channel (chandeliers and lamps implied)."""
+    m, nt, out = new_material('interior_glow')
+    tc = N(nt, 'ShaderNodeTexCoord', (-900, 0))
+    vor = N(nt, 'ShaderNodeTexVoronoi', (-650, 0))
+    set_in(vor, 'Scale', 0.18)
+    link(nt, tc.outputs['Object'], vor.inputs['Vector'])
+    ramp = N(nt, 'ShaderNodeValToRGB', (-400, 0))
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.0, (1.0, 0.74, 0.46, 1)
+    e[1].position, e[1].color = 0.6, (0.62, 0.40, 0.22, 1)
+    link(nt, vor.outputs['Distance'], ramp.inputs['Fac'])
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (200, 0))
+    set_in(b, 'Base Color', (0.12, 0.10, 0.085, 1))
+    set_in(b, 'Roughness', 0.8)
+    link(nt, ramp.outputs['Color'], b.inputs['Emission Color'])
+    s = b.inputs['Emission Strength']
+    drive(s, 'default_value', 'interior', 1.3 * LIGHT_SCALE)
+    finish(nt, out, b.outputs[0])
+    return m
+
+
+def mat_water():
+    m, nt, out = new_material('flood_water')
+    b = N(nt, 'ShaderNodeBsdfPrincipled', (200, 0))
+    set_in(b, 'Base Color', (0.20, 0.15, 0.10, 1))
+    set_in(b, 'Roughness', 0.06)
+    set_in(b, 'Specular IOR Level', 0.6)
+    tc = N(nt, 'ShaderNodeTexCoord', (-600, -200))
+    nz = N(nt, 'ShaderNodeTexNoise', (-400, -200))
+    set_in(nz, 'Scale', 0.3)
+    link(nt, tc.outputs['Object'], nz.inputs['Vector'])
+    bp = N(nt, 'ShaderNodeBump', (0, -200))
+    set_in(bp, 'Strength', 0.08)
+    link(nt, nz.outputs['Fac'], bp.inputs['Height'])
+    link(nt, bp.outputs['Normal'], b.inputs['Normal'])
+    finish(nt, out, b.outputs[0])
+    return m
+
+
+def build_materials():
+    make_haze_group()
+    mat_parchment()
+    mat_ink('ink', (0.10, 0.06, 0.035), T['parchment_fade'])
+    mat_ink('ink_light', (0.36, 0.17, 0.10), (T['parchment_fade'][0] - 0.3, T['parchment_fade'][1] - 0.2))
+    mat_terrain()
+    mat_kiswa()
+    mat_interior()
+    mat_water()
+    S = mat_surface
+    S('kaaba_stone', (0.13, 0.12, 0.115), (0.27, 0.25, 0.23), rough=0.7, nscale=1.6, bump=0.25)
+    S('gold', (0.78, 0.56, 0.25), (0.86, 0.66, 0.33), rough=0.3, metal=1.0, nscale=4.0)
+    S('marble_white', (0.80, 0.79, 0.76), (0.92, 0.91, 0.88), rough=0.32, nscale=0.8,
+      veins=((0.55, 0.55, 0.56), 0.6), coat=0.2)
+    S('marble_floor', (0.83, 0.82, 0.80), (0.93, 0.93, 0.91), rough=0.28, nscale=0.25,
+      veins=((0.62, 0.62, 0.63), 0.18), coat=0.25)
+    S('mudbrick', (0.47, 0.36, 0.25), (0.60, 0.48, 0.34), rough=0.9, nscale=1.2, bump=0.4)
+    S('timber', (0.24, 0.15, 0.08), (0.36, 0.23, 0.12), rough=0.7, nscale=3.0, bump=0.2)
+    S('timber_dark', (0.17, 0.11, 0.06), (0.27, 0.17, 0.09), rough=0.65, nscale=2.0)
+    S('palm_roof', (0.36, 0.30, 0.18), (0.48, 0.40, 0.25), rough=0.95, nscale=2.5, bump=0.5)
+    S('stone_warm', (0.58, 0.48, 0.36), (0.70, 0.60, 0.47), rough=0.8, nscale=1.0, bump=0.3)
+    S('stone_ablaq', (0.62, 0.53, 0.42), (0.40, 0.30, 0.22), rough=0.7, nscale=0.6, bump=0.2)
+    S('stone_abbasid', (0.66, 0.58, 0.47), (0.76, 0.68, 0.56), rough=0.75, nscale=0.9, bump=0.25)
+    S('stone_ottoman', (0.70, 0.64, 0.55), (0.80, 0.75, 0.66), rough=0.7, nscale=0.9, bump=0.2)
+    S('plaster_white', (0.82, 0.80, 0.75), (0.90, 0.88, 0.84), rough=0.75, nscale=2.0, bump=0.1)
+    S('saudi_stone', (0.66, 0.64, 0.61), (0.78, 0.77, 0.74), rough=0.45, nscale=0.5,
+      veins=((0.5, 0.5, 0.5), 0.3), haze=True)
+    S('modern_marble', (0.80, 0.77, 0.71), (0.90, 0.88, 0.83), rough=0.35, nscale=0.4,
+      veins=((0.62, 0.6, 0.57), 0.25), coat=0.15, haze=True)
+    S('concrete', (0.48, 0.47, 0.45), (0.58, 0.57, 0.55), rough=0.85, nscale=1.5, bump=0.15, haze=True)
+    S('asphalt', (0.07, 0.07, 0.075), (0.11, 0.11, 0.115), rough=0.85, nscale=3.0, haze=True)
+    S('metal_gray', (0.42, 0.43, 0.45), (0.55, 0.56, 0.58), rough=0.35, metal=0.8, nscale=2.0, haze=True)
+    S('glass_dark', (0.03, 0.04, 0.05), None, rough=0.08, spec=0.8, haze=True)
+    S('canopy', (0.88, 0.87, 0.84), None, rough=0.6, haze=True)
+    S('tunnel_dark', (0.01, 0.01, 0.012), None, rough=0.9,
+      emission=((1.0, 0.8, 0.55), 1.2, 'exterior'))
+    S('house', (0.42, 0.32, 0.22), (0.55, 0.43, 0.30), rough=0.9, nscale=0.8, bump=0.2, tint=True, haze=True)
+    S('figure', (0.85, 0.84, 0.80), None, rough=0.8, tint=True, sheen=0.3)
+    mat_city('city', (0.70, 0.64, 0.55), (0.82, 0.78, 0.70))
+    mat_city('city_tower', (0.62, 0.62, 0.62), (0.78, 0.78, 0.76), glass=(0.06, 0.08, 0.1), floor_h=4.0)
+    mat_emit('lamp_warm', (1.0, 0.70, 0.40), 26.0, 'arcade', base=(0.55, 0.45, 0.3))
+    mat_emit('lamp_electric', (1.0, 0.80, 0.55), 22.0, 'electric', base=(0.7, 0.68, 0.62))
+    mat_emit('lamp_plaza', (1.0, 0.82, 0.60), 30.0, 'exterior', base=(0.75, 0.74, 0.70))
+    mat_emit('led_strip', (1.0, 0.86, 0.68), 14.0, 'led', base=(0.6, 0.6, 0.6))
+    mat_emit('minaret_light', (1.0, 0.88, 0.70), 22.0, 'minaret', base=(0.75, 0.73, 0.68))
+    mat_emit('column_fixture', (1.0, 0.80, 0.55), 18.0, 'arcade', base=(0.5, 0.48, 0.45))
+    mat_emit('tawaf_light', (1.0, 0.88, 0.66), 4.0, 'tawaf', base=(0.9, 0.85, 0.75))
+
+
+# =============================================================================
+# 5  GEOMETRY-NODE GROUPS
+# =============================================================================
+# Reveal logic shared by every built element:
+#   p_on  = smoothstep((frame - t_on)  / ramp)
+#   p_off = smoothstep((frame - t_off) / ramp)
+#   p     = p_on * (1 - p_off)
+# Meshes grow upward from their element's base; instances scale up; points
+# with p ~ 0 are deleted (so nothing z-fights while hidden).
+
+GN = {}
+
+
+def gn_id(ng, name):
+    for it in ng.interface.items_tree:
+        if getattr(it, 'in_out', None) == 'INPUT' and it.name == name:
+            return it.identifier
+    raise KeyError(name)
+
+
+def gn_attr(nt, name, dtype='FLOAT', loc=(0, 0)):
+    n = N(nt, 'GeometryNodeInputNamedAttribute', loc, data_type=dtype)
+    n.inputs['Name'].default_value = name
+    return n.outputs['Attribute']
+
+
+def gn_maprange(nt, val, a, b, loc=(0, 0)):
+    n = N(nt, 'ShaderNodeMapRange', loc, data_type='FLOAT', interpolation_type='SMOOTHSTEP')
+    n.clamp = True
+    feed(nt, n.inputs[0], val)
+    feed(nt, n.inputs[1], a)
+    feed(nt, n.inputs[2], b)
+    n.inputs[3].default_value = 0.0
+    n.inputs[4].default_value = 1.0
+    return n.outputs[0]
+
+
+def gn_reveal_factor(nt, ramp):
+    st = N(nt, 'GeometryNodeInputSceneTime', (-1400, 300))
+    fr = st.outputs['Frame']
+    ton = gn_attr(nt, 't_on', loc=(-1400, 100))
+    toff = gn_attr(nt, 't_off', loc=(-1400, -100))
+    p_on = gn_maprange(nt, fr, ton, math_node(nt, 'ADD', ton, ramp, (-1150, 100)), (-950, 150))
+    p_off = gn_maprange(nt, fr, toff, math_node(nt, 'ADD', toff, ramp, (-1150, -100)), (-950, -100))
+    return math_node(nt, 'MULTIPLY', p_on, math_node(nt, 'SUBTRACT', 1.0, p_off, (-750, -100)), (-600, 0))
+
+
+def gn_new(name, inputs):
+    ng = bpy.data.node_groups.new(name, 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    for nm, st, dv in inputs:
+        s = ng.interface.new_socket(nm, in_out='INPUT', socket_type=st)
+        if dv is not None:
+            s.default_value = dv
+    ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    gi = N(ng, 'NodeGroupInput', (-1700, 0))
+    go = N(ng, 'NodeGroupOutput', (900, 0))
+    return ng, gi, go
+
+
+def build_gn_groups():
+    # --- reveal for built meshes -------------------------------------------
+    ng, gi, go = gn_new('GN_RevealMesh', [('Ramp', 'NodeSocketFloat', float(RAMP))])
+    p = gn_reveal_factor(ng, gi.outputs['Ramp'])
+    dele = N(ng, 'GeometryNodeDeleteGeometry', (0, 200), domain='POINT')
+    link(ng, gi.outputs['Geometry'], dele.inputs['Geometry'])
+    link(ng, math_node(ng, 'LESS_THAN', p, 0.03, (-300, 250)), dele.inputs['Selection'])
+    pos = N(ng, 'GeometryNodeInputPosition', (-600, -300))
+    sep = N(ng, 'ShaderNodeSeparateXYZ', (-400, -300))
+    link(ng, pos.outputs[0], sep.inputs[0])
+    base = gn_attr(ng, 'base', loc=(-600, -500))
+    dz = math_node(ng, 'SUBTRACT', sep.outputs['Z'], base, (-200, -400))
+    dz = math_node(ng, 'MULTIPLY', dz, p, (-50, -400))
+    z = math_node(ng, 'ADD', dz, base, (100, -400))
+    cmb = N(ng, 'ShaderNodeCombineXYZ', (250, -300))
+    link(ng, sep.outputs['X'], cmb.inputs['X'])
+    link(ng, sep.outputs['Y'], cmb.inputs['Y'])
+    link(ng, z, cmb.inputs['Z'])
+    sp = N(ng, 'GeometryNodeSetPosition', (450, 0))
+    link(ng, dele.outputs[0], sp.inputs['Geometry'])
+    link(ng, cmb.outputs[0], sp.inputs['Position'])
+    link(ng, sp.outputs[0], go.inputs['Geometry'])
+    GN['reveal_mesh'] = ng
+
+    # --- instancing with reveal --------------------------------------------
+    for orbit in (False, True):
+        name = 'GN_Orbit' if orbit else 'GN_Instances'
+        ng, gi, go = gn_new(name, [('Instance', 'NodeSocketObject', None),
+                                   ('Ramp', 'NodeSocketFloat', float(RAMP)),
+                                   ('Uniform', 'NodeSocketFloat', 0.0)])
+        p = gn_reveal_factor(ng, gi.outputs['Ramp'])
+        dele = N(ng, 'GeometryNodeDeleteGeometry', (-300, 300), domain='POINT')
+        link(ng, gi.outputs['Geometry'], dele.inputs['Geometry'])
+        link(ng, math_node(ng, 'LESS_THAN', p, 0.03, (-450, 350)), dele.inputs['Selection'])
+        geo = dele.outputs[0]
+        rot = gn_attr(ng, 'rot', loc=(-600, -500))
+        if orbit:
+            # circumambulation: counter-clockwise around the Kaaba, widening
+            # on the Hijr Isma'il side (+Y) so paths pass outside it
+            st = N(ng, 'GeometryNodeInputSceneTime', (-1400, -700))
+            a0 = gn_attr(ng, 'a0', loc=(-1400, -850))
+            spd = gn_attr(ng, 'spd', loc=(-1400, -1000))
+            rad = gn_attr(ng, 'rad', loc=(-1400, -1150))
+            bul = gn_attr(ng, 'bulge', loc=(-1400, -1300))
+            a = math_node(ng, 'ADD', a0, math_node(ng, 'MULTIPLY', spd, st.outputs['Seconds'], (-1200, -900)), (-1050, -850))
+            s = math_node(ng, 'SINE', a, None, (-900, -800))
+            c = math_node(ng, 'COSINE', a, None, (-900, -950))
+            sp_ = math_node(ng, 'MAXIMUM', s, 0.0, (-750, -800))
+            sp2 = math_node(ng, 'MULTIPLY', sp_, sp_, (-600, -800))
+            r = math_node(ng, 'ADD', rad, math_node(ng, 'MULTIPLY', bul, sp2, (-450, -900)), (-300, -900))
+            pos = N(ng, 'GeometryNodeInputPosition', (-600, -1100))
+            sepp = N(ng, 'ShaderNodeSeparateXYZ', (-450, -1100))
+            link(ng, pos.outputs[0], sepp.inputs[0])
+            cm = N(ng, 'ShaderNodeCombineXYZ', (-150, -900))
+            link(ng, math_node(ng, 'MULTIPLY', r, c, (-300, -1000)), cm.inputs['X'])
+            link(ng, math_node(ng, 'MULTIPLY', r, s, (-300, -1100)), cm.inputs['Y'])
+            link(ng, sepp.outputs['Z'], cm.inputs['Z'])
+            spn = N(ng, 'GeometryNodeSetPosition', (-100, 300))
+            link(ng, geo, spn.inputs['Geometry'])
+            link(ng, cm.outputs[0], spn.inputs['Position'])
+            geo = spn.outputs[0]
+            rot = math_node(ng, 'ADD', a, math.pi * 0.5, (-150, -600))
+        oi = N(ng, 'GeometryNodeObjectInfo', (-300, 0), transform_space='ORIGINAL')
+        link(ng, gi.outputs['Instance'], oi.inputs['Object'])
+        oi.inputs['As Instance'].default_value = True
+        rc = N(ng, 'ShaderNodeCombineXYZ', (0, -400))
+        link(ng, rot, rc.inputs['Z'])
+        svec = gn_attr(ng, 'svec', 'FLOAT_VECTOR', (-300, -700))
+        px = math_node(ng, 'SUBTRACT', 1.0, math_node(
+            ng, 'MULTIPLY', gi.outputs['Uniform'], math_node(ng, 'SUBTRACT', 1.0, p, (-450, -800)), (-300, -850)), (-150, -850))
+        fv = N(ng, 'ShaderNodeCombineXYZ', (0, -800))
+        link(ng, px, fv.inputs['X'])
+        link(ng, px, fv.inputs['Y'])
+        link(ng, p, fv.inputs['Z'])
+        sc = N(ng, 'ShaderNodeVectorMath', (200, -700), operation='MULTIPLY')
+        link(ng, svec, sc.inputs[0])
+        link(ng, fv.outputs[0], sc.inputs[1])
+        iop = N(ng, 'GeometryNodeInstanceOnPoints', (450, 0))
+        link(ng, geo, iop.inputs['Points'])
+        link(ng, oi.outputs['Geometry'], iop.inputs['Instance'])
+        link(ng, rc.outputs[0], iop.inputs['Rotation'])
+        link(ng, sc.outputs[0], iop.inputs['Scale'])
+        link(ng, iop.outputs[0], go.inputs['Geometry'])
+        GN['orbit' if orbit else 'instances'] = ng
+
+
+def make_points_object(name, coll, proto, recs, uniform=0.0, ramp=RAMP):
+    if not recs:
+        return None
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(r[0], r[1], r[2]) for r in recs], [], [])
+
+    def fl(nm, vals):
+        a = me.attributes.new(nm, 'FLOAT', 'POINT')
+        a.data.foreach_set('value', vals)
+
+    def vec(nm, vals):
+        a = me.attributes.new(nm, 'FLOAT_VECTOR', 'POINT')
+        a.data.foreach_set('vector', [c for v in vals for c in v])
+    fl('rot', [r[3] for r in recs])
+    vec('svec', [(r[4], r[5], r[6]) for r in recs])
+    fl('t_on', [r[7] for r in recs])
+    fl('t_off', [r[8] for r in recs])
+    vec('col', [r[9] for r in recs])
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    mod = ob.modifiers.new('Instances', 'NODES')
+    ng = GN['instances']
+    mod.node_group = ng
+    mod[gn_id(ng, 'Instance')] = PROTO[proto]
+    mod[gn_id(ng, 'Ramp')] = float(ramp)
+    mod[gn_id(ng, 'Uniform')] = float(uniform)
+    return ob
+
+
+def make_orbit_object(name, coll, proto, recs, ramp=RAMP):
+    """recs: (a0, rad, z, spd, bulge, scale, t_on, t_off, col)"""
+    if not recs:
+        return None
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([(r[1] * math.cos(r[0]), r[1] * math.sin(r[0]), r[2]) for r in recs], [], [])
+    for nm, idx in (('a0', 0), ('rad', 1), ('spd', 3), ('bulge', 4), ('t_on', 6), ('t_off', 7)):
+        a = me.attributes.new(nm, 'FLOAT', 'POINT')
+        a.data.foreach_set('value', [r[idx] for r in recs])
+    a = me.attributes.new('rot', 'FLOAT', 'POINT')
+    a.data.foreach_set('value', [0.0] * len(recs))
+    a = me.attributes.new('svec', 'FLOAT_VECTOR', 'POINT')
+    a.data.foreach_set('vector', [c for r in recs for c in (r[5], r[5], r[5])])
+    a = me.attributes.new('col', 'FLOAT_VECTOR', 'POINT')
+    a.data.foreach_set('vector', [c for r in recs for c in r[8]])
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    coll.objects.link(ob)
+    mod = ob.modifiers.new('Orbit', 'NODES')
+    ng = GN['orbit']
+    mod.node_group = ng
+    mod[gn_id(ng, 'Instance')] = PROTO[proto]
+    mod[gn_id(ng, 'Ramp')] = float(ramp)
+    mod[gn_id(ng, 'Uniform')] = 1.0
+    return ob
+
+
+# =============================================================================
+# 6  PROTOTYPES FOR INSTANCING
+# =============================================================================
+# Built once, parked far below the terrain (never seen), and instanced by
+# the geometry-node groups.
+
+PROTO = {}
+
+
+def proto(name, coll, builder):
+    m = MB('P_' + name)
+    builder(m)
+    ob = m.build(coll, reveal=False, location=(0, 0, -5000))
+    PROTO[name] = ob
+    return ob
+
+
+def build_prototypes(coll):
+    def timber_post(m):
+        m.box(0, 0, 0, 0.34, 0.34, 3.2, 'timber')
+        m.box(0, 0, 3.2, 0.9, 0.34, 0.2, 'timber')
+
+    def col_umayyad(m):
+        m.box(0, 0, 0, 0.78, 0.78, 0.28, 'marble_white')
+        m.cyl(0, 0, 0.28, 4.6, 0.30, 0.27, 12, 'marble_white')
+        m.cyl(0, 0, 4.6, 4.95, 0.30, 0.42, 8, 'stone_warm', smooth=False)
+        m.box(0, 0, 4.95, 0.9, 0.9, 0.05, 'stone_warm')
+
+    def col_abbasid(m):
+        m.box(0, 0, 0, 0.92, 0.92, 0.32, 'marble_white')
+        m.cyl(0, 0, 0.32, 5.15, 0.36, 0.32, 12, 'marble_white')
+        m.cyl(0, 0, 5.15, 5.55, 0.36, 0.5, 8, 'stone_abbasid', smooth=False)
+        m.box(0, 0, 5.55, 1.05, 1.05, 0.05, 'stone_abbasid')
+
+    def arch_umayyad(m):
+        m.arch_panel(0, 0, 0, 4.0, 5.0, 7.0, 0.7, 0.8, 0.0, 'stone_ablaq')
+
+    def arch_abbasid(m):
+        m.arch_panel(0, 0, 0, 5.0, 5.6, 8.4, 0.8, 1.0, 0.25, 'stone_abbasid')
+
+    def arch_ottoman(m):
+        m.arch_panel(0, 0, 0, 5.0, 5.6, 8.45, 0.95, 1.0, 0.75, 'stone_ottoman')
+        m.box(0, 0, 8.45, 5.0, 1.0, 0.25, 'stone_ottoman')
+
+    def dome_ottoman(m):
+        m.cyl(0, 0, 0, 0.55, 2.05, 2.05, 8, 'plaster_white', smooth=False)
+        m.dome(0, 0, 0.55, 2.0, 16, 6, 'plaster_white')
+        m.cyl(0, 0, 2.5, 3.0, 0.08, 0.02, 6, 'gold')
+
+    def merlon(m):
+        m.box(0, 0, 0, 1.0, 0.6, 0.55, 'stone_abbasid')
+        m.box(0, 0, 0.55, 0.6, 0.6, 0.35, 'stone_abbasid')
+
+    def lantern(m):
+        m.box(0, 0, -1.0, 0.04, 0.04, 1.0, 'metal_gray')
+        m.cyl(0, 0, -1.55, -1.0, 0.22, 0.26, 8, 'lamp_warm', smooth=False)
+        m.cyl(0, 0, -1.0, -0.8, 0.28, 0.05, 8, 'gold', smooth=False)
+
+    def lamp_post(m):
+        m.cyl(0, 0, 0, 9.0, 0.16, 0.10, 8, 'metal_gray')
+        m.box(0, 0, 8.6, 2.4, 0.12, 0.12, 'metal_gray')
+        m.box(0, 0, 8.6, 0.12, 2.4, 0.12, 'metal_gray')
+        for (x, y) in ((1.15, 0), (-1.15, 0), (0, 1.15), (0, -1.15)):
+            m.cyl(x, y, 8.0, 8.6, 0.22, 0.18, 8, 'lamp_electric')
+        m.cyl(0, 0, 9.0, 9.7, 0.3, 0.25, 8, 'lamp_electric')
+
+    def plaza_lamp(m):
+        m.cyl(0, 0, 0, 10.0, 0.18, 0.12, 8, 'metal_gray')
+        m.cyl(0, 0, 10.0, 11.2, 0.5, 0.35, 8, 'lamp_plaza')
+        m.cyl(0, 0, 11.2, 11.5, 0.6, 0.05, 8, 'metal_gray')
+
+    def fixture(m):
+        m.box(0, 0, 0, 0.22, 0.12, 0.55, 'column_fixture')
+
+    def saudi_pier(m):
+        m.box(0, 0, 0, 1.2, 1.2, 5.6, 'saudi_stone')
+
+    def saudi_arch(m):
+        m.arch_panel(0, 0, 0, 6.0, 5.6, 10.6, 1.0, 1.2, 0.9, 'saudi_stone')
+        m.box(0, 0, 10.6, 6.0, 1.3, 0.6, 'saudi_stone')
+
+    def modern_pier(m):
+        m.box(0, 0, 0, 1.4, 1.4, 6.4, 'modern_marble')
+
+    def modern_arch(m):
+        m.arch_panel(0, 0, 0, 8.0, 6.4, 9.4, 1.0, 1.4, 1.2, 'modern_marble')
+        m.box(0, 0, 9.4, 8.0, 1.4, 0.6, 'modern_marble')
+
+    def skylight(m):
+        m.cyl(0, 0, 0, 0.8, 3.1, 3.1, 12, 'modern_marble', smooth=False)
+        m.dome(0, 0, 0.8, 3.0, 16, 6, 'modern_marble')
+
+    def house(m, var):
+        m.box(0, 0, 0, 1.0, 1.0, 1.0, 'house')
+        m.box(0, 0.5, 1.0, 1.0, 0.04, 0.07, 'house')
+        m.box(0, -0.5, 1.0, 1.0, 0.04, 0.07, 'house')
+        m.box(0.5, 0, 1.0, 0.04, 1.0, 0.07, 'house')
+        m.box(-0.5, 0, 1.0, 0.04, 1.0, 0.07, 'house')
+        if var >= 1:     # projecting timber window bay (rawashin-like, simplified)
+            m.box(0.0, -0.52, 0.45, 0.32, 0.06, 0.38, 'timber')
+        if var == 2:
+            m.box(0.25, 0.25, 1.0, 0.4, 0.4, 0.35, 'house')
+
+    def block(m):
+        m.box(0, 0, 0, 1.0, 1.0, 0.92, 'city')
+        m.box(0, 0, 0.92, 0.82, 0.82, 0.08, 'city')
+        m.box(0.15, 0.1, 1.0, 0.25, 0.2, 0.03, 'concrete')
+
+    def tower(m):
+        m.box(0, 0, 0, 1.0, 1.0, 0.86, 'city_tower')
+        m.box(0, 0, 0.86, 0.78, 0.78, 0.1, 'city_tower')
+        m.box(0, 0, 0.96, 0.5, 0.5, 0.04, 'concrete')
+
+    def figure(m):
+        m.cyl(0, 0, 0, 1.42, 0.24, 0.17, 7, 'figure', smooth=False)
+        m.cyl(0, 0, 1.42, 1.66, 0.11, 0.09, 6, 'figure', smooth=False)
+
+    def dot(m):
+        m.dome(0, 0, 0, 0.22, 8, 3, 'tawaf_light')
+
+    def vent(m):
+        m.box(0, 0, 0, 3.0, 2.0, 1.6, 'metal_gray')
+        m.box(0, 0, 1.6, 2.6, 1.6, 0.1, 'concrete')
+
+    def escalator(m):
+        m.box(0, 0, 0, 6.0, 3.2, 4.0, 'modern_marble')
+        m.box(0, -1.62, 0.2, 4.6, 0.06, 3.2, 'glass_dark')
+
+    def cooling(m):
+        m.cyl(0, 0, 0, 7.0, 4.2, 3.4, 16, 'concrete')
+        m.cyl(0, 0, 7.0, 7.2, 2.6, 2.6, 16, 'metal_gray')
+
+    def tank(m):
+        m.cyl(0, 0, 0, 9.0, 7.0, 7.0, 20, 'concrete')
+        m.dome(0, 0, 9.0, 7.0, 20, 4, 'concrete', hs=0.25)
+
+    for nm, fn in (('timber_post', timber_post), ('col_umayyad', col_umayyad),
+                   ('col_abbasid', col_abbasid), ('arch_umayyad', arch_umayyad),
+                   ('arch_abbasid', arch_abbasid), ('arch_ottoman', arch_ottoman),
+                   ('dome_ottoman', dome_ottoman), ('merlon', merlon), ('lantern', lantern),
+                   ('lamp_post', lamp_post), ('plaza_lamp', plaza_lamp), ('fixture', fixture),
+                   ('saudi_pier', saudi_pier), ('saudi_arch', saudi_arch),
+                   ('modern_pier', modern_pier), ('modern_arch', modern_arch),
+                   ('skylight', skylight), ('block', block), ('tower', tower),
+                   ('figure', figure), ('dot', dot), ('vent', vent), ('escalator', escalator),
+                   ('cooling', cooling), ('tank', tank)):
+        proto(nm, coll, fn)
+    for v in range(3):
+        proto(f'house{v}', coll, lambda m, v=v: house(m, v))
+
+
+# =============================================================================
+# 7  TERRAIN AND PARCHMENT PLAN
+# =============================================================================
+# The valley runs along the plan's Y axis between dark granite ridges.
+# The valley floor is exactly z = 0 so the plan and buildings sit cleanly.
+
+def valley_edges(y):
+    cx = 55.0 * math.sin(y / 640.0)
+    west = 470.0 + 90.0 * math.sin(y / 520.0 + 0.6) + 50.0 * math.sin(y / 230.0)
+    east = 400.0 - 70.0 * math.exp(-(y / 260.0) ** 2) + 60.0 * math.sin(y / 300.0 + 1.3)
+    return cx - west, cx + east
+
+
+def terrain_h(x, y):
+    w, e = valley_edges(y)
+    d = max(w - x, x - e)
+    d += 70.0 * fbm(x * 0.0021, y * 0.0021)
+    if d <= 0.0:
+        return 0.0
+    r = ridged(x * 0.0035 + 3.1, y * 0.0035 - 1.7)
+    h = (1.0 - math.exp(-d / 240.0)) * (150.0 + 110.0 * r) + d * 0.04
+    return h * min(1.0, d / 35.0)
+
+
+def build_terrain(coll):
+    n = TERRAIN_RES
+    s = TERRAIN_SIZE
+    verts, faces = [], []
+    for j in range(n + 1):
+        y = -s / 2 + s * j / n
+        for i in range(n + 1):
+            x = -s / 2 + s * i / n
+            verts.append((x, y, terrain_h(x, y)))
+    for j in range(n):
+        for i in range(n):
+            a = j * (n + 1) + i
+            faces.append((a, a + 1, a + n + 2, a + n + 1))
+    me = bpy.data.meshes.new('Terrain')
+    me.from_pydata(verts, [], faces)
+    me.materials.append(MAT['terrain'])
+    me.polygons.foreach_set('use_smooth', [True] * len(faces))
+    me.update()
+    ob = bpy.data.objects.new('Terrain', me)
+    coll.objects.link(ob)
+    # far horizon apron so the edge of the grid is never seen
+    m = MB('Terrain_Apron')
+    m.boxr(-9000, 9000, -9000, 9000, -0.8, -0.3, 'terrain')
+    m.build(coll, reveal=False)
+    return ob
+
+
+def ink_curve(name, coll, splines, width, mat, t0, t1, z=0.32):
+    cu = bpy.data.curves.new(name, 'CURVE')
+    cu.dimensions = '3D'
+    cu.bevel_depth = width
+    cu.bevel_resolution = 0
+    cu.bevel_factor_mapping_end = 'SPLINE'
+    for pts_ in splines:
+        sp = cu.splines.new('POLY')
+        sp.points.add(len(pts_) - 1)
+        for i, (x, y) in enumerate(pts_):
+            sp.points[i].co = (x, y, 0.0, 1.0)
+    cu.materials.append(MAT[mat])
+    ob = bpy.data.objects.new(name, cu)
+    ob.location = (0, 0, z)
+    ob.scale = (1, 1, 0.2)
+    coll.objects.link(ob)
+    cu.bevel_factor_end = 0.0
+    cu.keyframe_insert('bevel_factor_end', frame=F(t0))
+    cu.bevel_factor_end = 1.0
+    cu.keyframe_insert('bevel_factor_end', frame=F(t1))
+    ob.visible_shadow = False
+    return ob
+
+
+def rect_pts(x0, x1, y0, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)]
+
+
+def dashed_rect(x0, x1, y0, y1, dash=4.0, gap=2.5):
+    out = []
+    for (a, b) in ((( x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        L = math.dist(a, b)
+        t = 0.0
+        while t < L:
+            t2 = min(L, t + dash)
+            out.append([(lerp(a[0], b[0], t / L), lerp(a[1], b[1], t / L)),
+                        (lerp(a[0], b[0], t2 / L), lerp(a[1], b[1], t2 / L))])
+            t = t2 + gap
+    return out
+
+
+def build_plan(coll):
+    """The opening drawing: parchment disc plus ink lines tracing the Kaaba,
+    the open courtyard, early routes and measured outlines of later growth."""
+    m = MB('Parchment')
+    seg = 72
+    vs = [(0, 0, 0.12)] + [(175 * math.cos(2 * math.pi * i / seg), 175 * math.sin(2 * math.pi * i / seg), 0.12)
+                           for i in range(seg)]
+    m.add(vs, [(0, i + 1, (i + 1) % seg + 1) for i in range(seg)], 'parchment')
+    pob = m.build(coll, reveal=False)
+    pob.visible_shadow = False
+    a, b = T['ink_start'], T['ink_end']
+    hx, hy = KAABA_X / 2, KAABA_Y / 2
+    ink_curve('Ink_Kaaba', coll, [rect_pts(-hx, hx, -hy, hy)], 0.38, 'ink', a, a + 0.9)
+    hijr = [(5.6 * math.cos(math.radians(t)), 6.0 + 8.6 * math.sin(math.radians(t)))
+            for t in range(12, 169, 6)]
+    ink_curve('Ink_Hijr', coll, [hijr], 0.3, 'ink', a + 0.5, a + 1.2)
+    circle = [(22 * math.cos(2 * math.pi * i / 96), 22 * math.sin(2 * math.pi * i / 96)) for i in range(97)]
+    ink_curve('Ink_Courtyard', coll, [circle], 0.36, 'ink', a + 0.8, a + 1.9)
+    axes = [[(-140, 0), (-24, 0)], [(24, 0), (140, 0)], [(0, -150), (0, -24)], [(0, 24), (0, 150)]]
+    ink_curve('Ink_Axes', coll, axes, 0.14, 'ink_light', a + 0.4, a + 1.6)
+    routes = []
+    for ang in ROUTE_ANGLES:
+        ar = math.radians(ang)
+        line = []
+        for k in range(13):
+            r = 24 + k * 11.0
+            wob = 2.5 * math.sin(k * 0.9 + ang)
+            line.append((r * math.cos(ar) - wob * math.sin(ar), r * math.sin(ar) + wob * math.cos(ar)))
+        routes.append(line)
+    ink_curve('Ink_Routes', coll, routes, 0.28, 'ink', a + 1.4, a + 2.6)
+    outlines = []
+    for r_ in ((-30, 30, -34, 34), (-38, 38, -44, 44), (-44, 44, -52, 52), H_RECT):
+        outlines += dashed_rect(*r_)
+    ink_curve('Ink_Measured', coll, outlines, 0.18, 'ink_light', a + 2.0, b)
+    ticks = []
+    for k in range(-14, 15):
+        if k == 0:
+            continue
+        L = 1.6 if k % 5 == 0 else 0.8
+        ticks.append([(k * 10, -L), (k * 10, L)])
+        ticks.append([(-L, k * 10), (L, k * 10)])
+    ink_curve('Ink_Ticks', coll, ticks, 0.12, 'ink_light', a + 1.0, a + 2.4)
+
+
+# =============================================================================
+# 8  THE KAABA AND THE MATAF
+# =============================================================================
+
+def build_kaaba(coll):
+    """Stone courses rise course by course (the tradition of raising the
+    foundations, shown without figures); the kiswa is then lowered from the
+    roof edge like a cloth unrolled. Door, spout, Hijr wall and the Maqam
+    are kept simple and modest."""
+    m = MB('Kaaba_Stone')
+    t0, t1 = F(T['kaaba_courses'][0]), F(T['kaaba_courses'][1])
+    courses = 16
+    ch = KAABA_H / courses
+    hx, hy = KAABA_X / 2, KAABA_Y / 2
+    rnd = random.Random(7)
+    for k in range(courses):
+        z0 = k * ch
+        tk = lerp(t0, t1, k / courses)
+        for side in range(4):
+            if side in (0, 2):
+                length, y = KAABA_X, (-hy + 0.5 if side == 0 else hy - 0.5)
+            else:
+                length, x = KAABA_Y - 2.0, (hx - 0.5 if side == 1 else -hx + 0.5)
+            u = -length / 2
+            off = rnd.uniform(0, 0.6)
+            first = True
+            while u < length / 2 - 0.05:
+                bl = rnd.uniform(1.0, 1.9) if not first else off + 0.6
+                first = False
+                u2 = min(length / 2, u + bl)
+                c = (u + u2) / 2
+                dt = (side * 0.25 + (c + length / 2) / length * 0.25) * (t1 - t0) / courses
+                if side in (0, 2):
+                    m.box(c, y, z0, u2 - u - 0.04, 1.0, ch - 0.035, 'kaaba_stone', tk + dt, base=z0)
+                else:
+                    m.box(x, c, z0, 1.0, u2 - u - 0.04, ch - 0.035, 'kaaba_stone', tk + dt, base=z0)
+                u = u2
+    m.boxr(-hx, hx, -hy, hy, KAABA_H - 0.5, KAABA_H, 'kaaba_stone', t1, base=KAABA_H - 0.5)
+    m.boxr(-hx - 0.45, hx + 0.45, -hy - 0.45, hy + 0.45, 0, 0.32, 'marble_white', F(18.3))
+    m.build(coll)
+
+    # kiswa: open-top cloth box, origin at the top edge, scaled down from it
+    k = MB('Kiswa')
+    kx, ky, z0, z1 = hx + 0.08, hy + 0.08, -12.85, 0.0
+    vs = [(-kx, -ky, z0), (kx, -ky, z0), (kx, ky, z0), (-kx, ky, z0),
+          (-kx, -ky, z1), (kx, -ky, z1), (kx, ky, z1), (-kx, ky, z1)]
+    k.add(vs, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'kiswa')
+    kob = k.build(coll, reveal=False, location=(0, 0, KAABA_H + 0.05))
+    kob.scale = (1, 1, 0.001)
+    kob.keyframe_insert('scale', index=2, frame=F(T['kiswa'][0]))
+    kob.scale = (1, 1, 1)
+    kob.keyframe_insert('scale', index=2, frame=F(T['kiswa'][1]))
+
+    d = MB('Kaaba_Details')
+    td = F(T['kiswa'][1] - 0.1)
+    d.box(hx + 0.16, -2.0, 2.2, 0.22, 1.9, 3.1, 'gold', td, base=2.2)        # door
+    d.box(0, hy + 0.9, KAABA_H - 0.6, 0.35, 1.9, 0.3, 'gold', td, base=KAABA_H - 0.6)  # spout
+    # Hijr Isma'il: low semicircular wall on the +Y side
+    tt = F(T['kiswa'][0] + 0.4)
+    for i in range(26):
+        t_a = math.radians(12 + i * 6)
+        t_b = math.radians(12 + (i + 1) * 6)
+        p = []
+        for (ra, rb) in ((5.6, 8.6), (7.1, 10.1)):
+            p.append((ra * math.cos(t_a), 6.0 + rb * math.sin(t_a)))
+            p.append((ra * math.cos(t_b), 6.0 + rb * math.sin(t_b)))
+        q = [(p[0][0], p[0][1], 0), (p[1][0], p[1][1], 0), (p[3][0], p[3][1], 0), (p[2][0], p[2][1], 0)]
+        d.hexa(q + [(x, y, 1.3) for (x, y, _) in q], 'marble_white', tt + i * 0.6, base=0.0)
+    # Maqam Ibrahim: a small gilded enclosure in front of the door wall
+    d.box(16.0, -1.6, 0, 1.6, 1.6, 0.4, 'marble_white', tt)
+    d.box(16.0, -1.6, 0.4, 1.2, 1.2, 2.0, 'gold', tt)
+    d.dome(16.0, -1.6, 2.4, 0.62, 12, 4, 'gold', tt, base=0.0)
+    d.build(coll)
+
+
+def build_mataf_and_paving(coll):
+    m = MB('Paving')
+    # Ottoman: paved oval around the Kaaba and walkways toward the arcades
+    a, b = F(T['ottoman_paving'][0]), F(T['ottoman_paving'][1])
+    off = (F(T['saudi_paving'][0]), F(T['saudi_paving'][1]))
+    seg = 40
+    for i in range(seg):
+        t_a, t_b = 2 * math.pi * i / seg, 2 * math.pi * (i + 1) / seg
+        q = [(0, 0, 0), (20 * math.cos(t_a), 22 * math.sin(t_a), 0),
+             (20 * math.cos(t_b), 22 * math.sin(t_b), 0), (0, 0, 0)]
+        m.hexa(q + [(x, y, 0.06) for (x, y, _) in q], 'marble_floor',
+               lerp(a, b, i / seg), lerp(off[0], off[1], 0.2), base=0.0)
+    for ang in (0, 90, 180, 270, 45, 135, 225, 315):
+        ar = math.radians(ang)
+        r1 = 70.0 if ang % 90 == 0 else 85.0
+        cx, cy = math.cos(ar) * (20 + r1) / 2, math.sin(ar) * (20 + r1) / 2
+        m.box(cx, cy, 0, r1 - 20, 3.2, 0.05, 'marble_floor', b, off[0], rot=ar)
+    # Saudi: the whole courtyard paved in pale marble
+    x0, x1, y0, y1 = COURT
+    nx, ny = 8, 10
+    for i in range(nx):
+        for j in range(ny):
+            cx = lerp(x0, x1, (i + 0.5) / nx)
+            cy = lerp(y0, y1, (j + 0.5) / ny)
+            t = lerp(off[0], off[1], math.hypot(cx, cy) / 90.0)
+            m.box(cx, cy, 0, (x1 - x0) / nx + 0.02, (y1 - y0) / ny + 0.02, 0.1, 'marble_floor', t, base=0.0)
+    m.build(coll)
+
+    # Zamzam building of the Ottoman era (later removed when the well was
+    # moved below ground in the Saudi works)
+    z = MB('Zamzam_Building')
+    t, toff = F(17.6), F(20.6)
+    z.box(15.0, -18.0, 0, 7.0, 7.0, 4.6, 'stone_ottoman', t, toff)
+    z.dome(15.0, -18.0, 4.6, 3.2, 16, 5, 'plaster_white', t, toff, base=4.6)
+    z.build(coll)
+
+    # flood of 1630: shallow muddy water rises across the courtyard and recedes
+    w = MB('Flood_1630')
+    w.boxr(COURT[0] - 1, COURT[1] + 1, COURT[2] - 1, COURT[3] + 1, -0.05, 0.0, 'flood_water')
+    wob = w.build(coll, reveal=False)
+    f0, f1 = T['flood']
+    for sec, zz in ((0, -3.0), (f0, -3.0), (f0 + 0.25, 0.9), (f1 - 0.3, 0.7), (f1, -3.0)):
+        wob.location.z = zz
+        wob.keyframe_insert('location', index=2, frame=F(sec))
+
+
+# =============================================================================
+# 9  OLD MAKKAH AND THE MODERN CITY
+# =============================================================================
+
+# Zones cleared by each expansion: (start s, end s, [rects]).
+CLEAR = [
+    (6.4, 7.0, [(-31, 31, -35, 35)]),                               # Umar
+    (8.0, 8.6, [(-39, 39, -45, 45)]),                               # Uthman
+    (9.8, 10.4, [(-46, 46, -54, 54)]),                              # Ibn al-Zubayr
+    (11.9, 12.3, [(-47, 47, -55, 55)]),                             # Umayyad
+    (14.6, 15.2, [(-69, 47, -55, 85)]),                             # al-Mansur
+    (15.8, 16.4, [(-69, 65, -87, 85)]),                             # al-Mahdi
+    (20.2, 21.0, [(-110, 86, -126, 126), (84, 108, -152, 212), (-125, 125, -180, -124)]),   # early Saudi
+    (22.3, 23.0, [(-200, -106, -122, 112), (-294, -194, -152, 152), (-202, -106, -172, -118)]),  # King Fahd
+    (24.8, 25.4, [(-162, 137, 120, 342), (-202, 182, 330, 452), (84, 132, -162, 232),
+                  (-142, 122, 440, 505), (-132, 132, 505, 592), (183, 292, 178, 332)]),        # King Abdullah
+]
+MODERN_ZONES = [r for (_, _, rs) in CLEAR[6:] for r in rs] + [
+    (-480, -360, -340, -260),       # cooling plant
+    (150, 340, -350, -185),         # tower cluster
+]
+
+
+def near_route(x, y, width=4.0, rmax=520.0):
+    r = math.hypot(x, y)
+    if r > rmax:
+        return False
+    for ang in ROUTE_ANGLES:
+        ar = math.radians(ang)
+        along = x * math.cos(ar) + y * math.sin(ar)
+        if along < 0:
+            continue
+        perp = abs(-x * math.sin(ar) + y * math.cos(ar))
+        if perp < width:
+            return True
+    return False
+
+
+def clear_time(x, y):
+    for (s0, s1, rects) in CLEAR:
+        for r in rects:
+            if in_rect(x, y, r):
+                return lerp(F(s0), F(s1), clamp01(math.hypot(x, y) / 300.0))
+    return None
+
+
+def build_city(coll):
+    rnd = random.Random(SEED + 1)
+    houses = [pts(f'Houses_{v}', f'house{v}') for v in range(3)]
+    s = OLD_CITY_SPACING
+    rng = int(1100 / s)
+    c0, c1 = T['city']
+    for j in range(-rng, rng + 1):
+        for i in range(-rng, rng + 1):
+            x = i * s + rnd.uniform(-2.0, 2.0)
+            y = j * s + rnd.uniform(-2.0, 2.0)
+            r = math.hypot(x, y)
+            if r < 27.0 or r > 1100 or rnd.random() < 0.12:
+                continue
+            if terrain_h(x, y) > 1.0 or near_route(x, y):
+                continue
+            if (i % 7 == 0 and r > 120) or (j % 9 == 0 and r > 160):
+                continue          # secondary lanes
+            ton = F(T['houses_first']) + ((r - 27) / 1073.0) ** 1.6 * (F(18.5) - F(T['houses_first']))
+            toff = clear_time(x, y)
+            if toff is None:
+                toff = lerp(F(c0) - 6, F(c1) - 10, clamp01(r / 1100.0)) + rnd.uniform(0, 10)
+            sx, sy = rnd.uniform(7, s - 1.5), rnd.uniform(7, s - 1.5)
+            sz = rnd.choice((5.5, 6.5, 8.0, 9.5, 11.0))
+            t = rnd.uniform(0.85, 1.12)
+            col = (t, t * rnd.uniform(0.95, 1.02), t * rnd.uniform(0.9, 1.0))
+            houses[rnd.randrange(3)].append(rec(x, y, 0.0, rnd.uniform(-0.05, 0.05), (sx, sy, sz),
+                                                ton + rnd.uniform(0, 6), toff, col))
+
+    blocks = pts('City_Blocks', 'block')
+    towers = pts('City_Towers', 'tower')
+    s = MODERN_CITY_SPACING
+    rng = int(1500 / s)
+    for j in range(-rng, rng + 1):
+        for i in range(-rng, rng + 1):
+            x = i * s + rnd.uniform(-4, 4)
+            y = j * s + rnd.uniform(-4, 4)
+            r = math.hypot(x, y)
+            if r > 1500 or r < 120 or rnd.random() < 0.18:
+                continue
+            if any(in_rect(x, y, z, 14) for z in MODERN_ZONES):
+                continue
+            if abs(x) < 16 and (y > 590 or y < -185):
+                continue          # main avenues
+            if abs(y) < 14 and x < -294:
+                continue
+            h0 = terrain_h(x, y)
+            if h0 > 60:
+                continue
+            near = r < 450
+            sx, sy = rnd.uniform(18, 30), rnd.uniform(18, 30)
+            sz = rnd.uniform(28, 95) if near else rnd.uniform(12, 42)
+            if not near and rnd.random() < 0.1:
+                sz = rnd.uniform(45, 70)
+            ton = lerp(F(c0), F(c1), clamp01(r / 1500.0)) + rnd.uniform(0, 12)
+            t = rnd.uniform(0.9, 1.08)
+            blocks.append(rec(x, y, h0 - 2.5, rnd.uniform(-0.03, 0.03), (sx, sy, sz + 2.5), ton,
+                              col=(t, t, t * rnd.uniform(0.94, 1.0))))
+    # a cluster of tall hotel towers to the south-east (generic massing only)
+    for (x, y, h, w) in ((190, -230, 150, 34), (240, -260, 185, 38), (290, -225, 130, 30),
+                         (205, -300, 120, 30), (265, -315, 165, 36), (315, -290, 110, 28),
+                         (170, -330, 100, 28)):
+        towers.append(rec(x, y, terrain_h(x, y) - 2, 0.0, (w, w * 0.9, h), lerp(F(c0), F(c1), 0.55)))
+
+
+# =============================================================================
+# 10  HISTORIC ENCLOSURES AND ARCADES
+# =============================================================================
+
+STYLE = {
+    'timber': dict(depth=4.8, rows=1, spacing=3.6, col='timber_post', arch=None,
+                   roof_z=3.4, roof_t=0.25, roof_mat='palm_roof', wall_h=2.2, wall_t=0.8,
+                   wall_mat='mudbrick', merlon=False),
+    'umayyad': dict(depth=9.0, rows=2, spacing=4.0, col='col_umayyad', arch='arch_umayyad',
+                    roof_z=7.0, roof_t=0.5, roof_mat='timber_dark', wall_h=7.6, wall_t=1.4,
+                    wall_mat='stone_warm', merlon=True),
+    'abbasid': dict(depth=13.0, rows=3, spacing=5.0, col='col_abbasid', arch='arch_abbasid',
+                    roof_z=8.4, roof_t=0.6, roof_mat='timber_dark', wall_h=9.4, wall_t=1.6,
+                    wall_mat='stone_abbasid', merlon=True),
+}
+
+
+def side_xy(side, line, u, w):
+    if side == 'N':
+        return (u, line - w)
+    if side == 'S':
+        return (u, line + w)
+    if side == 'E':
+        return (line - w, u)
+    return (line + w, u)
+
+
+ROT = {'N': 0.0, 'S': 0.0, 'E': math.pi / 2, 'W': math.pi / 2}
+
+
+def side_box(m, side, line, ua, ub, wa, wb, z0, z1, mat, ton, toff, base=None):
+    (xa, ya), (xb, yb) = side_xy(side, line, ua, wa), side_xy(side, line, ub, wb)
+    m.boxr(min(xa, xb), max(xa, xb), min(ya, yb), max(ya, yb), z0, z1, mat, ton, toff, base)
+
+
+def is_gate(side, line, u, half=2.6):
+    x, y = side_xy(side, line, u, 0)
+    r = math.hypot(x, y)
+    if r < 1:
+        return False
+    ang = math.degrees(math.atan2(y, x)) % 360
+    for g in ROUTE_ANGLES:
+        dang = min(abs(ang - g), 360 - abs(ang - g))
+        if math.radians(dang) * r < half:
+            return True
+    return False
+
+
+def wall_segment(key_, side, line, a0, a1, h, t, mat, t0, t1, off0=NEVER, off1=NEVER,
+                 chunk=3.0, gates=True, merlons=None):
+    m = mb(key_)
+    n = max(1, int(round((a1 - a0) / chunk)))
+    for i in range(n):
+        ua, ub = lerp(a0, a1, i / n), lerp(a0, a1, (i + 1) / n)
+        uc = (ua + ub) / 2
+        if gates and is_gate(side, line, uc):
+            continue
+        f = (i + 0.5) / n
+        ton = lerp(t0, t1, f)
+        toff = NEVER if off0 >= NEVER else lerp(off0, off1, f)
+        side_box(m, side, line, ua, ub, -t, 0.0, 0.0, h, mat, ton, toff, 0.0)
+        if merlons:
+            k = max(1, int((ub - ua) / 1.9))
+            for q in range(k):
+                uq = lerp(ua, ub, (q + 0.5) / k)
+                x, y = side_xy(side, line, uq, -t * 0.5)
+                pts(merlons, 'merlon').append(rec(x, y, h, ROT[side], (1, t / 0.6, 1), ton + 10, toff))
+
+
+def arcade_segment(key_, side, line, a0, a1, st, t0, t1, off0=NEVER, off1=NEVER,
+                   wall=False, ottoman=None, lanterns=False, reverse=False):
+    """One side of a courtyard arcade (walls are built separately): rows of columns, an arched
+    face toward the courtyard and a roof. `ottoman` = (t_on, t_on_end) adds
+    the domed renewal: pointed arches replace round ones bay by bay, and a
+    dome rises over every bay."""
+    S = STYLE[st]
+    L = a1 - a0
+    nb = max(1, int(round(L / S['spacing'])))
+    sp = L / nb
+    m = mb(key_)
+
+    def tt(u, lag=0.0):
+        f = clamp01((u - a0) / L)
+        f = 1.0 - f if reverse else f
+        ton = lerp(t0, t1, f) + lag
+        toff = NEVER if off0 >= NEVER else lerp(off0, off1, f) + lag * 0.3
+        return ton, toff
+
+    def to(u, lag=0.0):
+        f = clamp01((u - a0) / L)
+        return lerp(ottoman[0], ottoman[1], f) + lag
+
+    rows = S['rows']
+    for k in range(1, rows + 1):
+        w = S['depth'] * k / rows
+        for i in range(nb + 1):
+            u = a0 + i * sp
+            x, y = side_xy(side, line, u, w)
+            ton, toff = tt(u, 4 + k * 2)
+            pts(key_ + '_Cols', S['col']).append(rec(x, y, 0.0, ROT[side], (1, 1, 1), ton, toff))
+    if S['arch']:
+        for i in range(nb):
+            u = a0 + (i + 0.5) * sp
+            x, y = side_xy(side, line, u, S['depth'])
+            ton, toff = tt(u, 12)
+            if ottoman:
+                toff = to(u)
+            pts(key_ + '_Arches', S['arch']).append(rec(x, y, 0.0, ROT[side], (sp / S['spacing'], 1, 1), ton, toff))
+            if ottoman:
+                pts(key_ + '_OttArches', 'arch_ottoman').append(
+                    rec(x, y, 0.0, ROT[side], (sp / 5.0, 1, 1), to(u, 2), off0 if off0 < NEVER else NEVER))
+    # roof in chunks of two bays
+    rz, rt = S['roof_z'], S['roof_t']
+    nchunk = max(1, nb // 2)
+    for i in range(nchunk):
+        ua, ub = lerp(a0, a1, i / nchunk), lerp(a0, a1, (i + 1) / nchunk)
+        ton, toff = tt((ua + ub) / 2, 18)
+        side_box(m, side, line, ua, ub, 0.0, S['depth'] + 0.5, rz, rz + rt, S['roof_mat'], ton, toff, rz)
+    if ottoman or lanterns:
+        bands = rows
+        for k in range(bands):
+            w = S['depth'] * (k + 0.5) / bands
+            for i in range(nb):
+                u = a0 + (i + 0.5) * sp
+                x, y = side_xy(side, line, u, w)
+                if ottoman:
+                    s = min(sp, S['depth'] / bands) * 0.43 / 2.0
+                    pts(key_ + '_Domes', 'dome_ottoman').append(
+                        rec(x, y, rz + rt, 0.0, (s, s, s), to(u, 6 + k * 3)))
+                    pts(key_ + '_Lanterns', 'lantern').append(
+                        rec(x, y, rz, 0.0, (1, 1, 1), to(u, 10)))
+    if ottoman:
+        # courtyard-facing fixtures added in the modern era, column by column
+        for i in range(nb + 1):
+            u = a0 + i * sp
+            x, y = side_xy(side, line, u, S['depth'] - 0.42)
+            pts('Column_Fixtures', 'fixture').append(rec(x, y, 3.2, ROT[side], (1, 1, 1),
+                                                         F(20.3) + (i % 20) * 1.5))
+
+
+def build_wall_rect(key_, rect, h, t, mat, t0, t1, off0=NEVER, off1=NEVER, gates=True):
+    x0, x1, y0, y1 = rect
+    seq = [('N', y1, x0 - t, x1 + t), ('E', x1, y1, y0), ('S', y0, x1 + t, x0 - t), ('W', x0, y0, y1)]
+    per = [abs(b - a) for (_, _, a, b) in seq]
+    tot = sum(per)
+    acc = 0.0
+    for (side, line, a, b), p in zip(seq, per):
+        fa, fb = acc / tot, (acc + p) / tot
+        acc += p
+        lo, hi = min(a, b), max(a, b)
+        ta, tb = lerp(t0, t1, fa), lerp(t0, t1, fb)
+        oa = off0 if off0 >= NEVER else lerp(off0, off1, fa)
+        ob = off1 if off0 >= NEVER else lerp(off0, off1, fb)
+        if a > b:
+            ta, tb = tb, ta
+            oa, ob = ob, oa
+        wall_segment(key_, side, line, lo, hi, h, t, mat, ta, tb, oa, ob, gates=gates)
+
+
+def build_historic():
+    # ---- Umar, c. 638: low boundary wall around the open courtyard -------
+    build_wall_rect('Wall_Umar', (-30, 30, -34, 34), 1.6, 0.7, 'mudbrick',
+                    F(T['umar'][0]), F(T['umar'][1]), F(8.4), F(9.0))
+    # ---- Uthman, c. 647: wider wall and first shaded colonnades ----------
+    build_wall_rect('Wall_Uthman', (-38, 38, -44, 44), 2.0, 0.8, 'mudbrick',
+                    F(T['uthman_wall'][0]), F(T['uthman_wall'][1]), F(10.3), F(11.0))
+    a, b = F(T['uthman_cols'][0]), F(T['uthman_cols'][1])
+    oa, ob = F(10.2), F(10.9)
+    for side, line, u0, u1 in (('N', 44, -38, 38), ('E', 38, -39.2, 39.2), ('S', -44, -38, 38), ('W', -38, -39.2, 39.2)):
+        arcade_segment('Col_Uthman', side, line, u0, u1, 'timber', a, b, oa, ob, wall=False)
+    # ---- Ibn al-Zubayr, c. 684 -------------------------------------------
+    build_wall_rect('Wall_Zubayr', (-44, 44, -52, 52), 2.4, 0.9, 'mudbrick',
+                    F(T['zubayr_wall'][0]), F(T['zubayr_wall'][1]), F(12.8), F(13.0))
+    a, b = F(T['zubayr_cols'][0]), F(T['zubayr_cols'][1])
+    for side, line, u0, u1 in (('N', 52, -44, 44), ('E', 44, -47.2, 47.2), ('S', -52, -44, 44), ('W', -44, -47.2, 47.2)):
+        # timber supports are replaced by the Umayyad stone arcade, section by section
+        arcade_segment('Col_Zubayr', side, line, u0, u1, 'timber', a, b, F(12.5), F(13.9), wall=False)
+
+    # ---- Umayyad, c. 692-715: raised enclosure, stone arcades ------------
+    w0, w1 = F(T['umayyad_wall'][0]), F(T['umayyad_wall'][1])
+    g0, g1 = F(T['umayyad_arcade'][0]), F(T['umayyad_arcade'][1])
+    mans_off = (F(14.8), F(15.5))
+    mahdi_off = (F(15.9), F(16.5))
+    d = STYLE['umayyad']['depth']
+    spans = [('N', 52, -44, 44, mans_off, (0, 0)), ('E', 44, -43, 43, mahdi_off, (d, d)),
+             ('S', -52, -44, 44, mahdi_off, (0, 0)), ('W', -44, -43, 43, mans_off, (d, d))]
+    for idx, (side, line, u0, u1, off, ext) in enumerate(spans):
+        ta = lerp(g0, g1, idx / 4)
+        tb = lerp(g0, g1, (idx + 1) / 4)
+        arcade_segment('Umayyad', side, line, u0, u1, 'umayyad', ta, tb, off[0], off[1],
+                       wall=False)
+        wall_segment('Umayyad_Wall', side, line, u0 - ext[0] - 1.4, u1 + ext[1] + 1.4, 7.6, 1.4,
+                     'stone_warm', w0 + (w1 - w0) * idx / 4, w0 + (w1 - w0) * (idx + 1) / 4,
+                     off[0], off[1], merlons='Umayyad_Merlons')
+
+    # ---- Abbasid: al-Mansur 754 (north and west), al-Mahdi 775-785 -------
+    m0, m1 = F(T['mansur'][0]), F(T['mansur'][1])
+    h0, h1 = F(T['mahdi'][0]), F(T['mahdi'][1])
+    o0, o1 = F(T['ottoman_arches'][0]), F(T['ottoman_arches'][1])
+    D = H_DEPTH
+    x0, x1, y0, y1 = H_RECT
+
+    def abb(side, line, u0, u1, ta, tb, off=(NEVER, NEVER), ext=(0, 0), ott=None, rev=False):
+        arcade_segment('Abbasid', side, line, u0, u1, 'abbasid', ta, tb, off[0], off[1],
+                       wall=False, ottoman=ott, reverse=rev)
+        wall_segment('Abbasid_Wall', side, line, u0 - ext[0] - 1.6, u1 + ext[1] + 1.6, 9.4, 1.6,
+                     'stone_abbasid', ta if not rev else tb, tb if not rev else ta, off[0], off[1],
+                     merlons='Abbasid_Merlons')
+    # al-Mansur: new north and west sides (kept to the end), temporary links
+    abb('N', y1, x0, 44, m0, lerp(m0, m1, 0.5), ott=(o0, lerp(o0, o1, 0.45)))
+    abb('W', x0, -52 + D, y1 - D, lerp(m0, m1, 0.3), m1, ext=(D, D), ott=(lerp(o0, o1, 0.6), o1), rev=True)
+    abb('S', -52, x0, -44, lerp(m0, m1, 0.6), m1, off=mahdi_off)
+    abb('E', 44, 43, y1 - D, lerp(m0, m1, 0.5), m1, off=mahdi_off, ext=(0, D))
+    # al-Mahdi: the courtyard is regularised around the Kaaba
+    abb('N', y1, 44, x1, h0, lerp(h0, h1, 0.15), ott=(lerp(o0, o1, 0.45), lerp(o0, o1, 0.5)))
+    abb('E', x1, y0 + D, y1 - D, lerp(h0, h1, 0.1), lerp(h0, h1, 0.55), ext=(D, D),
+        ott=(lerp(o0, o1, 0.5), lerp(o0, o1, 0.75)), rev=True)
+    abb('S', y0, x0, x1, lerp(h0, h1, 0.4), h1, ott=(lerp(o0, o1, 0.75), o1), rev=True)
+    abb('W', x0, y0 + D, -52 + D, lerp(h0, h1, 0.7), h1, ext=(D, 0), ott=(lerp(o0, o1, 0.55), lerp(o0, o1, 0.6)), rev=True)
+
+    # ---- minarets --------------------------------------------------------
+    corners = [(x0 - 0.8, y1 + 0.8), (x1 + 0.8, y1 + 0.8), (x1 + 0.8, y0 - 0.8), (x0 - 0.8, y0 - 0.8)]
+    a0_, a1_ = F(T['abbasid_minarets'][0]), F(T['abbasid_minarets'][1])
+    oa0, oa1 = F(T['ottoman_minarets'][0]), F(T['ottoman_minarets'][1])
+    for i, (x, y) in enumerate(corners + [(x0 - 0.8, 0.0)]):
+        minaret('Minarets_Abbasid', x, y, 'abbasid', 28.0, lerp(a0_, a1_, i / 5), lerp(oa0, oa1, i / 7))
+    for i, (x, y) in enumerate(corners + [(x0 - 0.8, 0.0), (0.0, y1 + 0.8), (-2.0, y0 - 0.8)]):
+        minaret('Minarets_Ottoman', x, y, 'ottoman', 44.0, lerp(oa0, oa1, i / 7) + 8,
+                lerp(F(21.0), F(21.8), i / 7))
+
+
+def minaret(key_, x, y, style, H, ton, toff=NEVER):
+    m = mb(key_)
+    if style == 'abbasid':
+        m.box(x, y, 0, 4.2, 4.2, H * 0.62, 'stone_abbasid', ton, toff, 0.0)
+        m.box(x, y, H * 0.62, 5.6, 5.6, 0.6, 'timber_dark', ton, toff, 0.0)
+        m.box(x, y, H * 0.62 + 0.6, 3.0, 3.0, H * 0.25, 'stone_abbasid', ton, toff, 0.0)
+        m.dome(x, y, H * 0.87 + 0.6, 1.6, 10, 4, 'plaster_white', ton, toff, 0.0, hs=1.4)
+    elif style == 'ottoman':
+        m.box(x, y, 0, 5.0, 5.0, 9.0, 'stone_ottoman', ton, toff, 0.0)
+        m.cyl(x, y, 9.0, H * 0.78, 1.7, 1.45, 12, 'stone_ottoman', ton, toff, 0.0)
+        for zz in (H * 0.45, H * 0.66):
+            m.cyl(x, y, zz - 0.4, zz, 1.6, 2.5, 12, 'minaret_light', ton, toff, 0.0, smooth=False)
+            m.cyl(x, y, zz, zz + 0.9, 2.5, 2.5, 12, 'stone_ottoman', ton, toff, 0.0, smooth=False)
+        m.cyl(x, y, H * 0.78, H, 1.6, 0.02, 12, 'plaster_white', ton, toff, 0.0)
+    else:   # modern Saudi: square base, octagonal and round stages, light bands
+        m.box(x, y, 0, 7.4, 7.4, H * 0.32, 'modern_marble', ton, toff, 0.0)
+        m.box(x, y, H * 0.32, 8.4, 8.4, 1.2, 'modern_marble', ton, toff, 0.0)
+        m.cyl(x, y, H * 0.32 + 1.2, H * 0.56, 3.9, 3.6, 8, 'modern_marble', ton, toff, 0.0,
+              smooth=False, rot=math.pi / 8)
+        m.cyl(x, y, H * 0.56, H * 0.575, 3.6, 4.8, 16, 'minaret_light', ton, toff, 0.0, smooth=False)
+        m.cyl(x, y, H * 0.575, H * 0.59, 4.8, 4.8, 16, 'modern_marble', ton, toff, 0.0, smooth=False)
+        m.cyl(x, y, H * 0.59, H * 0.78, 3.0, 2.8, 16, 'modern_marble', ton, toff, 0.0)
+        m.cyl(x, y, H * 0.78, H * 0.795, 2.8, 3.9, 16, 'minaret_light', ton, toff, 0.0, smooth=False)
+        m.cyl(x, y, H * 0.795, H * 0.81, 3.9, 3.9, 16, 'modern_marble', ton, toff, 0.0, smooth=False)
+        m.cyl(x, y, H * 0.81, H * 0.9, 2.3, 2.1, 16, 'modern_marble', ton, toff, 0.0)
+        m.dome(x, y, H * 0.9, 2.3, 16, 6, 'gold', ton, toff, 0.0, hs=1.5)
+        m.cyl(x, y, H * 0.9 + 3.4, H, 0.25, 0.02, 8, 'gold', ton, toff, 0.0)
+
+
+# =============================================================================
+# 11  SAUDI EXPANSIONS AND INFRASTRUCTURE
+# =============================================================================
+
+def t_angle(x, y, t0, t1, start=-math.pi / 2):
+    a = (math.atan2(y, x) - start) % (2 * math.pi)
+    return lerp(t0, t1, a / (2 * math.pi))
+
+
+def facade(key_pier, key_arch, pier, arch, x0, y0, x1, y1, span, levels, lvl_h, tfun, out_sign,
+           pier_h, depth_off=0.0):
+    """Arched facade between (x0,y0) and (x1,y1), several storeys high."""
+    L = math.dist((x0, y0), (x1, y1))
+    n = max(1, int(round(L / span)))
+    sp = L / n
+    dx, dy = (x1 - x0) / L, (y1 - y0) / L
+    nx, ny = -dy * out_sign, dx * out_sign
+    rot = math.atan2(dy, dx)
+    for lv in range(levels):
+        z = lv * lvl_h
+        for i in range(n + 1):
+            u = i * sp
+            x, y = x0 + dx * u + nx * depth_off, y0 + dy * u + ny * depth_off
+            ton = tfun(x, y) + lv * 6
+            pts(key_pier, pier).append(rec(x, y, z, rot, (1, 1, 1), ton))
+            if i < n:
+                xc, yc = x + dx * sp / 2, y + dy * sp / 2
+                pts(key_arch, arch).append(rec(xc, yc, z + pier_h - 0.0, rot, (sp / span, 1, 1), ton + 4))
+
+
+def building_ring(key_, outer, inner, height, levels, tfun, mat_core='interior_glow',
+                  roof_mat='saudi_stone', inset=2.0):
+    """A multi-level hall ring between `outer` and `inner` rectangles."""
+    m = mb(key_)
+    ox0, ox1, oy0, oy1 = outer
+    ix0, ix1, iy0, iy1 = inner
+    parts = [(ox0, ox1, iy1, oy1), (ox0, ox1, oy0, iy0), (ix1, ox1, iy0, iy1), (ox0, ix0, iy0, iy1)]
+    for (a0, a1, b0, b1) in parts:
+        horiz = (a1 - a0) > (b1 - b0)
+        n = max(1, int((a1 - a0 if horiz else b1 - b0) / 24.0))
+        for i in range(n):
+            if horiz:
+                c0, c1, d0, d1 = lerp(a0, a1, i / n), lerp(a0, a1, (i + 1) / n), b0, b1
+            else:
+                c0, c1, d0, d1 = a0, a1, lerp(b0, b1, i / n), lerp(b0, b1, (i + 1) / n)
+            cx, cy = (c0 + c1) / 2, (d0 + d1) / 2
+            t = tfun(cx, cy)
+            # interior volume (lit at night), slabs, roof
+            m.boxr(max(c0, ox0 + inset), min(c1, ox1 - inset), max(d0, oy0 + inset), min(d1, oy1 - inset),
+                   0, height - 0.6, mat_core, t, base=0.0)
+            for lv in range(1, levels):
+                m.boxr(c0, c1, d0, d1, lv * height / levels - 0.6, lv * height / levels, roof_mat,
+                       t + 3, base=lv * height / levels - 0.6)
+            m.boxr(c0, c1, d0, d1, height - 0.6, height + 0.4, roof_mat, t + 10, base=height - 0.6)
+    # parapet with a discreet LED line
+    for (x0, x1, y0, y1) in ((ox0, ox1, oy1 - 1, oy1), (ox0, ox1, oy0, oy0 + 1), (ox1 - 1, ox1, oy0, oy1),
+                             (ox0, ox0 + 1, oy0, oy1)):
+        n = max(1, int(max(x1 - x0, y1 - y0) / 24))
+        for i in range(n):
+            if x1 - x0 > y1 - y0:
+                a, b = lerp(x0, x1, i / n), lerp(x0, x1, (i + 1) / n)
+                t = tfun((a + b) / 2, (y0 + y1) / 2) + 12
+                m.boxr(a, b, y0, y1, height + 0.4, height + 1.6, roof_mat, t, base=height + 0.4)
+                m.boxr(a, b, y0 - 0.05, y1 + 0.05, height + 1.6, height + 1.75, 'led_strip', t, base=height + 1.6)
+            else:
+                a, b = lerp(y0, y1, i / n), lerp(y0, y1, (i + 1) / n)
+                t = tfun((x0 + x1) / 2, (a + b) / 2) + 12
+                m.boxr(x0, x1, a, b, height + 0.4, height + 1.6, roof_mat, t, base=height + 0.4)
+                m.boxr(x0 - 0.05, x1 + 0.05, a, b, height + 1.6, height + 1.75, 'led_strip', t, base=height + 1.6)
+
+
+def solid_block(key_, rect, height, levels, tfun, roof_mat='modern_marble', inset=2.0, n_div=24.0,
+                z0=0.0):
+    m = mb(key_)
+    x0, x1, y0, y1 = rect
+    nx = max(1, int((x1 - x0) / n_div))
+    ny = max(1, int((y1 - y0) / n_div))
+    for i in range(nx):
+        for j in range(ny):
+            a, b = lerp(x0, x1, i / nx), lerp(x0, x1, (i + 1) / nx)
+            c, d = lerp(y0, y1, j / ny), lerp(y0, y1, (j + 1) / ny)
+            t = tfun((a + b) / 2, (c + d) / 2)
+            m.boxr(max(a, x0 + inset), min(b, x1 - inset), max(c, y0 + inset), min(d, y1 - inset),
+                   z0, z0 + height - 0.6, 'interior_glow', t, base=z0)
+            for lv in range(1, levels):
+                zz = z0 + lv * height / levels
+                m.boxr(a, b, c, d, zz - 0.6, zz, roof_mat, t + 3, base=zz - 0.6)
+            m.boxr(a, b, c, d, z0 + height - 0.6, z0 + height + 0.4, roof_mat, t + 10, base=z0 + height - 0.6)
+
+
+def parapet(key_, rect, z, tfun, mat='modern_marble'):
+    m = mb(key_)
+    x0, x1, y0, y1 = rect
+    for (a0, a1, b0, b1) in ((x0, x1, y1 - 1, y1), (x0, x1, y0, y0 + 1), (x1 - 1, x1, y0, y1), (x0, x0 + 1, y0, y1)):
+        t = tfun((a0 + a1) / 2, (b0 + b1) / 2) + 14
+        m.boxr(a0, a1, b0, b1, z, z + 1.2, mat, t, base=z)
+        m.boxr(a0 - 0.05, a1 + 0.05, b0 - 0.05, b1 + 0.05, z + 1.2, z + 1.35, 'led_strip', t, base=z + 1.2)
+
+
+def slab_area(key_, rect, tfun, mat='marble_floor', tile=30.0, z1=0.15):
+    m = mb(key_)
+    x0, x1, y0, y1 = rect
+    nx, ny = max(1, int((x1 - x0) / tile)), max(1, int((y1 - y0) / tile))
+    for i in range(nx):
+        for j in range(ny):
+            a, b = lerp(x0, x1, i / nx), lerp(x0, x1, (i + 1) / nx)
+            c, d = lerp(y0, y1, j / ny), lerp(y0, y1, (j + 1) / ny)
+            m.boxr(a, b, c, d, 0.0, z1, mat, tfun((a + b) / 2, (c + d) / 2), base=0.0)
+
+
+def gate_portal(key_, cx, cy, rot, width, height, depth, t):
+    """A tall gateway: solid frame with a deep arched recess that glows at night."""
+    m = mb(key_)
+    c, s = math.cos(rot), math.sin(rot)
+
+    def P(u, v):
+        return (cx + u * c - v * s, cy + u * s + v * c)
+    for u in (-width / 2 + 2.5, width / 2 - 2.5):
+        x, y = P(u, 0)
+        m.box(x, y, 0, 5.0, depth, height, 'modern_marble', t, rot=rot, base=0.0)
+    x, y = P(0, 0)
+    m.box(x, y, height * 0.72, width, depth, height * 0.28, 'modern_marble', t + 4, rot=rot, base=height * 0.72)
+    x, y = P(0, depth * 0.3)
+    m.box(x, y, 0, width - 5.0, depth * 0.4, height * 0.72, 'interior_glow', t, rot=rot, base=0.0)
+    m.arch_panel(*P(0, -depth * 0.45), rot, width - 5.0, height * 0.45, height * 0.72, 0.8, 0.0, 2.0,
+                 'modern_marble', t + 6, base=height * 0.45)
+    x, y = P(0, 0)
+    m.box(x, y, height, width + 2, depth + 1, 1.4, 'modern_marble', t + 8, rot=rot, base=height)
+    m.box(x, y, height + 1.4, width + 2.1, depth + 1.1, 0.15, 'led_strip', t + 8, rot=rot, base=height + 1.4)
+
+
+def ramp_bridge(key_, x, y0, y1, z1, width, t):
+    m = mb(key_)
+    w = width / 2
+    p = [(x - w, y0, 0), (x + w, y0, 0), (x + w, y1, z1 - 1.2), (x - w, y1, z1 - 1.2),
+         (x - w, y0, 1.2), (x + w, y0, 1.2), (x + w, y1, z1), (x - w, y1, z1)]
+    m.hexa(p, 'concrete', t, base=0.0)
+    for k in range(1, 6):
+        yy = lerp(y0, y1, k / 6)
+        zz = lerp(0, z1, k / 6) - 1.2
+        m.box(x, yy, 0, 2.0, 2.0, max(0.5, zz), 'concrete', t, base=0.0)
+    for side in (-1, 1):
+        q = [(x + side * w - 0.15, y0, 1.2), (x + side * w + 0.15, y0, 1.2), (x + side * w + 0.15, y1, z1),
+             (x + side * w - 0.15, y1, z1), (x + side * w - 0.15, y0, 2.3), (x + side * w + 0.15, y0, 2.3),
+             (x + side * w + 0.15, y1, z1 + 1.1), (x + side * w - 0.15, y1, z1 + 1.1)]
+        m.hexa(q, 'led_strip', t + 6, base=0.0)
+
+
+def road(key_, p0, p1, width, t):
+    """Asphalt road, kept only where the ground is the flat valley floor."""
+    m = mb(key_)
+    L = math.dist(p0, p1)
+    n = max(1, int(L / 25))
+    rot = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+    for i in range(n):
+        f = (i + 0.5) / n
+        x, y = lerp(p0[0], p1[0], f), lerp(p0[1], p1[1], f)
+        if terrain_h(x, y) > 0.3:
+            continue
+        m.box(x, y, 0.0, L / n + 0.3, width, 0.07, 'asphalt', t + f * 20, rot=rot, base=0.0)
+
+
+def lamp_grid(key_, rect, spacing, z, t, proto_='plaza_lamp'):
+    x0, x1, y0, y1 = rect
+    nx, ny = max(1, int((x1 - x0) / spacing)), max(1, int((y1 - y0) / spacing))
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            x, y = lerp(x0 + 4, x1 - 4, i / nx), lerp(y0 + 4, y1 - 4, j / ny)
+            pts(key_, proto_).append(rec(x, y, z, 0.0, (1, 1, 1), t + (i + j) % 9))
+
+
+def build_saudi():
+    # ---- early Saudi: lamps, paving, multi-level ring, Mas'a, minarets ---
+    l0, l1 = F(T['saudi_lamps'][0]), F(T['saudi_lamps'][1])
+    for i in range(16):
+        a = 2 * math.pi * (i + 0.5) / 16
+        pts('Lamps_Electric', 'lamp_post').append(
+            rec(31 * math.cos(a), 33 * math.sin(a), 0.1, 0.0, (1, 1, 1), lerp(l0, l1, i / 16)))
+    for (x, y) in ((-48, 0), (44, 0), (0, -64), (0, 62), (-45, 55), (40, 55), (-45, -62), (40, -62)):
+        pts('Lamps_Electric', 'lamp_post').append(rec(x, y, 0.1, 0.0, (1, 1, 1), l1))
+
+    r0, r1 = F(T['saudi_ring'][0]), F(T['saudi_ring'][1])
+    tf = lambda x, y: t_angle(x, y, r0, r1)
+    building_ring('Saudi_Ring', SAUDI_OUT, SAUDI_IN, 22.4, 2, tf)
+    ox0, ox1, oy0, oy1 = SAUDI_OUT
+    ix0, ix1, iy0, iy1 = SAUDI_IN
+    for (a, b, sgn) in (((ox0, oy0), (ox1, oy0), -1), ((ox1, oy1), (ox0, oy1), -1),
+                        ((ox0, oy1), (ox0, oy0), -1), ((ox1, oy0), (ox1, oy1), -1)):
+        facade('Saudi_Piers', 'Saudi_Arches', 'saudi_pier', 'saudi_arch', a[0], a[1], b[0], b[1],
+               6.0, 2, 11.2, tf, sgn, 5.6, depth_off=0.0)
+    for (a, b) in (((ix0, iy0), (ix1, iy0)), ((ix1, iy1), (ix0, iy1)), ((ix0, iy1), (ix0, iy0)),
+                   ((ix1, iy0), (ix1, iy1))):
+        facade('Saudi_Piers_In', 'Saudi_Arches_In', 'saudi_pier', 'saudi_arch', a[0], a[1], b[0], b[1],
+               6.0, 2, 11.2, lambda x, y: tf(x, y) + 8, 1, 5.6)
+    ma0, ma1 = F(T['masa'][0]), F(T['masa'][1])
+    tm = lambda x, y: lerp(ma0, ma1, clamp01((y - MASA[2]) / (MASA[3] - MASA[2])))
+    solid_block("Masa", MASA, 22.4, 2, tm, roof_mat='saudi_stone', n_div=20)
+    parapet("Masa", MASA, 22.8, tm, 'saudi_stone')
+    facade('Masa_Piers', 'Masa_Arches', 'saudi_pier', 'saudi_arch', MASA[1], MASA[2], MASA[1], MASA[3],
+           6.0, 2, 11.2, tm, -1, 5.6)
+    s0, s1 = F(T['saudi_minarets'][0]), F(T['saudi_minarets'][1])
+    saudi_min = [(-34, -128.5), (10, -128.5), (-112.5, 64), (-112.5, 100), (-30, 128.5), (6, 128.5), (110.5, -146)]
+    for i, (x, y) in enumerate(saudi_min):
+        minaret('Minarets_Saudi', x, y, 'saudi', 89.0, lerp(s0, s1, i / 7))
+    gate_portal('Saudi_Gates', -12, oy0 - 2.0, 0.0, 34, 28, 6, lerp(s0, s1, 0.1))
+    gate_portal('Saudi_Gates', ox0 - 2.0, 82, math.pi / 2, 30, 28, 6, lerp(s0, s1, 0.4))
+    gate_portal('Saudi_Gates', -12, oy1 + 2.0, 0.0, 30, 28, 6, lerp(s0, s1, 0.6))
+
+    # ---- King Fahd: western wing, three domes, gate and two minarets ----
+    f0, f1 = F(T['fahd_wing'][0]), F(T['fahd_wing'][1])
+    tfx = lambda x, y: lerp(f0, f1, clamp01((FAHD[1] - x) / (FAHD[1] - FAHD[0])))
+    solid_block('Fahd_Wing', FAHD, 30.0, 3, tfx)
+    parapet('Fahd_Wing', FAHD, 30.4, tfx)
+    fx0, fx1, fy0, fy1 = FAHD
+    for (a, b) in (((fx0, fy1), (fx0, 16)), ((fx0, -16), (fx0, fy0)), ((fx1, fy1), (fx0, fy1)), ((fx0, fy0), (fx1, fy0))):
+        facade('Fahd_Piers', 'Fahd_Arches', 'modern_pier', 'modern_arch', a[0], a[1], b[0], b[1],
+               8.0, 3, 10.0, tfx, 1 if a[1] != b[1] else -1, 6.4)
+    d0, d1 = F(T['fahd_domes'][0]), F(T['fahd_domes'][1])
+    m = mb('Fahd_Domes')
+    for i, y in enumerate((-48.0, 0.0, 48.0)):
+        t = lerp(d0, d1, i / 3)
+        m.cyl(-149, y, 30.4, 34.0, 11.0, 11.0, 32, 'modern_marble', t, base=30.4, smooth=False)
+        m.cyl(-149, y, 34.0, 34.6, 11.6, 11.6, 32, 'led_strip', t, base=30.4, smooth=False)
+        m.dome(-149, y, 34.6, 10.5, 32, 10, 'plaster_white', t + 4, base=34.6)
+        m.cyl(-149, y, 45.0, 49.0, 0.5, 0.05, 8, 'gold', t + 8, base=34.6)
+    g0, g1 = F(T['fahd_gate'][0]), F(T['fahd_gate'][1])
+    gate_portal('Fahd_Gate', fx0 - 3.0, 0.0, math.pi / 2, 30, 38, 8, g0)
+    minaret('Minarets_Fahd', fx0 - 4.5, -24.0, 'saudi', 89.0, lerp(g0, g1, 0.3))
+    minaret('Minarets_Fahd', fx0 - 4.5, 24.0, 'saudi', 89.0, lerp(g0, g1, 0.5))
+    # rooftop escalator housings, ventilation and air-handling units
+    rnd = random.Random(5)
+    for (x, y) in ((-112, -100), (-112, 92), (-186, -100), (-186, 92), (-112, -30), (-112, 30),
+                   (-186, -70), (-186, 62)):
+        pts('Fahd_Escalators', 'escalator').append(rec(x + (4 if x < -150 else -4), y, 31.4,
+                                                       0.0 if abs(y) > 50 else math.pi / 2, (1, 1, 1), F(24.0)))
+    for i in range(6):
+        for j in range(2):
+            x = -128 + j * 8 if i % 2 else -170 - j * 8
+            y = -95 + i * 36
+            pts('Fahd_Vents', 'vent').append(rec(x, y, 31.4, 0.0, (1, 1, 1), F(24.1) + rnd.uniform(0, 6)))
+    p0, p1 = F(T['fahd_plaza'][0]), F(T['fahd_plaza'][1])
+    tp = lambda x, y: lerp(p0, p1, clamp01((-x - 100) / 200.0))
+    slab_area('Plazas_Fahd', (-292, -196, -150, 150), tp)
+    slab_area('Plazas_Fahd', (-200, -108, -170, -116), tp)
+    slab_area('Plazas_South', (-108, 120, -178, -126), lambda x, y: lerp(p0, p1, 0.5) + abs(x) * 0.05)
+    lamp_grid('Lamps_Plaza', (-292, -196, -150, 150), 28.0, 0.15, p1)
+    lamp_grid('Lamps_Plaza', (-108, 120, -178, -126), 28.0, 0.15, p1)
+    # cooling plant and service route (understated)
+    sv0, sv1 = F(T['fahd_services'][0]), F(T['fahd_services'][1])
+    m = mb('Services_Fahd')
+    for (x, y, sx, sy, h) in ((-420, -300, 70, 40, 14), (-380, -262, 30, 20, 9)):
+        z0 = terrain_h(x, y)
+        m.box(x, y, z0 - 1, sx, sy, h + 1, 'concrete', sv0, base=z0 - 1)
+        if sx > 50:
+            for i in range(4):
+                for j in range(2):
+                    pts('Cooling_Towers', 'cooling').append(
+                        rec(x - 24 + i * 16, y - 9 + j * 18, z0 + h, 0.0, (1, 1, 1), sv0 + 8 + i * 2))
+    road('Roads', (-380, -250), (-200, -150), 9, sv0)
+    m.box(-150, fy0 - 5, 0, 30, 10, 6, 'concrete', sv1, base=0.0)      # service bay
+
+    # ---- King Abdullah: northern expansion -------------------------------
+    a0, a1 = F(T['abd_wing'][0]), F(T['abd_wing'][1])
+    ta = lambda x, y: lerp(a0, a1, clamp01((y - ABD[2]) / (ABD[3] - ABD[2])))
+    solid_block('Abd_Wing', ABD, 44.0, 4, ta, n_div=28)
+    parapet('Abd_Wing', ABD, 44.4, ta)
+    solid_block('Abd_Upper', ABD_HIGH, 8.0, 1, lambda x, y: ta(x, y) + 20, z0=44.4, n_div=28)
+    parapet('Abd_Upper', ABD_HIGH, 52.8, lambda x, y: ta(x, y) + 20)
+    ax0, ax1, ay0, ay1 = ABD
+    for (a, b) in (((ax1, ay1), (12, ay1)), ((-32, ay1), (ax0, ay1)), ((ax0, ay1), (ax0, ay0)), ((ax1, ay0), (ax1, ay1))):
+        facade('Abd_Piers', 'Abd_Arches', 'modern_pier', 'modern_arch', a[0], a[1], b[0], b[1],
+               8.0, 4, 11.0, ta, -1 if a[1] == b[1] else (1 if a[0] == ax0 else -1), 6.4)
+    for i in range(int((ax1 - ax0) / 24)):
+        for j in range(int((ay1 - ay0) / 24)):
+            x = ax0 + 12 + i * 24
+            y = ay0 + 12 + j * 24
+            if in_rect(x, y, ABD_HIGH, 4):
+                continue
+            pts('Abd_Skylights', 'skylight').append(rec(x, y, 44.4, 0.0, (0.9, 0.9, 0.9), ta(x, y) + 24))
+    gate_portal('Abd_Gate', -10.0, ay1 + 3.0, 0.0, 40, 46, 9, lerp(a0, a1, 0.8))
+    mm0, mm1 = F(T['abd_minarets'][0]), F(T['abd_minarets'][1])
+    for i, (x, y) in enumerate(((-40, ay1 + 5), (20, ay1 + 5), (ax0 - 4, ay1 + 4), (ax1 + 4, ay1 + 4))):
+        minaret('Minarets_Abdullah', x, y, 'saudi', 120.0 if i < 2 else 100.0, lerp(mm0, mm1, i / 4))
+    # widened, taller Mas'a of the same period encloses the earlier one
+    tm2 = lambda x, y: lerp(F(25.0), F(25.6), clamp01((y + 160) / 390))
+    solid_block('Masa_2', MASA2, 36.0, 4, tm2, n_div=24)
+    parapet('Masa_2', MASA2, 36.4, tm2)
+    facade('Masa2_Piers', 'Masa2_Arches', 'modern_pier', 'modern_arch', MASA2[1], MASA2[2], MASA2[1], MASA2[3],
+           8.0, 3, 11.0, tm2, -1, 6.4)
+    pl0, pl1 = F(T['abd_plaza'][0]), F(T['abd_plaza'][1])
+    tpl = lambda x, y: lerp(pl0, pl1, clamp01((y - 330) / 120))
+    slab_area('Plazas_North', (-200, 180, 334, 450), tpl)
+    slab_area('Plazas_North', (130, 200, 124, 334), tpl)
+    slab_area('Plazas_North', (-215, -150, 104, 334), tpl)
+    lamp_grid('Lamps_Plaza', (-200, 180, 334, 450), 30.0, 0.15, pl1)
+    # pedestrian bridges, tunnels, services, transport and drainage
+    sv0, sv1 = F(T['abd_services'][0]), F(T['abd_services'][1])
+    for x in (-120.0, 0.0, 100.0):
+        ramp_bridge('Bridges', x, 500.0, ay1 + 2.0, 22.0, 10.0, sv0 + abs(x) * 0.05)
+    m = mb('Tunnels')
+    for (yt, k) in ((-40.0, 0), (60.0, 1)):
+        xp = 130.0
+        while terrain_h(xp, yt) < 16.0 and xp < 900:
+            xp += 4.0
+        t = sv0 + 6 + k * 6
+        m.box(xp - 2.0, yt, -1, 6.0, 34.0, 24.0, 'concrete', t, base=-1)
+        m.box(xp - 5.2, yt, 0, 0.6, 22.0, 13.0, 'tunnel_dark', t, base=0.0)
+        m.arch_panel(xp - 5.6, yt, math.pi / 2, 24.0, 8.0, 15.0, 1.0, 1.0, 1.0, 'concrete', t + 4, base=8.0)
+        road('Roads', (MASA2[1] + 2, yt), (xp - 6, yt), 16.0, t - 8)
+    m = mb('Services_Abdullah')
+    rnd = random.Random(11)
+    for i in range(7):
+        x, y = 200 + (i % 3) * 30 + rnd.uniform(-3, 3), 195 + (i // 3) * 45 + rnd.uniform(-3, 3)
+        h = rnd.uniform(10, 18)
+        m.box(x, y, 0, 24, 30, h, 'concrete', sv0 + i * 4, base=0.0)
+        pts('Services_Units', 'vent').append(rec(x - 5, y + 6, h, 0.0, (1, 1, 1), sv0 + i * 4 + 10))
+        pts('Services_Units', 'vent').append(rec(x + 5, y - 6, h, 0.0, (1, 1, 1), sv0 + i * 4 + 12))
+    for (x, y) in ((262, 300), (280, 270)):
+        pts('Water_Tanks', 'tank').append(rec(x, y, 0.0, 0.0, (1, 1, 1), sv0 + 20))
+    m = mb('Transport')
+    for i in range(4):                          # bus terminal canopies
+        y = 515 + i * 18
+        m.box(0, y, 6.0, 220, 9.0, 0.6, 'canopy', sv0 + 10 + i * 3, base=6.0)
+        for k in range(12):
+            m.box(-100 + k * 18, y, 0, 0.6, 0.6, 6.0, 'metal_gray', sv0 + 10 + i * 3, base=0.0)
+    for k in range(40):                         # elevated guideway from the north
+        y = 640 + k * 25
+        if terrain_h(40, y) > 5:
+            continue
+        m.box(40, y, 0, 2.4, 2.4, 9.0, 'concrete', sv1 + k * 0.5, base=0.0)
+        m.box(40, y, 9.0, 7.0, 25.2, 1.8, 'concrete', sv1 + k * 0.5 + 4, base=9.0)
+    road('Roads', (0, 450), (0, 1500), 26, sv0)
+    road('Roads', (-292, 0), (-1400, 0), 22, F(21.5))
+    road('Roads', (-20, -178), (-20, -1500), 22, F(21.0))
+    road('Roads', (-292, -150), (-292, 300), 14, F(23.0))
+    road('Roads', (-292, 300), (-200, 455), 14, F(26.0))
+    m = mb('Drainage')                          # open drainage channels in the valley
+    for (y0, y1) in ((-1500, -230), (600, 1500)):
+        n = int((y1 - y0) / 30)
+        for i in range(n):
+            y = lerp(y0, y1, (i + 0.5) / n)
+            x = valley_edges(y)[0] + 70
+            if terrain_h(x, y) > 0.3:
+                continue
+            m.box(x, y, 0, 8.0, 30.4, 0.5, 'concrete', sv1 + 6, base=0.0)
+            m.box(x, y, 0.5, 5.0, 30.4, 0.02, 'flood_water', sv1 + 10, base=0.5)
+    lamp_grid('Lamps_Plaza', (-280, -200, -400, -200), 40.0, 0.0, F(22.0))
+
+
+# =============================================================================
+# 12  ARCHITECTURAL LIGHTING (real lights; emissive fixtures are instanced)
+# =============================================================================
+
+def add_light(coll, name, kind, loc, energy, channel, color=(1.0, 0.78, 0.55), size=1.0,
+              target=None, spot=math.radians(40), shadow=True, rot=None):
+    ld = bpy.data.lights.new(name, kind)
+    ld.color = color
+    ld.energy = 0.0
+    if kind == 'AREA':
+        ld.shape = 'RECTANGLE'
+        ld.size, ld.size_y = size if isinstance(size, tuple) else (size, size)
+    elif kind == 'SPOT':
+        ld.spot_size = spot
+        ld.spot_blend = 0.85
+        ld.shadow_soft_size = size
+    else:
+        ld.shadow_soft_size = size
+    try:
+        ld.use_shadow = shadow
+    except AttributeError:
+        pass
+    ob = bpy.data.objects.new(name, ld)
+    ob.location = loc
+    coll.objects.link(ob)
+    if target is not None:
+        d = Vector(target) - Vector(loc)
+        ob.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
+    elif rot is not None:
+        ob.rotation_euler = rot
+    drive(ld, 'energy', channel, energy * LIGHT_SCALE)
+    return ob
+
+
+def build_lights(coll):
+    # gentle floods toward the Kaaba from the arcade roofs
+    for (x, y) in ((-44, -58), (40, -58), (40, 56), (-44, 56)):
+        add_light(coll, 'Flood_Kaaba', 'SPOT', (x, y, 13.0), 30000, 'exterior', (1.0, 0.86, 0.7),
+                  1.5, target=(0, 0, 6), spot=math.radians(26))
+    # courtyard and roof fills (wide, soft, no shadows)
+    add_light(coll, 'Fill_Courtyard', 'AREA', (-2, -1, 60), 16000, 'exterior', (1.0, 0.82, 0.62),
+              (100.0, 140.0), rot=(0, 0, 0), shadow=False)
+    add_light(coll, 'Fill_SaudiRoof', 'AREA', (-12, 0, 80), 14000, 'exterior', (1.0, 0.82, 0.62),
+              (200.0, 250.0), rot=(0, 0, 0), shadow=False)
+    add_light(coll, 'Fill_Fahd', 'AREA', (-200, 0, 90), 12000, 'exterior', (1.0, 0.82, 0.62),
+              (200.0, 300.0), rot=(0, 0, 0), shadow=False)
+    add_light(coll, 'Fill_North', 'AREA', (-10, 300, 100), 20000, 'exterior', (1.0, 0.82, 0.62),
+              (380.0, 320.0), rot=(0, 0, 0), shadow=False)
+    # warm light under the historic arcades (chandeliers implied)
+    x0, x1, y0, y1 = H_RECT
+    for (cx, cy, sx, sy) in (((x0 + x1) / 2, y1 - 6.5, x1 - x0, 11.0), ((x0 + x1) / 2, y0 + 6.5, x1 - x0, 11.0),
+                             (x1 - 6.5, (y0 + y1) / 2, 11.0, y1 - y0 - 26), (x0 + 6.5, (y0 + y1) / 2, 11.0, y1 - y0 - 26)):
+        add_light(coll, 'Arcade_Glow', 'AREA', (cx, cy, 8.0), 1.6 * sx * sy, 'arcade', (1.0, 0.72, 0.45),
+                  (sx, sy), rot=(0, 0, 0), shadow=False)
+    # minaret floods from the ground
+    mins = [(-34, -128.5), (10, -128.5), (-112.5, 64), (-112.5, 100), (-30, 128.5), (6, 128.5),
+            (110.5, -146), (FAHD[0] - 4.5, -24), (FAHD[0] - 4.5, 24),
+            (-40, ABD[3] + 5), (20, ABD[3] + 5), (ABD[0] - 4, ABD[3] + 4), (ABD[1] + 4, ABD[3] + 4)]
+    for (x, y) in mins:
+        r = math.hypot(x, y)
+        ox, oy = x - x / r * 10, y - y / r * 10
+        add_light(coll, 'Flood_Minaret', 'SPOT', (ox, oy, 1.5), 14000, 'minaret', (1.0, 0.88, 0.72),
+                  0.6, target=(x, y, 60), spot=math.radians(18), shadow=False)
+
+
+# =============================================================================
+# 13  CROWDS (small, anonymous, dignified; instanced)
+# =============================================================================
+
+def figure_colour(rnd):
+    p = rnd.random()
+    if p < 0.72:
+        t = rnd.uniform(0.92, 1.0)
+        return (t, t, t * 0.97)
+    if p < 0.82:
+        return (0.85, 0.78, 0.66)
+    if p < 0.90:
+        return (0.55, 0.55, 0.55)
+    if p < 0.96:
+        return (0.05, 0.05, 0.055)
+    return rnd.choice(((0.30, 0.38, 0.50), (0.32, 0.42, 0.34), (0.45, 0.33, 0.24)))
+
+
+def surface_at(x, y):
+    """Prayer surfaces in the completed sanctuary: (z, keep probability)."""
+    r = math.hypot(x, y)
+    if in_rect(x, y, COURT, -1.0):
+        return (0.1, 1.0) if r > MATAF_R + 1.5 else None
+    if in_rect(x, y, SAUDI_OUT, -2) and not in_rect(x, y, SAUDI_IN, 2):
+        return (23.0 + 0.4, 0.55)
+    if in_rect(x, y, FAHD, -2):
+        for yy in (-48, 0, 48):
+            if math.hypot(x + 149, y - yy) < 14:
+                return None
+        return (30.8 + 0.4, 0.55)
+    if in_rect(x, y, ABD_HIGH, -2):
+        return (53.2, 0.45)
+    if in_rect(x, y, ABD, -2):
+        return (44.8, 0.5)
+    for rr in ((-290, -198, -148, 148), (-198, -110, -168, -118), (-106, 118, -176, -128),
+               (-198, 178, 336, 448), (132, 198, 126, 332), (-213, -152, 106, 332)):
+        if in_rect(x, y, rr, -1):
+            return (0.15, 0.8)
+    return None
+
+
+def build_crowds(coll):
+    rnd = random.Random(SEED + 3)
+    c0, c1 = F(T['prayer_crowd'][0]), F(T['prayer_crowd'][1])
+    rows = pts('Crowd_Prayer', 'figure')
+    POINTS['Crowd_Prayer']['uniform'] = 1.0
+    r = MATAF_R + 2.0
+    while r < 470.0:
+        n = int(2 * math.pi * r / 0.85)
+        for i in range(n):
+            a = 2 * math.pi * (i + rnd.uniform(-0.15, 0.15)) / n
+            x, y = r * math.cos(a), r * math.sin(a)
+            s = surface_at(x, y)
+            if not s:
+                continue
+            z, pk = s
+            if rnd.random() > CROWD_DENSITY * pk:
+                continue
+            ton = lerp(c0, c1, clamp01((r - MATAF_R) / 420.0)) + rnd.uniform(0, 16)
+            sc = rnd.uniform(0.92, 1.06)
+            rows.append(rec(x, y, z, a + math.pi, (sc, sc, sc), ton, NEVER, figure_colour(rnd)))
+        r += 1.25
+    # circumambulation crowd (moves counter-clockwise, in GN_Orbit)
+    m0, m1 = F(T['mataf_crowd'][0]), F(T['mataf_crowd'][1])
+    orbit = []
+    r = 8.6
+    while r < MATAF_R - 0.5:
+        n = int(2 * math.pi * r / 0.7)
+        for i in range(n):
+            if rnd.random() > MATAF_DENSITY:
+                continue
+            a = 2 * math.pi * (i + rnd.uniform(-0.3, 0.3)) / n
+            v = rnd.uniform(0.75, 1.15)
+            bul = max(0.0, 16.4 - r)
+            orbit.append((a, r + rnd.uniform(-0.2, 0.2), 0.1, v / r, bul, rnd.uniform(0.92, 1.06),
+                          lerp(m0, m1, r / MATAF_R) + rnd.uniform(0, 10), NEVER, figure_colour(rnd)))
+        r += 0.75
+    make_orbit_object('Crowd_Mataf', coll, 'figure', orbit, ramp=18)
+    # points of light suggesting circumambulation in the pre-modern stages
+    dots = []
+    for i in range(170):
+        r = rnd.uniform(11.0, 19.5)
+        dots.append((rnd.uniform(0, 2 * math.pi), r, 0.55, 1.5 / r, max(0.0, 16.6 - r), 1.0,
+                     F(T['tawaf_lights']) + rnd.uniform(0, 20), F(25.4) + rnd.uniform(0, 18), (1, 1, 1)))
+    make_orbit_object('Tawaf_Lights', coll, 'dot', dots, ramp=10)
+
+
+# =============================================================================
+# 14  SKY AND SUN (golden hour toward evening)
+# =============================================================================
+
+SUN_KEYS = [  # seconds, elevation deg, strength, colour
+    (0.0, 24.0, 3.0, (1.0, 0.80, 0.58)), (12.0, 19.0, 2.9, (1.0, 0.76, 0.52)),
+    (18.0, 15.0, 2.7, (1.0, 0.72, 0.47)), (22.0, 10.5, 2.3, (1.0, 0.66, 0.40)),
+    (25.0, 6.0, 1.6, (1.0, 0.58, 0.32)), (27.0, 2.5, 0.7, (1.0, 0.50, 0.27)),
+    (28.5, 0.0, 0.15, (1.0, 0.48, 0.28)), (30.0, -2.0, 0.0, (1.0, 0.45, 0.28)),
+    (32.0, -4.0, 0.0, (1.0, 0.45, 0.28)),
+]
+SUN_AZ = math.radians(222.0)   # sun toward the plan's south-west, down the valley
+
+
+def sun_vec(el_deg):
+    el = math.radians(el_deg)
+    return Vector((math.cos(el) * math.cos(SUN_AZ), math.cos(el) * math.sin(SUN_AZ), math.sin(el)))
+
+
+def build_sky(coll):
+    ld = bpy.data.lights.new('Sun', 'SUN')
+    ld.angle = math.radians(1.2)
+    sun = bpy.data.objects.new('Sun', ld)
+    coll.objects.link(sun)
+    for sec, el, st, col in SUN_KEYS:
+        d = sun_vec(el)
+        sun.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+        sun.keyframe_insert('rotation_euler', frame=F(sec))
+        ld.energy = st
+        ld.keyframe_insert('energy', frame=F(sec))
+        ld.color = col
+        ld.keyframe_insert('color', frame=F(sec))
+
+    w = bpy.data.worlds.new('Sky')
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    nt.nodes.clear()
+    out = N(nt, 'ShaderNodeOutputWorld', (900, 0))
+    tc = N(nt, 'ShaderNodeTexCoord', (-1200, 0))
+    nrm = N(nt, 'ShaderNodeVectorMath', (-1000, 0), operation='NORMALIZE')
+    link(nt, tc.outputs['Generated'], nrm.inputs[0])
+    sep = N(nt, 'ShaderNodeSeparateXYZ', (-800, 0))
+    link(nt, nrm.outputs[0], sep.inputs[0])
+    zf = N(nt, 'ShaderNodeMapRange', (-600, 0))
+    link(nt, sep.outputs['Z'], zf.inputs[0])
+    zf.inputs[1].default_value = -0.15
+    zf.inputs[2].default_value = 1.0
+
+    def ramp(loc, stops):
+        r = N(nt, 'ShaderNodeValToRGB', loc)
+        el = r.color_ramp.elements
+        el[0].position, el[0].color = stops[0][0], (*stops[0][1], 1)
+        el[1].position, el[1].color = stops[1][0], (*stops[1][1], 1)
+        for p, c in stops[2:]:
+            e = el.new(p)
+            e.color = (*c, 1)
+        link(nt, zf.outputs[0], r.inputs['Fac'])
+        return r.outputs['Color']
+    gold = ramp((-350, 250), [(0.0, (0.30, 0.22, 0.16)), (0.115, (1.0, 0.68, 0.40)),
+                              (0.2, (0.95, 0.80, 0.62)), (0.45, (0.50, 0.62, 0.82)), (1.0, (0.22, 0.38, 0.72))])
+    dusk = ramp((-350, -150), [(0.0, (0.02, 0.018, 0.02)), (0.115, (0.62, 0.27, 0.12)),
+                               (0.18, (0.32, 0.17, 0.18)), (0.4, (0.07, 0.08, 0.17)), (1.0, (0.012, 0.02, 0.055))])
+    fac = N(nt, 'ShaderNodeValue', (-350, -400))
+    drive(fac.outputs[0], 'default_value', 'dusk', 1.0)
+    col = mix_rgb(nt, fac.outputs[0], gold, dusk, 'MIX', (-50, 100))
+    # soft glow around the sun direction
+    sv = N(nt, 'ShaderNodeCombineXYZ', (-800, -500))
+    for sec, el, st, c in SUN_KEYS:
+        d = sun_vec(el)
+        for k, comp in enumerate('XYZ'):
+            sv.inputs[comp].default_value = d[k]
+            sv.inputs[comp].keyframe_insert('default_value', frame=F(sec))
+    dot = N(nt, 'ShaderNodeVectorMath', (-600, -500), operation='DOT_PRODUCT')
+    link(nt, nrm.outputs[0], dot.inputs[0])
+    link(nt, sv.outputs[0], dot.inputs[1])
+    g = math_node(nt, 'MAXIMUM', dot.outputs['Value'], 0.0, (-400, -500))
+    g1 = math_node(nt, 'POWER', g, 8.0, (-250, -450))
+    g2 = math_node(nt, 'POWER', g, 400.0, (-250, -600))
+    gs = math_node(nt, 'ADD', math_node(nt, 'MULTIPLY', g1, 0.55, (-100, -450)),
+                   math_node(nt, 'MULTIPLY', g2, 12.0, (-100, -600)), (50, -500))
+    fade = math_node(nt, 'SUBTRACT', 1.0, fac.outputs[0], (50, -650))
+    gs = math_node(nt, 'MULTIPLY', gs, math_node(nt, 'ADD', fade, 0.25, (150, -650)), (200, -500))
+    col = mix_rgb(nt, gs, col, (1.0, 0.62, 0.32, 1), 'ADD', (300, 0))
+    bg = N(nt, 'ShaderNodeBackground', (600, 0))
+    link(nt, col, bg.inputs['Color'])
+    bg.inputs['Strength'].default_value = 0.55
+    link(nt, bg.outputs[0], out.inputs['Surface'])
+    return sun
+
+
+# =============================================================================
+# 15  CAMERA AND LABELS
+# =============================================================================
+
+# seconds, orbit angle (deg, around the Kaaba), horizontal radius, height, target
+CAM_KEYS = [
+    (0.0, -84.0, 640.0, 300.0, (0, 60, 0)),
+    (1.8, -88.0, 260.0, 260.0, (0, 10, 0)),
+    (4.6, -90.0, 120.0, 190.0, (0, 4, 0)),
+    (6.6, -93.0, 125.0, 132.0, (0, 0, 3)),
+    (9.2, -99.0, 150.0, 104.0, (0, 0, 4)),
+    (12.0, -106.0, 178.0, 110.0, (-2, 0, 5)),
+    (15.0, -112.0, 228.0, 136.0, (-2, 2, 5)),
+    (18.0, -118.0, 268.0, 152.0, (-2, 0, 5)),
+    (20.2, -122.0, 310.0, 180.0, (-8, 8, 6)),
+    (22.8, -127.0, 430.0, 235.0, (-40, 25, 8)),
+    (25.4, -131.0, 580.0, 295.0, (-30, 75, 10)),
+    (26.9, -135.0, 700.0, 322.0, (-20, 60, 10)),
+    (28.0, -138.0, 640.0, 300.0, (-10, 40, 8)),     # final flight begins over the city
+    (30.0, -140.0, 300.0, 170.0, (0, 8, 5)),
+    (32.0, -142.0, 90.0, 96.0, (0, 0, 4)),
+]
+
+
+def build_camera(coll):
+    cd = bpy.data.cameras.new('Camera')
+    cd.lens = CAM_LENS
+    cd.sensor_fit = 'VERTICAL'
+    cd.sensor_height = 24.0
+    cd.clip_start = 1.0
+    cd.clip_end = 12000.0
+    cam = bpy.data.objects.new('Camera', cd)
+    coll.objects.link(cam)
+    tgt = bpy.data.objects.new('Camera_Target', None)
+    coll.objects.link(tgt)
+    con = cam.constraints.new('TRACK_TO')
+    con.target = tgt
+    con.track_axis = 'TRACK_NEGATIVE_Z'
+    con.up_axis = 'UP_Y'
+    for sec, th, R, Z, tg in CAM_KEYS:
+        a = math.radians(th)
+        cam.location = (R * math.cos(a), R * math.sin(a), Z)
+        cam.keyframe_insert('location', frame=F(sec))
+        tgt.location = tg
+        tgt.keyframe_insert('location', frame=F(sec))
+    for ob in (cam, tgt):
+        for fc in iter_fcurves(ob):
+            for kp in fc.keyframe_points:
+                kp.interpolation = 'BEZIER'
+                kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
+            fc.update()
+    bpy.context.scene.camera = cam
+    return cam
+
+
+LABELS = [
+    (0.5, 3.7, 'ISLAMIC TRADITION', '01   Foundations',
+     "The House whose foundations Ibrahim and Isma'il raised,\nas the Qur'an recounts (2:127). Shown here without figures."),
+    (3.9, 6.3, 'DOCUMENTED HISTORY  ·  c. 610-634 CE', 'An open sanctuary',
+     "In the time of the Prophet Muhammad, peace be upon him, and\nAbu Bakr: an open space around the Kaaba, reached between\nhouses from several sides."),
+    (6.5, 8.9, 'c. 638 AND 647 CE', '02   The first enclosures',
+     "Caliph Umar sets a low wall around the courtyard; Caliph Uthman\nenlarges it and adds shaded colonnades (as reported)."),
+    (9.1, 11.8, 'c. 684 CE', 'A wider precinct',
+     "Abd Allah ibn al-Zubayr enlarges the courtyard again.\nThe centre around the Kaaba stays open."),
+    (12.0, 14.7, 'UMAYYAD ERA  ·  c. 692-715 CE', '03   Raised enclosure',
+     "Higher walls, teak roofs, and marble columns with restrained\nornament on the arches. Forms are approximate."),
+    (14.9, 17.1, 'ABBASID ERA  ·  754-785 CE', 'Ordered arcades',
+     "Al-Mansur extends the north and west sides; al-Mahdi orders\nthe colonnades around the Kaaba and adds minarets."),
+    (17.3, 19.9, 'OTTOMAN ERA  ·  1570s-1630s', 'Domed renewal',
+     "A domed arcade associated with Mimar Sinan; careful repairs\nfollow the flood of 1630. Dome count and spacing approximate."),
+    (20.1, 22.4, 'EARLY SAUDI ERA  ·  1920s-1970s', '04   A living sanctuary',
+     "Restoration and electric lighting, then the first expansion:\nmulti-level halls, an enclosed Mas'a, a wider Mataf, minarets."),
+    (22.6, 24.9, 'KING FAHD EXPANSION  ·  from 1988', 'The western wing',
+     "Multi-level halls, three domes, King Fahd Gate and two minarets,\nwith escalators, cooling and pale marble courtyards."),
+    (25.1, 27.9, 'KING ABDULLAH EXPANSION  ·  begun 2011', 'The northern expansion',
+     "Inaugurated in 2015 under King Salman, with work continuing\nafterwards: halls, terraces, bridges, tunnels and services."),
+    (28.4, 31.8, 'AL-MASJID AL-HARAM  ·  TODAY', '', ''),
+]
+FOOTER = "Procedural, schematic reconstruction  ·  plan oriented to the Kaaba  ·  details approximate"
+
+
+def text_obj(name, body, size, mat, loc, cam, coll):
+    cu = bpy.data.curves.new(name, 'FONT')
+    cu.body = body
+    cu.size = size
+    cu.align_x = 'LEFT'
+    cu.align_y = 'TOP'
+    cu.space_line = 1.15
+    cu.materials.append(mat)
+    ob = bpy.data.objects.new(name, cu)
+    coll.objects.link(ob)
+    ob.parent = cam
+    ob.location = loc
+    for attr in ('visible_shadow', 'visible_diffuse', 'visible_glossy', 'visible_transmission',
+                 'visible_volume_scatter'):
+        try:
+            setattr(ob, attr, False)
+        except AttributeError:
+            pass
+    return ob
+
+
+def fade_keys(mat, t0, t1, d=0.45):
+    v = mat.node_tree.nodes['Fade'].outputs[0]
+    key_socket(v, [(F(max(0, t0 - 0.01)), 0.0), (F(t0 + d), 1.0), (F(t1 - d), 1.0), (F(t1), 0.0)])
+
+
+def build_labels(cam, coll):
+    D = 2.0
+    half_h = D * 12.0 / CAM_LENS
+    half_w = half_h * RES_X / RES_Y
+    x = -half_w + 0.08
+    ytop = half_h - 0.085
+    # soft dark gradient behind the titles for legibility
+    m = MB('Label_Shade')
+    hw, y0, y1 = half_w * 1.05, half_h * 1.05, half_h * 0.35
+    m.add([(-hw, y1, 0), (hw, y1, 0), (hw, y0, 0), (-hw, y0, 0)], [(0, 1, 2, 3)], 'label_shade')
+    mat, nt, out = new_material('label_shade')
+    tc = N(nt, 'ShaderNodeTexCoord', (-600, 0))
+    sp = N(nt, 'ShaderNodeSeparateXYZ', (-400, 0))
+    link(nt, tc.outputs['Generated'], sp.inputs[0])
+    a = math_node(nt, 'POWER', sp.outputs['Y'], 1.6, (-200, 0))
+    val = N(nt, 'ShaderNodeValue', (-200, -200))
+    val.name = 'Fade'
+    a = math_node(nt, 'MULTIPLY', a, val.outputs[0], (0, 0))
+    a = math_node(nt, 'MULTIPLY', a, 0.72, (150, 0))
+    tr = N(nt, 'ShaderNodeBsdfTransparent', (150, -200))
+    em = N(nt, 'ShaderNodeEmission', (150, -350))
+    set_in(em, 'Color', (0, 0, 0, 1))
+    mx = N(nt, 'ShaderNodeMixShader', (400, 0))
+    link(nt, a, mx.inputs[0])
+    link(nt, tr.outputs[0], mx.inputs[1])
+    link(nt, em.outputs[0], mx.inputs[2])
+    link(nt, mx.outputs[0], out.inputs['Surface'])
+    set_blend(mat)
+    key_socket(val.outputs[0], [(F(0), 0.0), (F(0.6), 1.0), (F(31.2), 1.0), (F(32), 0.6)])
+    sh = m.build(coll, reveal=False)
+    sh.parent = cam
+    sh.location = (0, 0, -D - 0.02)
+    sh.visible_shadow = False
+    for i, (t0, t1, tag, title, sub) in enumerate(LABELS):
+        mt = mat_fade(f'label_tag_{i}', (0.93, 0.76, 0.48), 1.5, start_visible=False)
+        mb_ = mat_fade(f'label_body_{i}', (0.96, 0.93, 0.87), 1.5, start_visible=False)
+        fade_keys(mt, t0, t1)
+        fade_keys(mb_, t0, t1)
+        text_obj(f'Label_{i}_tag', tag, 0.026, mt, (x, ytop, -D), cam, coll)
+        if title:
+            text_obj(f'Label_{i}_title', title, 0.056, mb_, (x, ytop - 0.045, -D), cam, coll)
+        if sub:
+            text_obj(f'Label_{i}_sub', sub, 0.0285, mb_, (x, ytop - 0.125, -D), cam, coll)
+    mf = mat_fade('label_footer', (0.92, 0.9, 0.85), 1.1, alpha=0.75, start_visible=False)
+    fade_keys(mf, 0.4, 31.9, 0.6)
+    text_obj('Footer', FOOTER, 0.019, mf, (x, -half_h + 0.07, -D), cam, coll)
+
+
+# =============================================================================
+# 16  RENDER SETTINGS AND ENTRY POINT
+# =============================================================================
+
+def parse_args():
+    import argparse
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    p = argparse.ArgumentParser(description='Al-Masjid al-Haram procedural animation')
+    p.add_argument('--render', action='store_true')
+    p.add_argument('--engine', choices=['EEVEE', 'CYCLES'], default=None)
+    p.add_argument('--output', default=None)
+    p.add_argument('--save', default=None)
+    p.add_argument('--preview', action='store_true')
+    p.add_argument('--frames', default=None)
+    p.add_argument('--stills', default=None)
+    return p.parse_args(argv)
+
+
+def setup_render(args):
+    sc = bpy.context.scene
+    r = sc.render
+    r.resolution_x, r.resolution_y = RES_X, RES_Y
+    r.resolution_percentage = 50 if args.preview else 100
+    r.fps = FPS
+    sc.frame_start = 1
+    sc.frame_end = int(DURATION * FPS)
+    engine = (args.engine or ENGINE).upper()
+    if engine == 'CYCLES':
+        r.engine = 'CYCLES'
+        sc.cycles.samples = 16 if args.preview else CYCLES_SAMPLES
+        sc.cycles.use_denoising = True
+        sc.cycles.use_adaptive_sampling = True
+        sc.cycles.max_bounces = 6
+        try:
+            r.use_persistent_data = True
+        except AttributeError:
+            pass
+    else:
+        try:
+            r.engine = 'BLENDER_EEVEE_NEXT'
+        except TypeError:
+            r.engine = 'BLENDER_EEVEE'
+        ee = sc.eevee
+        for attr, val in (('taa_render_samples', 8 if args.preview else EEVEE_SAMPLES),
+                          ('use_shadows', True), ('use_raytracing', True),
+                          ('ray_tracing_method', 'SCREEN'), ('shadow_ray_count', 2),
+                          ('shadow_step_count', 8), ('use_shadow_jitter_viewport', False),
+                          ('fast_gi_method', 'GLOBAL_ILLUMINATION'), ('use_gtao', True),
+                          ('gtao_distance', 2.0), ('use_bloom', True), ('bloom_threshold', 1.2),
+                          ('bloom_intensity', 0.04), ('shadow_cube_size', '2048'),
+                          ('shadow_cascade_size', '4096'), ('use_soft_shadows', True),
+                          ('volumetric_end', 2000.0), ('clamp_surface_indirect', 10.0)):
+            try:
+                setattr(ee, attr, val)
+            except (AttributeError, TypeError):
+                pass
+        try:
+            ee.ray_tracing_options.resolution_scale = '2'
+        except (AttributeError, TypeError):
+            pass
+    vs = sc.view_settings
+    try:
+        vs.view_transform = 'AgX'
+        for look in ('AgX - Medium High Contrast', 'Medium High Contrast', 'None'):
+            try:
+                vs.look = look
+                break
+            except TypeError:
+                continue
+    except TypeError:
+        vs.view_transform = 'Filmic'
+    for sec, ev in ((0, -0.3), (22.0, -0.3), (27.0, 0.2), (30.0, 0.7), (32, 0.85)):
+        vs.exposure = ev
+        vs.keyframe_insert('exposure', frame=F(sec))
+    r.film_transparent = False
+    r.use_motion_blur = False
+    out = args.output or os.path.join(os.getcwd(), 'masjid_al_haram_render', 'masjid_al_haram.mp4')
+    r.filepath = out
+    try:
+        r.image_settings.media_type = 'VIDEO'
+    except (AttributeError, TypeError):
+        pass
+    try:
+        r.image_settings.file_format = 'FFMPEG'
+        r.ffmpeg.format = 'MPEG4'
+        r.ffmpeg.codec = 'H264'
+        r.ffmpeg.constant_rate_factor = 'HIGH'
+        r.ffmpeg.ffmpeg_preset = 'GOOD'
+        r.ffmpeg.gopsize = FPS
+    except (AttributeError, TypeError):
+        r.image_settings.file_format = 'PNG'
+        r.filepath = os.path.join(os.path.dirname(out), 'frame_')
+    return out
+
+
+def build_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.name = 'Masjid_al_Haram'
+    sc.unit_settings.system = 'METRIC'
+    sc.render.fps = FPS
+    sc.frame_start, sc.frame_end = 1, int(DURATION * FPS)
+
+    C = {k: new_collection(k) for k in ('Control', 'Prototypes', 'Landscape', 'Plan', 'Kaaba',
+                                         'City', 'Historic', 'Saudi', 'Infrastructure', 'Lighting',
+                                         'Crowds', 'Camera')}
+    make_control(C['Control'])
+    build_materials()
+    build_gn_groups()
+    build_prototypes(C['Prototypes'])
+    build_terrain(C['Landscape'])
+    build_plan(C['Plan'])
+    build_kaaba(C['Kaaba'])
+    build_mataf_and_paving(C['Kaaba'])
+    build_city(C['City'])
+    build_historic()
+    build_saudi()
+    build_lights(C['Lighting'])
+    build_crowds(C['Crowds'])
+    build_sky(C['Lighting'])
+    cam = build_camera(C['Camera'])
+    build_labels(cam, C['Camera'])
+    key_channels()
+
+    # Turn the collected meshes and instance sets into objects
+    def target_coll(name):
+        n = name.lower()
+        if n.startswith(('kaaba', 'paving', 'zamzam')):
+            return C['Kaaba']
+        if any(n.startswith(p) for p in ('saudi', 'masa', 'fahd', 'abd', 'minarets_saudi',
+                                          'minarets_fahd', 'minarets_abdullah', 'plazas', 'lamps')):
+            return C['Saudi']
+        if any(n.startswith(p) for p in ('roads', 'tunnels', 'services', 'transport', 'drainage',
+                                          'bridges', 'cooling', 'water')):
+            return C['Infrastructure']
+        if n.startswith(('houses', 'city')):
+            return C['City']
+        if n.startswith(('crowd',)):
+            return C['Crowds']
+        if n.startswith(('column_fixtures',)):
+            return C['Lighting']
+        return C['Historic']
+    for name, m in MESHES.items():
+        m.build(target_coll(name))
+    for name, p in POINTS.items():
+        make_points_object(name, target_coll(name), p['proto'], p['recs'], uniform=p['uniform'])
+    sc.frame_set(1)
+
+
+def main():
+    args = parse_args()
+    build_scene()
+    out = setup_render(args)
+    if args.save:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args.save))
+        print('Saved', os.path.abspath(args.save))
+    sc = bpy.context.scene
+    if args.stills:
+        base = os.path.dirname(out)
+        os.makedirs(base, exist_ok=True)
+        try:
+            sc.render.image_settings.media_type = 'IMAGE'
+        except (AttributeError, TypeError):
+            pass
+        sc.render.image_settings.file_format = 'PNG'
+        for s in args.stills.split(','):
+            fr = int(round(F(float(s))))
+            sc.frame_set(fr)
+            sc.render.filepath = os.path.join(base, f'still_{float(s):05.1f}s.png')
+            bpy.ops.render.render(write_still=True)
+            print('Rendered', sc.render.filepath)
+        return
+    if args.render:
+        if args.frames:
+            a, b = args.frames.split('-')
+            sc.frame_start, sc.frame_end = int(a), int(b)
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        if not args.save:
+            bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.dirname(out), 'masjid_al_haram.blend'))
+        print(f'Rendering frames {sc.frame_start}-{sc.frame_end} to {out}')
+        bpy.ops.render.render(animation=True)
+        print('Done:', out)
+
+
+if __name__ == '__main__':
+    main()
