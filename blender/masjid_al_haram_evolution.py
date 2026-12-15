@@ -423,8 +423,7 @@ class MB:
         coll.objects.link(ob)
         if reveal:
             mod = ob.modifiers.new('Reveal', 'NODES')
-            mod.node_group = GN['reveal_mesh']
-            mod[gn_id(GN['reveal_mesh'], 'Ramp')] = float(ramp)
+            set_gn_inputs(mod, GN['reveal_mesh'], {'Ramp': float(ramp)})
         return ob
 
 
@@ -1046,6 +1045,44 @@ def gn_id(ng, name):
     raise KeyError(name)
 
 
+_GN_VARIANTS = {}
+
+
+def set_gn_inputs(mod, ng, values):
+    """Assign a node group to a Geometry Nodes modifier and set its inputs.
+    The usual way is mod[socket_identifier] = value, but some Blender builds
+    refuse that ("id properties not supported for this type"). In that case a
+    copy of the group is made with the values baked in as socket defaults;
+    copies are shared between modifiers that use the same values."""
+    mod.node_group = ng
+    try:
+        for name, val in values.items():
+            mod[gn_id(ng, name)] = val
+        return
+    except (TypeError, KeyError, AttributeError):
+        pass
+    key = (ng.name,) + tuple((k, v.name if hasattr(v, 'name') else v)
+                             for k, v in sorted(values.items()))
+    var = _GN_VARIANTS.get(key)
+    if var is None:
+        var = ng.copy()
+        var.name = f'{ng.name}_v{len(_GN_VARIANTS)}'
+        # Replace every link from a Group Input socket by the value itself,
+        # written straight into the socket it fed (no modifier input needed).
+        for node in var.nodes:
+            if node.bl_idname != 'NodeGroupInput':
+                continue
+            for out in node.outputs:
+                if out.name not in values:
+                    continue
+                for lk in list(out.links):
+                    target = lk.to_socket
+                    var.links.remove(lk)
+                    target.default_value = values[out.name]
+        _GN_VARIANTS[key] = var
+    mod.node_group = var
+
+
 def gn_attr(nt, name, dtype='FLOAT', loc=(0, 0)):
     n = N(nt, 'GeometryNodeInputNamedAttribute', loc, data_type=dtype)
     n.inputs['Name'].default_value = name
@@ -1195,10 +1232,8 @@ def make_points_object(name, coll, proto, recs, uniform=0.0, ramp=RAMP):
     coll.objects.link(ob)
     mod = ob.modifiers.new('Instances', 'NODES')
     ng = GN['instances']
-    mod.node_group = ng
-    mod[gn_id(ng, 'Instance')] = PROTO[proto]
-    mod[gn_id(ng, 'Ramp')] = float(ramp)
-    mod[gn_id(ng, 'Uniform')] = float(uniform)
+    set_gn_inputs(mod, ng, {'Instance': PROTO[proto], 'Ramp': float(ramp),
+                            'Uniform': float(uniform)})
     return ob
 
 
@@ -1222,10 +1257,7 @@ def make_orbit_object(name, coll, proto, recs, ramp=RAMP):
     coll.objects.link(ob)
     mod = ob.modifiers.new('Orbit', 'NODES')
     ng = GN['orbit']
-    mod.node_group = ng
-    mod[gn_id(ng, 'Instance')] = PROTO[proto]
-    mod[gn_id(ng, 'Ramp')] = float(ramp)
-    mod[gn_id(ng, 'Uniform')] = 1.0
+    set_gn_inputs(mod, ng, {'Instance': PROTO[proto], 'Ramp': float(ramp), 'Uniform': 1.0})
     return ob
 
 
@@ -3012,8 +3044,29 @@ def setup_render(args):
     return out
 
 
+def clear_scene():
+    """Start from an empty scene. From the command line Blender is reset to
+    factory settings; inside the Blender window (Run Script) a factory reset
+    would also wipe the running script, so the data is removed by hand."""
+    if bpy.app.background:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        return
+    for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.curves, bpy.data.materials,
+                 bpy.data.node_groups, bpy.data.lights, bpy.data.cameras, bpy.data.worlds,
+                 bpy.data.actions, bpy.data.collections):
+        for block in list(coll):
+            try:
+                coll.remove(block)
+            except (ReferenceError, RuntimeError):
+                pass
+    for sc in bpy.data.scenes:
+        if sc.animation_data:
+            sc.animation_data_clear()
+
+
 def build_scene():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    clear_scene()
+    _GN_VARIANTS.clear()
     sc = bpy.context.scene
     sc.name = 'Masjid_al_Haram'
     sc.unit_settings.system = 'METRIC'
