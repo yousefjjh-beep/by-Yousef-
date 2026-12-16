@@ -2303,7 +2303,7 @@ def build_city(coll):
                 continue          # leave the granite slopes bare
             near = r < 450
             sx, sy = rnd.uniform(18, 30), rnd.uniform(18, 30)
-            sz = rnd.uniform(16, 48) if near else rnd.uniform(10, 28)
+            sz = rnd.uniform(12, 34) if near else rnd.uniform(9, 24)
             if not near and rnd.random() < 0.05:
                 sz = rnd.uniform(30, 45)
             ton = lerp(F(c0), F(c1), clamp01(r / 1000.0)) + rnd.uniform(0, 12)
@@ -2311,9 +2311,7 @@ def build_city(coll):
             blocks.append(rec(x, y, h0 - 2.5, rnd.uniform(-0.03, 0.03), (sx, sy, sz + 2.5), ton,
                               col=(t, t, t * rnd.uniform(0.94, 1.0))))
     # a cluster of tall hotel towers to the south-east (generic massing only)
-    for (x, y, h, w) in ((190, -230, 150, 34), (240, -260, 185, 38), (290, -225, 130, 30),
-                         (205, -300, 120, 30), (265, -315, 165, 36), (315, -290, 110, 28),
-                         (170, -330, 100, 28)):
+    for (x, y, h, w) in ((240, -260, 120, 36), (290, -225, 90, 30), (265, -315, 105, 34)):
         towers.append(rec(x, y, terrain_h(x, y) - 2, 0.0, (w, w * 0.9, h), lerp(F(c0), F(c1), 0.55)))
 
 
