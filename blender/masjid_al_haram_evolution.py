@@ -2260,17 +2260,18 @@ def build_city(coll):
             x = i * s + rnd.uniform(-2.0, 2.0)
             y = j * s + rnd.uniform(-2.0, 2.0)
             r = math.hypot(x, y)
-            if r < 27.0 or r > 1100 or rnd.random() < 0.12:
+            # a lighter city so the eye stays on the sanctuary: houses thin out with distance
+            if r < 27.0 or r > 700 or rnd.random() < 0.5 + 0.45 * (r / 700.0):
                 continue
             h0 = terrain_h(x, y)
             if h0 > 22.0 or near_route(x, y):     # old houses climbed the lower slopes
                 continue
             if (i % 7 == 0 and r > 120) or (j % 9 == 0 and r > 160):
                 continue          # secondary lanes
-            ton = F(T['houses_first']) + ((r - 27) / 1073.0) ** 1.6 * (F(18.5) - F(T['houses_first']))
+            ton = F(T['houses_first']) + ((r - 27) / 673.0) ** 1.6 * (F(18.5) - F(T['houses_first']))
             toff = clear_time(x, y)
             if toff is None:
-                toff = lerp(F(c0) - 6, F(c1) - 10, clamp01(r / 1100.0)) + rnd.uniform(0, 10)
+                toff = lerp(F(c0) - 6, F(c1) - 10, clamp01(r / 700.0)) + rnd.uniform(0, 10)
             sx, sy = rnd.uniform(7, s - 1.5), rnd.uniform(7, s - 1.5)
             sz = rnd.choice((5.5, 6.5, 8.0, 9.5, 11.0))
             t = rnd.uniform(0.85, 1.12)
@@ -2289,7 +2290,7 @@ def build_city(coll):
             x = i * s + rnd.uniform(-4, 4)
             y = j * s + rnd.uniform(-4, 4)
             r = math.hypot(x, y)
-            if r > 1500 or r < 120 or rnd.random() < 0.18:
+            if r > 1000 or r < 120 or rnd.random() < 0.5 + 0.4 * (r / 1000.0):
                 continue
             if any(in_zone(x, y, z, 14) for z in MODERN_ZONES):
                 continue
@@ -2302,10 +2303,10 @@ def build_city(coll):
                 continue          # leave the granite slopes bare
             near = r < 450
             sx, sy = rnd.uniform(18, 30), rnd.uniform(18, 30)
-            sz = rnd.uniform(28, 95) if near else rnd.uniform(12, 42)
-            if not near and rnd.random() < 0.1:
-                sz = rnd.uniform(45, 70)
-            ton = lerp(F(c0), F(c1), clamp01(r / 1500.0)) + rnd.uniform(0, 12)
+            sz = rnd.uniform(16, 48) if near else rnd.uniform(10, 28)
+            if not near and rnd.random() < 0.05:
+                sz = rnd.uniform(30, 45)
+            ton = lerp(F(c0), F(c1), clamp01(r / 1000.0)) + rnd.uniform(0, 12)
             t = rnd.uniform(0.9, 1.08)
             blocks.append(rec(x, y, h0 - 2.5, rnd.uniform(-0.03, 0.03), (sx, sy, sz + 2.5), ton,
                               col=(t, t, t * rnd.uniform(0.94, 1.0))))
