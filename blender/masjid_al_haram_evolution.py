@@ -124,6 +124,7 @@ T = dict(
     fahd_plaza=(23.9, 24.6), fahd_services=(24.2, 24.8),
     abd_wing=(25.1, 26.6), abd_minarets=(26.0, 27.0), abd_plaza=(26.2, 26.8),
     abd_services=(26.4, 27.4), clock=(25.3, 26.9),
+    mataf=(26.0, 27.2), carpets=(26.6, 27.8),
     city=(20.8, 27.2),
     mataf_crowd=(25.4, 26.6), prayer_crowd=(25.8, 28.0),
 )
@@ -136,6 +137,20 @@ H_DEPTH = 13.0
 COURT = (H_RECT[0] + H_DEPTH, H_RECT[1] - H_DEPTH, H_RECT[2] + H_DEPTH, H_RECT[3] - H_DEPTH)
 SAUDI_IN = (-68.0, 64.0, -86.0, 84.0)              # courtyard opening of the Saudi halls
 MATAF_R = 44.0
+# Today's open courtyard is an oval, framed by the multi-level Mataf
+# expansion building (2013-2016) that replaced the rectangular arcades.
+MATAF_OVAL = (-2.0, -1.0, 52.0, 68.0)              # centre x, y, semi-axes x, y
+
+
+def in_oval(x, y, m=0.0):
+    cx, cy, ax, ay = MATAF_OVAL
+    return ((x - cx) / (ax + m)) ** 2 + ((y - cy) / (ay + m)) ** 2 <= 1.0
+
+
+def oval_poly(n=72, m=0.0):
+    cx, cy, ax, ay = MATAF_OVAL
+    return [(cx + (ax + m) * math.cos(2 * math.pi * i / n), cy + (ay + m) * math.sin(2 * math.pi * i / n))
+            for i in range(n)]
 
 # Real plan outlines from OpenStreetMap (c) OpenStreetMap contributors, ODbL
 # 1.0 (openstreetmap.org/copyright): relation 1472531, "Al-Masjid al-Haram".
@@ -1255,6 +1270,8 @@ def build_materials():
     S('tunnel_dark', (0.01, 0.01, 0.012), None, rough=0.9, clay=False,
       emission=((1.0, 0.8, 0.55), 1.2, 'exterior'))
     S('house', (0.42, 0.32, 0.22), (0.55, 0.43, 0.30), rough=0.9, nscale=0.8, bump=0.2, tint=True, haze=True)
+    S('dome_bronze', (0.26, 0.15, 0.09), (0.38, 0.23, 0.14), rough=0.4, metal=0.5, nscale=2.0, haze=True)
+    S('carpet', (0.025, 0.13, 0.07), (0.05, 0.21, 0.11), rough=0.95, nscale=8.0, haze=True)
     S('figure', (0.85, 0.84, 0.80), None, rough=0.8, tint=True, sheen=0.3, clay=False)
     mat_city('city', (0.70, 0.64, 0.55), (0.82, 0.78, 0.70))
     mat_city('city_tower', (0.62, 0.62, 0.62), (0.78, 0.78, 0.76), glass=(0.06, 0.08, 0.1), floor_h=4.0)
@@ -2496,7 +2513,7 @@ def poly_triangles(poly, holes=(), maxlen=18.0):
 
 def poly_building(key_, poly, height, levels, tfun, holes=(), wall_mat='interior_glow',
                   roof_mat='saudi_stone', band_mat=None, facade_style=None, z0=0.0,
-                  seg=24.0, led=True, toff=NEVER):
+                  seg=24.0, led=True, toff=NEVER, hole_facade=False, hole_toff=None, outer_trim=True):
     """A multi-level hall on a real footprint: a lit interior wall on every
     edge, a stone band at each floor, an arcaded facade (instanced piers and
     arches), a parapet with a discreet LED line and a triangulated roof.
@@ -2516,22 +2533,27 @@ def poly_building(key_, poly, height, levels, tfun, holes=(), wall_mat='interior
             nx, ny = dy, -dx                       # outward normal
             rot = math.atan2(dy, dx)
             k = max(1, int(L / seg + 0.5))
+            e_off = hole_toff if (li > 0 and hole_toff is not None) else toff
+            trim = outer_trim or li > 0
             for s in range(k):
                 u0, u1 = L * s / k, L * (s + 1) / k
                 cx, cy = xa + dx * (u0 + u1) / 2, ya + dy * (u0 + u1) / 2
                 t = tfun(cx, cy)
                 w = u1 - u0 + 0.6
-                m.box(cx - nx * 0.9, cy - ny * 0.9, z0, w, 0.8, height - 0.6, wall_mat, t, toff,
+                m.box(cx - nx * 0.9, cy - ny * 0.9, z0, w, 0.8, height - 0.6, wall_mat, t, e_off,
                       base=z0, rot=rot)
+                if not trim:
+                    continue
                 for lv in range(1, levels):
                     zz = z0 + lv * lvl_h
-                    m.box(cx, cy, zz - 0.7, w, 1.8, 0.7, band_mat, t + 3, toff, base=zz - 0.7, rot=rot)
-                m.box(cx, cy, z0 + height - 0.6, w, 2.2, 2.0, band_mat, t + 10, toff,
+                    m.box(cx, cy, zz - 0.7, w, 1.8, 0.7, band_mat, t + 3, e_off, base=zz - 0.7, rot=rot)
+                m.box(cx, cy, z0 + height - 0.6, w, 2.2, 2.0, band_mat, t + 10, e_off,
                       base=z0 + height - 0.6, rot=rot)
                 if led:
                     m.box(cx + nx * 1.1, cy + ny * 1.1, z0 + height + 1.0, w, 0.12, 0.18, 'led_strip',
-                          t + 12, toff, base=z0 + height + 1.0, rot=rot)
-            if facade_style and li == 0 and L >= facade_style[2] * 0.9:
+                          t + 12, e_off, base=z0 + height + 1.0, rot=rot)
+            if facade_style and ((li == 0 and outer_trim) or (li > 0 and hole_facade)) \
+                    and L >= facade_style[2] * 0.9:
                 pier, arch, span, pier_h = facade_style
                 facade(key_ + '_Piers', key_ + '_Arches', pier, arch, xa, ya, xb, yb, span,
                        levels, lvl_h, tfun, -1, pier_h, depth_off=0.2)
@@ -2627,6 +2649,44 @@ def clock_face(m, centre, fa, t, R=20.0, seg=48):
         m.hexa(hv, 'clock_hand', t + 2, base=46.0)
 
 
+def build_mataf_expansion():
+    """The Mataf expansion (2013-2016): the rectangular arcades give way
+    (see RETIRE_AT_MATAF) to a curved, multi-level building around an oval
+    open courtyard, its inner face lined with tiers of arches."""
+    t0, t1 = F(T['mataf'][0]), F(T['mataf'][1])
+    tm = lambda x, y: t_angle(x, y, t0 + 10, t1)
+    poly_building('Mataf_Ring', rect_poly(SAUDI_IN), 22.4, 2, tm, holes=[oval_poly(72)],
+                  roof_mat='saudi_stone', facade_style=('saudi_pier', 'saudi_arch', 6.0, 5.6),
+                  hole_facade=True, seg=12.0, outer_trim=False)
+
+
+def build_carpets():
+    """Rows of green prayer carpets on the roof terraces, laid across the
+    direction of the Kaaba (no patterns or text)."""
+    c0, c1 = F(T['carpets'][0]), F(T['carpets'][1])
+    m = mb('Roof_Carpets')
+    for (poly, z, avoid) in ((SAUDI1_POLY, 22.72, [rect_poly((-90, 86, -108, 106))]),
+                             (FAHD_POLY, 30.32, [rect_poly((-212, -178, -64, 64))]),
+                             (rect_poly(SAUDI_IN), 22.72, [oval_poly(36, 8.0)])):
+        x0, x1, y0, y1 = poly_bbox(poly)
+        step = 30.0
+        y = y0 + step / 2
+        while y < y1:
+            x = x0 + step / 2
+            while x < x1:
+                ok = in_poly(x, y, poly) and dist_to_poly(x, y, poly) > 11
+                if ok and not any(in_poly(x, y, a) for a in avoid):
+                    r = math.hypot(x, y)
+                    rot = math.atan2(y, x) + math.pi / 2          # rows across the radius
+                    ux, uy = math.cos(rot - math.pi / 2), math.sin(rot - math.pi / 2)
+                    t = lerp(c0, c1, clamp01((r - 50) / 300.0))
+                    for k in range(-4, 5):
+                        cx, cy = x + ux * k * 2.6, y + uy * k * 2.6
+                        m.box(cx, cy, z, 22.0, 1.15, 0.04, 'carpet', t + abs(k), rot=rot, base=z)
+                x += step
+            y += step
+
+
 def build_saudi():
     # ---- early Saudi (1955-1973): lamps, the two-storey building on the real
     # footprint around the historic arcades, the Mas'a and the first minarets
@@ -2641,7 +2701,7 @@ def build_saudi():
     r0, r1 = F(T['saudi_ring'][0]), F(T['saudi_ring'][1])
     tf = lambda x, y: t_angle(x, y, r0, r1)
     poly_building('Saudi_Ring', SAUDI1_POLY, 22.4, 2, tf, holes=[rect_poly(SAUDI_IN)],
-                  facade_style=('saudi_pier', 'saudi_arch', 6.0, 5.6))
+                  facade_style=('saudi_pier', 'saudi_arch', 6.0, 5.6), hole_toff=F(T['mataf'][0]))
     ix0, ix1, iy0, iy1 = SAUDI_IN
     for (a, b) in (((ix0, iy0), (ix1, iy0)), ((ix1, iy1), (ix0, iy1)), ((ix0, iy1), (ix0, iy0)),
                    ((ix1, iy0), (ix1, iy1))):
@@ -2676,7 +2736,7 @@ def build_saudi():
         t = lerp(d0, d1, i / 3)
         m.cyl(-195, y, 30.3, 34.0, 11.0, 11.0, 32, 'modern_marble', t, base=30.3, smooth=False)
         m.cyl(-195, y, 34.0, 34.6, 11.6, 11.6, 32, 'led_strip', t, base=30.3, smooth=False)
-        m.dome(-195, y, 34.6, 10.5, 32, 10, 'plaster_white', t + 4, base=34.6)
+        m.dome(-195, y, 34.6, 10.5, 32, 10, 'dome_bronze', t + 4, base=34.6)
         m.cyl(-195, y, 45.0, 49.0, 0.5, 0.05, 8, 'gold', t + 8, base=34.6)
     g0, g1 = F(T['fahd_gate'][0]), F(T['fahd_gate'][1])
     (gx, gy), ga = edge_point(OSM_MAIN, 5, 0.5, 4.0)
@@ -2738,6 +2798,8 @@ def build_saudi():
     poly_building('Masa_2', MASA_POLY, 36.0, 3, tm2, roof_mat='modern_marble',
                   facade_style=('modern_pier', 'modern_arch', 8.0, 6.4))
     build_clock_tower(F(T['clock'][0]), F(T['clock'][1]))
+    build_mataf_expansion()
+    build_carpets()
     # tunnels, services, transport and drainage (understated)
     sv0, sv1 = F(T['abd_services'][0]), F(T['abd_services'][1])
     m = mb('Tunnels')
@@ -2825,8 +2887,8 @@ def add_light(coll, name, kind, loc, energy, channel, color=(1.0, 0.78, 0.55), s
 
 def build_lights(coll):
     # gentle floods toward the Kaaba from the arcade roofs
-    for (x, y) in ((-44, -58), (40, -58), (40, 56), (-44, 56)):
-        add_light(coll, 'Flood_Kaaba', 'SPOT', (x, y, 13.0), 30000, 'exterior', (1.0, 0.86, 0.7),
+    for (x, y) in ((-36, -48), (34, -48), (34, 46), (-36, 46)):
+        add_light(coll, 'Flood_Kaaba', 'SPOT', (x, y, 24.0), 30000, 'exterior', (1.0, 0.86, 0.7),
                   1.5, target=(0, 0, 6), spot=math.radians(26))
     # courtyard and roof fills (wide, soft, no shadows)
     add_light(coll, 'Fill_Courtyard', 'AREA', (-2, -1, 60), 16000, 'exterior', (1.0, 0.82, 0.62),
@@ -2877,13 +2939,13 @@ def surface_at(x, y):
     """Prayer surfaces in the completed sanctuary: (z, keep probability)."""
     global SURFACE_MASK
     r = math.hypot(x, y)
-    if in_rect(x, y, COURT, -1.0):
+    if in_oval(x, y, -1.0):
         return (0.1, 1.0) if r > MATAF_R + 1.5 else None
-    if in_rect(x, y, SAUDI_IN, 2):
-        return None
+    if in_rect(x, y, SAUDI_IN, 0):
+        return (22.8, 0.2) if not in_oval(x, y, 3.0) else None
     if SURFACE_MASK is None:
-        SURFACE_MASK = PolyMask([(SAUDI1_POLY, (22.8, 0.55)), (MASA_POLY, (36.4, 0.35)),
-                                 (FAHD_POLY, (30.7, 0.55)), (NORTH_IN, (40.7, 0.5)),
+        SURFACE_MASK = PolyMask([(SAUDI1_POLY, (22.8, 0.25)), (MASA_POLY, (36.4, 0.35)),
+                                 (FAHD_POLY, (30.7, 0.25)), (NORTH_IN, (40.7, 0.5)),
                                  (NORTH_OUT, (44.7, 0.5)), (NORTH_HULL, (0.15, 0.8)),
                                  (WEST_PLAZA, (0.15, 0.8)), (SOUTH_PLAZA, (0.15, 0.6))])
     s = SURFACE_MASK.get(x, y)
@@ -3466,6 +3528,27 @@ def clear_scene():
             sc.animation_data_clear()
 
 
+# Elements that sink away when the Mataf expansion begins (object names).
+RETIRE_AT_MATAF = ('Abbasid', 'Abbasid_Arches', 'Abbasid_Cols', 'Abbasid_Domes', 'Abbasid_Lanterns',
+                   'Abbasid_Merlons', 'Abbasid_OttArches', 'Abbasid_Wall', 'Saudi_Piers_In',
+                   'Saudi_Arches_In', 'Column_Fixtures')
+
+
+def retire_objects(names, frame):
+    """Bring the removal time (t_off) of whole objects forward to `frame`."""
+    for n in names:
+        ob = bpy.data.objects.get(n)
+        if ob is None or ob.type != 'MESH':
+            continue
+        a = ob.data.attributes.get('t_off')
+        if a is None:
+            continue
+        vals = [0.0] * len(a.data)
+        a.data.foreach_get('value', vals)
+        a.data.foreach_set('value', [min(v, frame + (i % 7)) for i, v in enumerate(vals)])
+        ob.data.update()
+
+
 def build_scene():
     clear_scene()
     _GN_VARIANTS.clear()
@@ -3518,6 +3601,7 @@ def build_scene():
         m.build(target_coll(name))
     for name, p in POINTS.items():
         make_points_object(name, target_coll(name), p['proto'], p['recs'], uniform=p['uniform'])
+    retire_objects(RETIRE_AT_MATAF, F(T['mataf'][0]))
     sc.frame_set(1)
 
 
