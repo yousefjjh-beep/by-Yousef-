@@ -10,3 +10,5 @@ A drawing register of Yousef's architecture projects. Each project opens full-sc
 Furniture models and textures in `projects/another-one/models/` are CC0 assets from Poly Haven.
 
 Building outlines, heights and roads in `projects/al-haramain/data/` come from OpenStreetMap contributors (ODbL) via the Overture Maps release 2026-11-18, and terrain from the AWS Terrain Tiles (Mapzen terrarium); they were packed offline into two JSON files per city (the geometry as base64).
+
+`projects/yemen-exodus/` uses administrative boundaries from geoBoundaries (CC BY 4.0), relief derived from the SRTM30+ elevation model via NOAA CoastWatch ERDDAP, and place coordinates checked against OpenStreetMap (ODbL) and GeoNames (CC BY 4.0).
