@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أفتك من الحارث بن ظالم · فيلم</title>
+<meta name="claude:search" content="A 13-minute Arabic short film, Deadlier than al-Harith ibn Zalim, about a pre-Islamic Arabian warrior and the saying his name became. Watch the film, read who he was, follow his story over painted storyboard panels, jump to any of the 18 scenes, read the poetry of the story, and follow three classical sources on his story. Arabic with an English version. Dark cinematic page in ivory and deep red with Arabic calligraphic type.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;600&family=Inter:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0f0c0a;--bg2:#1a1411;--ink:#efe6d6;--ink2:#b9ab95;--ink3:#7d705f;--red:#9e2b25;--gold:#d9a35a;--rule:rgba(239,230,214,.14)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "Noto Naskh Arabic","Amiri",serif;overflow-x:clip}
+a{color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.en{font-family:Inter,system-ui,sans-serif;direction:ltr;unicode-bidi:isolate}
+
+/* hero */
+header{background:radial-gradient(120% 80% at 50% 0%,#2a1712 0%,var(--bg) 70%);padding:clamp(22px,4vw,44px) 0 8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+h1{margin:0;font-family:Amiri,serif;font-weight:700;font-size:clamp(36px,6vw,64px);line-height:1.1}
+.sub{margin:4px 0 0;color:var(--ink2);font-size:16px}
+.sub .en{font-size:14px;color:var(--ink3);display:block}
+.facts{display:flex;gap:8px 22px;flex-wrap:wrap;color:var(--ink2);font-size:15px}
+.facts b{color:var(--ink);font-weight:600}
+.player{position:relative;background:#000;aspect-ratio:16/9;border:1px solid var(--rule);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.player video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000}
+.cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.big{position:absolute;inset:0;margin:auto;width:84px;height:84px;border-radius:50%;border:1px solid rgba(239,230,214,.5);background:rgba(15,12,10,.6);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding-left:6px}
+.big:hover{background:var(--red)}
+.ctl{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:18px 12px 8px;background:linear-gradient(transparent,rgba(0,0,0,.75));opacity:1;transition:opacity .3s}
+.player.playing.idle .ctl{opacity:0}
+.player.playing.idle{cursor:none}
+.ctl button{width:44px;height:44px;flex:none;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer;font-family:Inter,system-ui,sans-serif}
+.ctl button:hover{color:var(--gold)}
+.ctl input{flex:1;accent-color:var(--red);height:44px;cursor:pointer}
+.ctl span{font-size:13px;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.player:fullscreen{border:0;aspect-ratio:auto}
+@media(max-width:520px){#mu{display:none}.ctl{gap:4px;padding-inline:4px}}
+.now{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--ink2);font-size:15px}
+.now b{color:var(--gold);font-weight:600}
+.err{color:#e88;font-size:14px}
+
+/* sections */
+section{padding:clamp(36px,6vw,64px) 0;border-top:1px solid var(--rule)}
+h2{margin:0 0 6px;font-family:Amiri,serif;font-size:clamp(28px,3.6vw,40px);line-height:1.15}
+.lead{margin:0 0 26px;color:var(--ink2);max-width:70ch}
+.lead a.ep{color:var(--gold,#d9a441);text-decoration:underline;text-underline-offset:3px}
+
+/* scenes */
+.scenes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px}
+.sc button{all:unset;cursor:pointer;display:grid;gap:10px;width:100%}
+.sc button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.sc .im{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--bg2);border:1px solid var(--rule)}
+.sc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.sc button:hover img{transform:scale(1.04)}
+.sc .n{position:absolute;top:8px;inset-inline-start:8px;background:rgba(15,12,10,.8);color:var(--gold);font-family:Amiri,serif;font-size:18px;padding:0 10px;line-height:1.7}
+.sc .tm{position:absolute;bottom:8px;inset-inline-end:8px;background:rgba(15,12,10,.8);color:var(--ink);font:500 12px Inter,sans-serif;padding:3px 7px}
+.sc.on .im{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.sc h3{margin:0;font-family:Amiri,serif;font-size:22px;line-height:1.3}
+.sc q{display:block;quotes:none;color:var(--ink);font-family:Amiri,serif;font-size:19px;line-height:1.55;border-inline-start:2px solid var(--red);padding-inline-start:10px}
+.sc .alt{color:var(--ink3);font-size:13px;line-height:1.5}
+.sc .alt.en{text-align:left}
+.sc p{margin:0;color:var(--ink2);font-size:15px;line-height:1.7}
+
+/* galleries */
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-color:var(--ink3) transparent}
+.rail figure{flex:0 0 min(88%,760px);margin:0;scroll-snap-align:start}
+.rail img{width:100%;display:block;border:1px solid var(--rule);background:var(--bg2)}
+.rail figcaption{margin-top:8px;color:var(--ink2);font-size:15px}
+.rail.cards figure{flex-basis:min(70%,420px)}
+.rail.cards img{background:#000;aspect-ratio:16/9;object-fit:contain}
+.rhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px;margin-bottom:18px}
+.arrows button{width:44px;height:44px;border:1px solid var(--rule);background:var(--bg2);color:var(--ink);font-size:20px;cursor:pointer}
+.arrows button:hover{border-color:var(--gold);color:var(--gold)}
+
+
+/* story show */
+section.first{border-top:0}
+.show{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center}
+.show:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.stage{position:relative;aspect-ratio:2/1;overflow:hidden;border:1px solid var(--rule);background:var(--bg2);cursor:pointer}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1s,transform 9s linear}
+.stage img.on{opacity:1;transform:scale(1)}
+.txt .ch{margin:0;color:var(--gold);font-size:15px}
+.txt h3{margin:2px 0 10px;font-family:Amiri,serif;font-size:clamp(26px,3vw,34px);line-height:1.2}
+.txt p#stP{margin:0;font-size:18px;line-height:1.9;min-height:9.5em}
+.txt .nav{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.txt .nav button{width:44px;height:44px;border:1px solid var(--rule);background:var(--bg2);color:var(--ink);font-size:20px;cursor:pointer}
+.txt .nav button.auto{width:auto;padding:0 16px;font:inherit;font-size:15px}
+.txt .nav button:hover{border-color:var(--gold);color:var(--gold)}
+.txt .nav span{color:var(--ink3);font-size:13px;min-width:4em;text-align:center}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dots button{width:14px;height:14px;padding:0;border:0;border-radius:50%;background:var(--ink3);cursor:pointer;opacity:.5}
+.dots button.gap{margin-inline-start:10px}
+.dots button[aria-current="true"]{background:var(--gold);opacity:1}
+@media(max-width:820px){.show{grid-template-columns:minmax(0,1fr)}.txt p#stP{min-height:0}}
+@media (prefers-reduced-motion:reduce){.stage img{transition:opacity .2s;transform:none}}
+
+
+/* language + who */
+.lang{min-height:44px;padding:0 18px;border:1px solid var(--gold);background:none;color:var(--gold);font:500 15px Inter,"Noto Naskh Arabic",sans-serif;cursor:pointer}
+.lang:hover{background:var(--gold);color:var(--bg)}
+html[lang=en] body{font-family:Inter,system-ui,sans-serif;font-size:16px}
+html[lang=en] .sub .alt{font-family:"Noto Naskh Arabic",serif}
+.sub .alt{font-size:14px;color:var(--ink3);display:block}
+.credit{margin:10px 0 0;font-size:15px;color:var(--ink2)}
+.credit b{color:var(--ink);font-weight:700}
+.who{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.wiki{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg2);color:var(--ink);text-decoration:none}
+.wiki:hover{border-color:var(--gold);color:var(--gold)}
+.facts-list{margin:0;display:grid;gap:0;border-top:1px solid var(--rule)}
+.facts-list div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.facts-list dt{color:var(--gold)}
+.facts-list dd{margin:0}
+@media(max-width:820px){.who{grid-template-columns:minmax(0,1fr)}.facts-list div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* making of */
+.made{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.made div{border-top:2px solid var(--red);padding-top:12px}
+.made b{display:block;font-family:Amiri,serif;font-size:30px;color:var(--gold);line-height:1.2}
+.made span{color:var(--ink2);font-size:15px}
+.poems{list-style:none;margin:0;padding:0;display:grid;gap:22px}
+.poems li{padding:22px 24px;border:1px solid var(--rule);border-inline-start:3px solid var(--gold);background:var(--bg2);display:grid;gap:10px}
+.poems h3{margin:0;font-family:Amiri,serif;font-size:26px;line-height:1.2;color:var(--gold)}
+.poems .cx{margin:0;color:var(--ink2);font-size:15px;line-height:1.8;max-width:75ch}
+.verses{display:grid;gap:4px;margin:6px 0;font-family:Amiri,serif;font-size:clamp(19px,2.1vw,23px);line-height:1.9;color:var(--ink)}
+.verses p{margin:0;display:grid;grid-template-columns:1fr 1fr;column-gap:2.5em}
+.verses span:first-child{text-align:left}
+.verses span:last-child{text-align:right}
+.poems .st{color:var(--ink3);font-size:13px;letter-spacing:.04em}
+.poems .yt{justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--rule);color:var(--gold);text-decoration:none;font-size:15px}
+.poems .yt:hover{border-color:var(--gold)}
+@media (max-width:640px){.verses p{grid-template-columns:1fr;gap:0}.verses span:first-child,.verses span:last-child{text-align:right}.verses span:last-child{padding-inline-start:1.5em;margin-bottom:6px}}
+.src{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.src a{display:grid;gap:6px;height:100%;padding:18px;border:1px solid var(--rule);border-top:2px solid var(--red);background:var(--bg2);color:var(--ink);text-decoration:none}
+.src a:hover{border-color:var(--gold)}
+.src b{font-family:Amiri,serif;font-size:24px;line-height:1.25}
+.src .by{color:var(--gold);font-size:15px}
+.src span{color:var(--ink2);font-size:15px;line-height:1.7}
+.src .go{color:var(--gold);margin-top:auto}
+.src li{display:grid;gap:8px}
+.src .copy{justify-self:start;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:none;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer}
+.src .copy:hover{border-color:var(--gold);color:var(--gold)}
+.note{border-top:1px solid var(--rule);padding:26px 0}
+.note p{margin:0;max-width:70ch;color:var(--ink2);font-size:16px}
+.note b{color:var(--gold);font-weight:600}
+footer{padding:28px 0 40px;border-top:1px solid var(--rule);color:var(--ink3);font-size:14px}
+@media (prefers-reduced-motion:reduce){.sc img{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1 data-en="Deadlier than al-Harith ibn Zalim">أفتك من الحارث بن ظالم</h1>
+        <p class="sub" data-en="A short film about a pre-Islamic Arabian warrior whose name became a byword for ruthlessness<span class=&quot;alt&quot; dir=&quot;rtl&quot; lang=&quot;ar&quot;>أفتك من الحارث بن ظالم · فيلم قصير</span>">فيلم قصير عن فارس جاهلي صار اسمه مثلاً في شدة الفتك<span class="alt en">Deadlier than al-Harith ibn Zalim · a short film</span></p>
+        <p class="credit" data-en="Prepared by <b>Eng. Yousef Ibn Jabbara</b>">إعداد: <b>م. يوسف ابن جبارة</b></p>
+      </div>
+      <div class="facts"><button type="button" id="lang" class="lang" lang="en">English</button></div>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="who" class="first">
+    <div class="wrap who">
+      <div>
+        <h2 data-en="Who was al-Harith ibn Zalim?">الحارث بن ظالم: من هو؟</h2>
+        <p class="lead" data-en="A pre-Islamic Arab horseman and poet from Banu Murra of Dhubyan, and one of the most notorious killers of his age. He killed Khalid ibn Ja‘far al-Kilabi, the man who had slain his father, while Khalid was under the protection of the king of al-Hira. Breaking the king’s protection made him a hunted man for the rest of his life, and his name passed into Arabic proverbs.">فارس وشاعر جاهلي من بني مرّة من ذبيان، ومن أشهر فتّاك العرب. قتل خالد بن جعفر الكلابي، قاتلَ أبيه، وهو في جوار ملك الحيرة، فصار طريداً بقية عمره، وصار اسمه مثلاً عند العرب.</p>
+        <a class="wiki" href="https://ar.wikipedia.org/wiki/%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D8%AB_%D8%A8%D9%86_%D8%B8%D8%A7%D9%84%D9%85_%D8%A7%D9%84%D9%85%D8%B1%D9%8A" target="_blank" rel="noopener" data-en="Read about him on Wikipedia (Arabic) ↗">اقرأ عنه في ويكيبيديا ↗</a>
+      </div>
+      <dl class="facts-list">
+        <div><dt data-en="Name">الاسم والنسب</dt><dd data-en="al-Harith ibn Zalim ibn Jadhima ibn Yarbu‘ ibn Ghayz ibn Murra ibn ‘Awf ibn Sa‘d ibn Dhubyan">الحارث بن ظالم بن جذيمة بن يربوع بن غيظ بن مرّة بن عوف بن سعد بن ذبيان</dd></div>
+        <div><dt data-en="Tribe">القبيلة</dt><dd data-en="Banu Murra of Dhubyan, of Ghatafan, in Najd">بنو مرّة من ذبيان، من غطفان، وموطنهم نجد</dd></div>
+        <div><dt data-en="Era">العصر</dt><dd data-en="Pre-Islamic Arabia; died about 600 CE, killed in Syria">الجاهلية، وتوفي نحو سنة ٦٠٠م مقتولاً في الشام</dd></div>
+        <div><dt data-en="Known as">عُرف بأنه</dt><dd data-en="A fatik (ruthless killer) and a poet">فاتك وشاعر</dd></div>
+        <div><dt data-en="In proverbs">في الأمثال</dt><dd data-en="“Deadlier than al-Harith ibn Zalim” and “Harder to reach than al-Harith ibn Zalim”">«أفتك من الحارث بن ظالم»، و«أمنع من الحارث بن ظالم»</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="story">
+    <div class="wrap">
+      <h2 data-en="The story">الحكاية</h2>
+      <p class="lead" data-en="The life of al-Harith ibn Zalim al-Murri as told by the writer Hammoud Al-Sahoud, in the episode <a class=&quot;ep&quot; href=&quot;https://youtu.be/Eg7D14bsKiY&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;>“From the Days and Battles of the Arabs” ↗</a> of the Sura podcast. The accounts differ.">سيرة الحارث بن ظالم المرّي كما يرويها الأديب حمود الصاهود، في حلقة <a class="ep" href="https://youtu.be/Eg7D14bsKiY" target="_blank" rel="noopener">«من أيام العرب وقتالهم» ↗</a> من بودكاست سُرى. والروايات فيها تختلف.</p>
+      <div class="show" id="show" tabindex="0" aria-roledescription="عرض" aria-label="حكاية الحارث في لوحات" data-en-label="The story of al-Harith in paintings">
+        <div class="stage" id="stage"></div>
+        <div class="txt">
+          <p class="ch" id="stCh"></p>
+          <h3 id="stT"></h3>
+          <p id="stP" aria-live="polite"></p>
+          <div class="nav">
+            <button type="button" id="stPrev" aria-label="اللوحة السابقة" data-en-label="Previous painting" data-en="‹">›</button>
+            <span id="stN" class="en"></span>
+            <button type="button" id="stNext" aria-label="اللوحة التالية" data-en-label="Next painting" data-en="›">‹</button>
+            <button type="button" id="stAuto" class="auto">تشغيل العرض</button>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="film">
+    <div class="wrap">
+      <h2 data-en="The film">الفيلم</h2>
+    <div class="player" id="pl">
+      <video id="va" playsinline preload="metadata" poster="img/poster.jpg"></video>
+      <video id="vb" playsinline preload="none" hidden></video>
+      <img class="cover" id="cover" src="img/poster.jpg" alt="">
+      <button type="button" class="big" id="big" aria-label="تشغيل الفيلم" data-en-label="Play the film"><svg viewBox="0 0 24 24" width="34" height="34"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      <div class="ctl" dir="ltr">
+        <button type="button" id="pp" aria-label="تشغيل">▶</button>
+        <input type="range" id="seek" min="0" max="823" step="0.1" value="0" aria-label="موضع الفيلم" data-en-label="Film position">
+        <span id="tm" class="en">0:00 / 13:43</span>
+        <button type="button" id="mu" aria-label="كتم الصوت" data-en-label="Mute">🔊</button>
+        <button type="button" id="fs" aria-label="ملء الشاشة" data-en-label="Full screen">⛶</button>
+      </div>
+    </div>
+    <div class="now"><span id="now" data-en="Press play, or pick a moment from the list below.">اضغط تشغيل، أو اختر وقفة من القائمة بالأسفل.</span><span id="err" class="err" hidden></span></div>
+    </div>
+  </section>
+
+  <section id="scenes">
+    <div class="wrap">
+      <h2 data-en="Moments in the story of al-Harith">وقفات في قصة الحارث</h2>
+      <p class="lead" data-en="From the blood of Shas ibn Zuhayr at the water, to the dates and pits in al-Nu‘man’s court, the night in the dome and the flight from tribe to tribe, to his end in Syria and the saying his name became. These are the stations of the story as the film tells it, each with what happened in it. Press any moment to start the film there.">من دم شاس بن زهير عند الماء، إلى التمر والنوى في مجلس النعمان، فليلة القبّة والفرار بين القبائل، حتى نهايته في الشام وبقاء اسمه مثلاً. هذه محطات الحكاية كما يرويها الفيلم، ولكل وقفة ما حدث فيها. اضغط على أي وقفة ليبدأ الفيلم منها.</p>
+      <ol class="scenes" id="list"></ol>
+    </div>
+  </section>
+
+
+
+  <section id="poems">
+    <div class="wrap">
+      <h2 data-en="The literary heritage">الموروث الأدبي</h2>
+      <p class="lead" data-en="The poetry that has come down with this story, spoken by its people at its turning points. The verses stay in Arabic.">ما بقي من شعر هذه الحكاية، قاله أصحابها في مواقفها.</p>
+      <ol class="poems">
+        <li>
+          <span class="st" data-en="After the killing of Shas ibn Zuhayr">بعد مقتل شاس بن زهير</span>
+          <h3 data-en="Riyah ibn al-Ashall al-Ghanawi">رياح بن الأشل الغنوي</h3>
+          <p class="cx" data-en="Wounded after killing the two Husayns of Abs, he reached water where a woman told him to surrender. He killed her, drank, and said:">بعد أن قتل الحُصينين من بني عبس وهو جريح، منعته امرأة من الماء وقالت له: استأسر، فقتلها وشرب، وقال:</p>
+          <div class="verses" dir="rtl" lang="ar"><p><span>قالت ليَ استأسِرْ لتكتِفَني</span><span>حيناً ويعلو قولُها قولي</span></p><p><span>ولَأنتِ أجرأُ من أسامةَ أو</span><span>منّي غداةَ وقفتُ للخيلِ</span></p><p><span>إذ الحُصينُ لدى الحُصينِ كما</span><span>عُدِلَ الرِّجازةُ جانبَ المَيلِ</span></p></div>
+        </li>
+        <li>
+          <span class="st" data-en="The killing of Zuhayr ibn Jadhima">مقتل زهير بن جذيمة</span>
+          <h3 data-en="Khalid ibn Ja‘far al-Kilabi">خالد بن جعفر الكلابي</h3>
+          <p class="cx" data-en="On his mare Hadhfa, which he kept ready for Zuhayr ibn Jadhima, before he caught and killed him:">في فرسه «حَذْفة» التي أعدّها لزهير بن جذيمة، قبل أن يدركه ويقتله:</p>
+          <div class="verses" dir="rtl" lang="ar"><p><span>أريغوني إراغتَكمُ فإنّي</span><span>وحَذْفةَ كالشَّجا تحت الوريدِ</span></p><p><span>مقرَّبةٌ أسوّيها بجَزْءٍ</span><span>وألحفُها ردائي في الجليدِ</span></p><p><span>لعلّ اللهَ يمكنني عليها</span><span>جِهاراً من زهيرٍ أو أُسَيدِ</span></p><p><span>فإمّا تثقفوني فاقتلوني</span><span>فمن أُثقَفْ فليس إلى خلودِ</span></p></div>
+        </li>
+        <li>
+          <span class="st" data-en="At the king’s gathering">في مجلس الملك</span>
+          <h3 data-en="al-Harith ibn Zalim">الحارث بن ظالم</h3>
+          <p class="cx" data-en="After Khalid taunted him at the king’s gathering, he went to a singer and had her sing these lines, warning Khalid that he would kill him:">بعد أن عيّره خالد بن جعفر في مجلس الملك بقتل قومه يوم حَراض، خرج وطلب من مغنّية أن تغنّي له هذه الأبيات، وفيها ينذر خالداً بالفتك:</p>
+          <div class="verses" dir="rtl" lang="ar"><p><span>تعلّمْ أبيتَ اللعنَ أنّي فاتكٌ</span><span>من اليومِ أو من بعدِه بابنِ جعفرِ</span></p><p><span>أخالدُ قد نبّهتَني غيرَ نائمٍ</span><span>فلا تأمننْ فتكي يدَ الدهرِ واحذرِ</span></p><p><span>أعيّرتني إن نلتَ منّا فوارساً</span><span>غداةَ حَراضٍ مثلَ جِنّانِ عبقرِ</span></p><p><span>أصابهمُ الدهرُ الختورُ بخَترةٍ</span><span>ومن لا يقِ اللهُ الحوادثَ يعثُرِ</span></p><p><span>فعلّكَ يوماً أن تنوءَ بضربةٍ</span><span>بكفِّ فتىً من قومِه غيرِ جيدرِ</span></p><p><span>يغُصُّ بها عُليا هوازنَ والمنى</span><span>لقاءُ أبي جَزْءٍ بأبيضَ مِبترِ</span></p></div>
+        </li>
+        <li>
+          <span class="st" data-en="After the killing of Khalid ibn Ja‘far">بعد مقتل خالد بن جعفر</span>
+          <h3 data-en="Qays ibn Zuhayr">قيس بن زهير</h3>
+          <p class="cx" data-en="He thanked al-Harith for killing Khalid, his father’s killer, yet would not give him refuge:">شكر بها الحارث على قتل خالد قاتل أبيه زهير، لكنه لم يُجِره:</p>
+          <div class="verses" dir="rtl" lang="ar"><p><span>جزاك اللهُ خيراً من خليلٍ</span><span>شفى من ذي تبولتِه الخليلا</span></p><p><span>أزحتَ بها جوىً ودخيلَ نفسٍ</span><span>تمخّخَ أعظُمي زمناً طويلا</span></p><p><span>كسوتَ الجعفريَّ أبا جَزيءٍ</span><span>ولم تحفلْ به سيفاً صقيلا</span></p><p><span>أبأتَ به زهيرَ بني بغيضٍ</span><span>وكنتَ لمثلِها ولها حمولا</span></p><p><span>كشفتَ له القناعَ وكنتَ ممّن</span><span>يُجلّي العارَ والأمرَ الجليلا</span></p></div>
+        </li>
+        <li>
+          <span class="st" data-en="After the killing of Khalid ibn Ja‘far">بعد مقتل خالد بن جعفر</span>
+          <h3 data-en="al-Harith ibn Zalim">الحارث بن ظالم</h3>
+          <p class="cx" data-en="His answer to Qays, blaming him for thanking him and then telling him to seek refuge elsewhere:">ردّه على قيس، يعاتبه لأنه شكره ثم طلب منه أن يجاور غيرهم:</p>
+          <div class="verses" dir="rtl" lang="ar"><p><span>أتاني عن قيسِ بني زهيرٍ</span><span>مقالةُ كاذبٍ ذكرَ التبولا</span></p><p><span>فلو كنتم كما قلتم لكنتم</span><span>لقاتلِ ثأرِكم حِرزاً أصيلا</span></p><p><span>ولكن قلتمُ جاوِرْ سوانا</span><span>فقد جلّلتَنا حدثاً جليلا</span></p><p><span>ولو كانوا همُ قتلوا أخاكم</span><span>لما طردوا الذي قتلَ القتيلا</span></p></div>
+        </li>
+        <li>
+          <span class="st" data-en="The killing of the king’s son Sharahbil">مقتل شرحبيل ابن الملك</span>
+          <h3 data-en="al-Harith ibn Zalim">الحارث بن ظالم</h3>
+          <p class="cx" data-en="After killing the king’s son Sharahbil in revenge for the women under his protection, he sent these lines threatening the king himself:">بعد أن قتل شرحبيل ابن الملك ثأراً لجاراته، أرسلها إلى الملك يهدّده، وفيها أن الثالثة ستكون رأسه:</p>
+          <div class="verses" dir="rtl" lang="ar"><p><span>قِفا فاسمعا أُخبرْكما إذ سألتُما</span><span>محاربُ مولاه وثكلانُ نادمُ</span></p><p><span>فأُقسمُ لولا من تعرّضَ دونَه</span><span>لخالطَه صافي الحديدةِ صارمُ</span></p><p><span>حسبتَ أبا قابوسَ أنك سالمٌ</span><span>ولمّا تُصِبْ ذلّاً وأنفُك راغمُ</span></p><p><span>أخُصْيَيْ حمارٍ باتَ يكدُمُ نجمةً</span><span>أتؤكلُ جاراتي وجارُك سالمُ</span></p><p><span>تمنّيتَه جهراً على غيرِ ريبةٍ</span><span>أحاديثَ طَسْمٍ إنّما أنت حالمُ</span></p><p><span>فإن تكُ أذوادٌ أُصبنَ وصِبيةٌ</span><span>فهذا ابنُ سلمى رأسُه متفاقمُ</span></p><p><span>علوتُ بذي الحيّاتِ مَفرِقَ رأسِه</span><span>وهل يركبُ المكروهَ إلا الأكارمُ</span></p><p><span>فتكتُ به كما فتكتُ بخالدٍ</span><span>وكان سلاحي تحتويه الجماجمُ</span></p><p><span>بدأتُ بهذي ثم أُثني بهذه</span><span>وثالثةٌ تبيضُّ منها المقادمُ</span></p></div>
+        </li>
+      </ol>
+    </div>
+  </section>
+  <section id="sources">
+    <div class="wrap">
+      <h2 data-en="Sources on his story">مصادر عن قصته</h2>
+      <p class="lead" data-en="Three classical sources that tell the story of al-Harith ibn Zalim, each in its own way.">ثلاثة مصادر تراثية تروي قصة الحارث بن ظالم، ولكل منها روايته.</p>
+      <ol class="src">
+        <li><a href="https://ketabonline.com/ar/books/10786/read?part=11&page=4076&index=3817836%2F3817885" target="_blank" rel="noopener"><b data-en="Kitab al-Aghani">الأغاني</b><span class="by" data-en="Abu al-Faraj al-Isfahani (d. 967)">أبو الفرج الأصفهاني (ت ٣٥٦هـ)</span><span data-en="Volume 11, the chapter on the killing of Khalid ibn Ja‘far ibn Kilab: the fullest account of al-Harith, Khalid and the wars that followed.">الجزء الحادي عشر، باب «ذكر مقتل خالد بن جعفر بن كلاب». أوسع رواية لقصة الحارث وخالد وما جرّته من حروب.</span><span class="go" data-en="Open the source ↗">افتح المصدر ↗</span></a><button type="button" class="copy" data-en="Copy link">نسخ الرابط</button></li>
+        <li><a href="https://ar.wikisource.org/wiki/%D8%A7%D9%84%D8%B9%D9%82%D8%AF_%D8%A7%D9%84%D9%81%D8%B1%D9%8A%D8%AF/%D8%A7%D9%84%D8%AC%D8%B2%D8%A1_%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9/15" target="_blank" rel="noopener"><b data-en="Al-‘Iqd al-Farid">العقد الفريد</b><span class="by" data-en="Ibn ‘Abd Rabbih of al-Andalus (d. 940)">ابن عبد ربه الأندلسي (ت ٣٢٨هـ)</span><span data-en="Volume 4, on the Days of the Arabs: Batn ‘Aqil and Khalid’s killing, the Day of Rahrahan, and al-Harith’s death at al-Khurba. Here he seeks the protection of Ma‘bad ibn Zurara rather than Hajib, one example of how the accounts differ.">الجزء الرابع، في أيام العرب: يوم بطن عاقل ومقتل خالد، ويوم رحرحان، ويوم مقتل الحارث بالخربة. وفيه أن الحارث استجار بمعبد بن زرارة لا بحاجب، وهو مثال على اختلاف الروايات.</span><span class="go" data-en="Open the source ↗">افتح المصدر ↗</span></a><button type="button" class="copy" data-en="Copy link">نسخ الرابط</button></li>
+        <li><a href="https://ar.wikisource.org/wiki/%D9%86%D8%B2%D9%87%D8%A9_%D8%A7%D9%84%D9%81%D8%AA%D9%8A%D8%A7%D9%86_%D9%81%D9%8A_%D8%AA%D8%B1%D8%A7%D8%AC%D9%85_%D8%A8%D8%B9%D8%B6_%D8%A7%D9%84%D8%B4%D8%AC%D8%B9%D8%A7%D9%86/%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D8%AB_%D8%A8%D9%86_%D8%B8%D8%A7%D9%84%D9%85_%D8%A7%D9%84%D9%85%D8%B1%D9%8A_%D8%A7%D9%84%D9%81%D8%A7%D8%AA%D9%83" target="_blank" rel="noopener"><b data-en="Nuzhat al-Fityan fi Tarajim Ba‘d al-Shuj‘an">نزهة الفتيان في تراجم بعض الشجعان</b><span class="by" data-en="Muhammad al-‘Arabi al-Tabbani (1966)">محمد العربي التبّاني (١٩٦٦)</span><span data-en="The entry “al-Harith ibn Zalim al-Murri, the fatik”: his life gathered from the books of literature and the Days of the Arabs in one chapter.">ترجمة «الحارث بن ظالم المرّي الفاتك»: سيرته مجموعة من كتب الأدب والأيام في فصل واحد.</span><span class="go" data-en="Open the source ↗">افتح المصدر ↗</span></a><button type="button" class="copy" data-en="Copy link">نسخ الرابط</button></li>
+      </ol>
+    </div>
+  </section>
+</main>
+<aside class="note"><div class="wrap"><p data-en="<b>A note:</b> This is an attempt by a non-specialist to imagine this story and tell it in a cinematic style."><b>تنويه:</b> هذه محاولة من غير متخصص لتصوّر هذه القصة وسردها بأسلوب سينمائي.</p></div></aside>
+<footer><div class="wrap" data-en="Deadlier than al-Harith ibn Zalim · Prepared by Eng. Yousef Ibn Jabbara · Built by Yousef · 2026. The images and scenes are AI-generated; the story comes from the books of the Days of the Arabs as told by the podcast.">أفتك من الحارث بن ظالم · إعداد: م. يوسف ابن جبارة · Built by Yousef · ٢٠٢٦. الصور والمشاهد مولّدة بالذكاء الاصطناعي، والحكاية من كتب أيام العرب كما رواها البودكاست.</div></footer>
+
+<script>
+{
+const SCENES = [{"t": "شاس عند الماء", "at": 5.2, "ar": "كان القتيل شاس بن زهير، وأبوه سيّد غطفان كلها.", "en": "The slain man was Shas, son of Zuhayr, lord of all Ghatafan.", "what": "شاس بن زهير عائد من عند النعمان، وناقته محمّلة بهدايا الملك. ينزل عند غدير بين الجبال ليغتسل، ولا يدري أن رجلاً من غنيّ يراقبه من أعلى الجبل وقوسه في يده.", "te": "Shas at the water", "we": "Shas ibn Zuhayr, returning from al-Nu‘man with his camel laden with the king’s gifts, stops at a pool among the mountains to bathe, unaware that a man of Ghani is watching from the ridge, bow in hand."}, {"t": "زهير والإتاوة في عكاظ", "at": 50.2, "ar": "أنا قاتل زهير، أو مقتول دونه.", "en": "I will kill Zuhayr, or die trying.", "what": "في سوق عكاظ يجلس زهير بن جذيمة سيّد غطفان، وقبائل هوازن تؤدي إليه الإتاوة. تأتيه عجوز بقدح سمن فيدفعها بقوسه فتسقط. خالد بن جعفر يرى ذلك فيغلي، ويقسم أن يقتل زهيراً.", "te": "Zuhayr and the tribute at Ukaz", "we": "At the fair of Ukaz, Zuhayr ibn Jadhima, lord of Ghatafan, takes tribute from the tribes of Hawazin. An old woman brings him a bowl of ghee and he pushes her down with his bow. Khalid ibn Ja‘far sees it, seethes, and swears to kill Zuhayr."}, {"t": "خالد يدرك زهيراً", "at": 95.2, "ar": "اضرب! اقتلنا معاً!", "en": "Strike! Kill us both!", "what": "يترصّد خالد زهيراً حتى يلحقه في الفلاة عند الفجر. يطارده بفرسه حتى يحاذيه، ثم يثب عليه فيسقطان معاً، ويصيح خالد بأصحابه أن يضربوا ولو قتلوهما معاً.", "te": "Khalid overtakes Zuhayr", "we": "Khalid lies in wait for Zuhayr and catches him in the open desert at dawn. He rides alongside, leaps on him and they fall together, and Khalid shouts to his men to strike even if they kill them both."}, {"t": "التمر والنوى في مجلس النعمان", "at": 140.2, "ar": "أما أنا فأكلت التمر وأبقيت النوى، وأما أنت فأكلته بنواه.", "en": "I ate the dates and left the pits. You ate them, pits and all.", "what": "بعد مقتل زهير يجلس خالد في مجلس النعمان مزهوّاً. وأمامه الحارث بن ظالم، وكان لزهير يد عنده. يأكل خالد التمر ويرمي النوى أمام الحارث يعيّره، والحارث صامت لا يتحرك، ثم يرد عليه بكلمة صارت مثلاً.", "te": "Dates and pits in al-Nu‘man’s court", "we": "After Zuhayr’s death Khalid sits proudly in al-Nu‘man’s court. Facing him is al-Harith ibn Zalim, who owed Zuhayr a favour. Khalid eats dates and throws the pits before al-Harith to shame him; al-Harith sits silent and still, then answers with words that became a proverb."}, {"t": "التسلّل إلى القبّة ليلاً", "at": 185.2, "ar": "أعرفتني؟ هذا جزاء يدك عندي.", "en": "Do you know me? This is the reward for your favor.", "what": "خالد نازل في جوار النعمان، في قبّة حمراء من أدم وسط معسكر الملك. يتسلّل الحارث ليلاً بين الخيام والحرس نيام، حتى يدخل القبّة على خالد فيوقظه ثم يقتله.", "te": "Into the dome by night", "we": "Khalid is lodged under al-Nu‘man’s protection in a red leather dome in the middle of the king’s camp. Al-Harith slips between the tents at night while the guards sleep, enters the dome, wakes Khalid, and kills him."}, {"t": "الفرار قبل الفجر", "at": 230.2, "ar": "قتله في جوار الملك، والجوار عند العرب أغلى من الدم.", "en": "He killed him under the king's protection, and to the Arabs protection is dearer than blood.", "what": "يخرج الحارث من القبّة وقد قتل رجلاً في جوار الملك. يركب فرسه والمعسكر يستيقظ خلفه بالمشاعل، ويفرّ في الفلاة حتى يطلع عليه الفجر.", "te": "Flight before dawn", "we": "Al-Harith leaves the dome having killed a man under the king’s protection. He mounts as the camp wakes behind him with torches, and flees across the desert until dawn breaks."}, {"t": "طريد بين القبائل", "at": 276.2, "ar": "طاف في أحياء العرب، وكلهم يعرف أن من آواه فقد اشترى حرباً.", "en": "He wandered among the tribes, and all knew that whoever sheltered him had bought a war.", "what": "صار الحارث مطلوباً للملك. يطوف على أحياء العرب يطلب من يجيره، فكلما اقترب من حيّ أداروا له ظهورهم وأطفؤوا نارهم، لأن من آواه فقد عادى النعمان.", "te": "Outcast among the tribes", "we": "Now wanted by the king, al-Harith goes from camp to camp asking for protection. Wherever he comes near, they turn their backs and put out their fires, for whoever shelters him becomes al-Nu‘man’s enemy."}, {"t": "جوار حاجب بن زرارة", "at": 321.2, "ar": "انزل. أنت ممنوع في بيت حاجب بن زرارة.", "en": "Dismount. You are under protection in the house of Hajib ibn Zurara.", "what": "يصل الحارث منهكاً إلى بيت حاجب بن زرارة سيّد بني تميم. يتردد الرجال حوله، لكن حاجباً يخرج ويركز رمحه في الرمل بينه وبينهم علامةً على أنه في جواره، ثم يدخله بيته ويكرمه.", "te": "Under Hajib ibn Zurara’s protection", "we": "Exhausted, al-Harith reaches the house of Hajib ibn Zurara, lord of Banu Tamim. The men around hesitate, but Hajib comes out and plants his spear in the sand between him and them as a sign of protection, then takes him in and honours him."}, {"t": "يوم رحرحان", "at": 366.2, "ar": "كان الحارث قد رحل، وبقيت الحرب.", "en": "Al-Harith had gone. The war remained.", "what": "جوار حاجب للحارث يشعل حرباً بين بني عامر وبني تميم. يلتقي الجمعان في وادي رحرحان تحت جبل أحمر، والحارث نفسه قد رحل، لكن الحرب التي أشعلها بقيت.", "te": "The Day of Rahrahan", "we": "Hajib’s protection of al-Harith sparks a war between Banu Amir and Banu Tamim. The two hosts meet in the valley of Rahrahan beneath a red mountain. Al-Harith himself has gone, but the war he lit remains."}, {"t": "أسير في الفلاة", "at": 411.2, "ar": "باعوه عبداً بزِقّ خمر، وما عرفوا أن ملوكاً تطلب رأسه.", "en": "They sold him as a slave for a skin of wine, not knowing that kings wanted his head.", "what": "الحارث وحده في الفلاة، ينام عند فرسه وسيفه بجانبه. يتسلل إليه ثلاثة من الصعاليك، يأخذون سيفه وفرسه ويوثقونه، ثم يبيعونه عبداً بزقّ خمر، ولا يعرفون من هو.", "te": "Captive in the wilderness", "we": "Alone in the desert, al-Harith sleeps by his horse with his sword beside him. Three brigands creep up, take his sword and horse, bind him, and sell him as a slave for a skin of wine, not knowing who he is."}, {"t": "حصن الحنفي", "at": 456.2, "ar": "أما وقد دخل الحصن، فليس لكم عليه سبيل.", "en": "Now that he has entered the fort, you have no claim on him.", "what": "يفلت الحارث من آسريه ويعدو نحو حصن من الطين في اليمامة، والرجال يطاردونه. يراه صاحب الحصن الحنفي من فوق السور فيأمر بفتح الباب، فيدخل، ويمنع الحنفيّ طالبيه منه.", "te": "The fort of al-Hanafi", "we": "Al-Harith breaks free and runs toward a mud fort in Yamama with men chasing him. The lord of the fort, al-Hanafi, sees him from the wall and orders the gate opened; he enters, and al-Hanafi keeps his pursuers from him."}, {"t": "ردّ الفرس ومئة ناقة", "at": 501.2, "ar": "ردّ الفرس إلى صاحبها، ومعها مئة ناقة.", "en": "He returned the horse to its owner, and a hundred camels with it.", "what": "يخرج الحارث من الحصن على فرس سوداء أعاره إياها الحنفي. وبعد زمن يأتي رسوله يقود الفرس نفسها ومعها مئة ناقة، وفاءً لمن أجاره.", "te": "The horse returned with a hundred camels", "we": "Al-Harith leaves the fort on a black mare lent by al-Hanafi. Some time later his messenger arrives leading the same mare, with a hundred camels, in thanks to the man who sheltered him."}, {"t": "سَوق الجارات والإبل", "at": 547.2, "ar": "ولمّا عجز الملك عن الحارث، مدّ يده إلى جاراته.", "en": "When the king could not reach al-Harith, he reached for the women under his protection.", "what": "يعجز النعمان عن الوصول إلى الحارث، فيرسل فرسانه إلى جاراته، النساء اللواتي في جواره. يقلبون خيامهن ويسوقونهن مع الإبل إلى الملك.", "te": "The women and camels driven off", "we": "Unable to reach al-Harith, the king sends his riders against the women under his protection. They overturn their tents and drive them off with the camels to the king."}, {"t": "استنقاذ الإبل", "at": 592.2, "ar": "أتؤكل جاراتي وجارك سالم؟", "en": "Are those under my protection devoured, while yours stay safe?", "what": "يأتي الحارث ليلاً ملثّماً إلى مرعى إبل الملك حيث الجارات. الحرّاس نيام، فيحلّ عقال الإبل بهدوء، وتركبها النساء، ويخرج بهن جميعاً تحت ضوء القمر.", "te": "Freeing the camels", "we": "Al-Harith comes by night, veiled, to the king’s camel pasture where the women are held. The guards are asleep; he quietly unties the camels, the women mount, and he leads them all out under the moon."}, {"t": "سرج سنان", "at": 637.2, "ar": "هذا سرج سنان، وهو آيته إليك.", "en": "This is Sinan’s saddle, his token to you.", "what": "يأتي الحارث بيت امرأة سنان، ومعه سرج زوجها علامةً على أنه رسوله. عندها ابن النعمان الصغير ترضعه. تتردد المرأة وهي تنظر إلى السرج، ثم تسلّمه الصبي، فيأخذه الحارث ويمضي..", "te": "Sinan’s saddle", "we": "Al-Harith comes to the house of Sinan’s wife carrying her husband’s saddle as a sign that he is Sinan’s messenger. With her is al-Nu‘man’s infant son, whom she is nursing. She hesitates, looking at the saddle, then hands him the boy, and al-Harith takes him and goes."}, {"t": "ناقة الملك", "at": 682.2, "ar": "ناقتي. مَن فيه خير فليذبحها. وما قربها أحد.", "en": "My camel. Let any man who dares slaughter her. None ever has.", "what": "يلجأ الحارث إلى الشام، إلى بلاط الملك الغساني. وللملك ناقة مسنّة تسرح حرّة، في عنقها سكين وزناد وكيس ملح، تحدّياً لمن يجرؤ على نحرها. لم يقترب منها أحد قط.", "te": "The king’s camel", "we": "Al-Harith takes refuge in Syria at the court of the Ghassanid king. The king has an old she-camel that roams free with a knife, a fire-steel and a bag of salt at her neck, a challenge to anyone who dares slaughter her. No one has ever come near her."}, {"t": "ليلة نحر الناقة", "at": 727.2, "ar": "لا أشتهي إلا الشحم.", "en": "I crave nothing but fat.", "what": "زوجة الحارث مريضة لا تأكل، وتقول إنها لا تشتهي إلا الشحم. يسمع الحارث رغاء ناقة الملك في الظلام، فيقوم ويخرج إليها..", "te": "The night of the camel", "we": "Al-Harith’s wife is ill and will not eat; she says she craves nothing but fat. In the dark al-Harith hears the king’s camel groan, rises, and goes out to her."}, {"t": "النهاية: السيف والعمامة", "at": 772.2, "ar": "ذهب الحارث، وبقي المثل: أفتك من الحارث بن ظالم.", "en": "Al-Harith is gone. The saying remains: deadlier than al-Harith ibn Zalim.", "what": "تنتهي حكاية الحارث في الشام، ولا يبقى منه إلا سيفه وعمامته واسمه. ويصير اسمه مثلاً عند العرب في شدة الفتك.", "te": "The end: the sword and the turban", "we": "Al-Harith’s story ends in Syria. Nothing of him remains but his sword, his turban and his name, which became a byword among the Arabs for ruthlessness."}];
+const STORY = [["التمهيد", "شرارة الحرب", "كان شاس بن زهير عائداً من عند النعمان بن المنذر، وناقته محمّلة بهدايا الملك. نزل يغتسل عند ماء في ديار غنيّ، فرآه رياح بن الأسك الغنوي، فصاح به أن يستتر فلم يجبه، فرماه بسهم فقتله، ثم دفنه وأخذ ما معه.", "Prologue", "The spark of war", "Shas ibn Zuhayr was riding home from al-Nu‘man ibn al-Mundhir, his camel laden with the king’s gifts. He stopped to bathe at a pool in the land of Ghani, where Riyah ibn al-Asakk al-Ghanawi saw him and called on him to cover himself. Shas did not answer, so Riyah shot him dead with an arrow, buried him and took what he carried."], ["التمهيد", "شرارة الحرب", "عرف زهير بن جذيمة، سيّد غطفان، قاتل ابنه، فأثخن في غنيّ قتلاً وأبى أن يقبل الدية. وكانت هوازن تؤدي إليه الإتاوة في سوق عكاظ، فأتته امرأة بسمن لم يعجبه، فدفعها بقوسه حتى سقطت. رأى ذلك خالد بن جعفر الكلابي فأقسم: أنا قاتل زهير أو مقتول دونه.", "Prologue", "The spark of war", "Zuhayr ibn Jadhima, lord of Ghatafan, learned who had killed his son. He slaughtered Ghani without mercy and refused blood money. Hawazin brought him tribute at the fair of Ukaz; when a woman offered him ghee he did not like, he shoved her down with his bow. Khalid ibn Ja‘far al-Kilabi saw it and swore: I will kill Zuhayr, or die trying."], ["التمهيد", "شرارة الحرب", "ترصّد خالد زهيراً حتى أدركه، فطُعنت فرسه القعساء حتى أبطأت، واعتنقه خالد فسقطا معاً، وضربه جندع بن البكاء على رأسه فمات منها. وكان خالد هو نفسه من قتل ظالماً أبا الحارث يوم حُراض، فنشأ الحارث يتيماً يطلب ثأره.", "Prologue", "The spark of war", "Khalid lay in wait for Zuhayr and overtook him. Zuhayr’s mare al-Qa‘sa’ was speared until she slowed; Khalid seized him and they fell together, and Jundu‘ ibn al-Bakka’ struck Zuhayr on the head and killed him. Khalid was also the man who had killed Zalim, al-Harith’s father, on the Day of Hurad, so al-Harith grew up an orphan bent on revenge."], ["القصة الأولى", "فتكة القبّة", "في مجلس النعمان جلس خالد يأكل التمر ويرمي النوى بين يدي الحارث، يعيّره بأنه لم يُبقِ لهم شيئاً. فقال الحارث: أما أنا فأكلت التمر وأبقيت النوى، وأما أنت فأكلته بنواه. ومنّ عليه خالد بقتل زهير، وكانت لزهير يد عند الحارث، فأجابه: سأجزيك عليها.", "The first story", "The killing in the dome", "In al-Nu‘man’s court Khalid sat eating dates and throwing the pits in front of al-Harith, taunting him that nothing had been left for his people. Al-Harith said: I ate the dates and left the pits; you ate them, pits and all. Khalid then boasted of killing Zuhayr, to whom al-Harith owed a favour, and al-Harith replied: I will repay you for it."], ["القصة الأولى", "فتكة القبّة", "أنذره الحارث بشعر قبل أن يأتيه، فلم يحترس خالد، وبات في قبّة حمراء في جوار الملك. وفي الليل تجاوز الحارث الحرس حتى دخل عليه، فأيقظه وقال: أعرفتني؟ هذا جزاء يدك عندي. ثم قتله.", "The first story", "The killing in the dome", "Al-Harith warned him in verse before he came, but Khalid took no care and slept in a red dome under the king’s protection. At night al-Harith slipped past the guards, entered, woke him and said: Do you know me? This is the reward for your favour. Then he killed him."], ["القصة الأولى", "فتكة القبّة", "قتل الحارث رجلاً في جوار الملك، والجوار عند العرب أغلى من الدم. ففرّ قبل الفجر، والملك وهوازن كلها تطلبه، وحين بلغ قومه قالوا له: تنحَّ عنّا.", "The first story", "The killing in the dome", "He had killed a man under the king’s protection, and to the Arabs protection is dearer than blood. He fled before dawn with the king and all Hawazin hunting him, and when he reached his own people they told him: keep away from us."], ["القصة الثانية", "الطريد", "صار الحارث يتنقّل بين القبائل يبحث عمّن يجيره، وكل حيّ يعلم أن من آواه فقد جرّ على نفسه الملك وبني عامر معاً.", "The second story", "The outcast", "Al-Harith wandered from tribe to tribe looking for someone to shelter him, and every camp knew that whoever took him in would draw both the king and Banu Amir upon itself."], ["القصة الثانية", "الطريد", "حتى أجاره حاجب بن زرارة، سيّد بني دارم من تميم. فلمّا زحف بنو عامر يقودهم الأحوص بن جعفر، خيّر الحارثُ حاجباً بين أن يقاتل معه أو يرحل عنه، فقال حاجب: تنحَّ عنّي غير ملوم. فرحل الحارث.", "The second story", "The outcast", "At last Hajib ibn Zurara, lord of Banu Darim of Tamim, took him under his protection. When Banu Amir marched on them under al-Ahwas ibn Ja‘far, al-Harith offered Hajib a choice: he would fight beside him, or leave. Hajib said: go, and no blame on you. So al-Harith left."], ["القصة الثانية", "الطريد", "وكان يوم رحرحان: التقى الفريقان عند الإبل في الوادي بعد رحيل الحارث، وأُسر معبد بن زرارة أخو حاجب ومات في الأسر. رحل الحارث، وبقيت الحرب التي أشعلها.", "The second story", "The outcast", "Then came the Day of Rahrahan. The two sides met over the camels in the valley after al-Harith had gone, and Ma‘bad ibn Zurara, Hajib’s brother, was captured and died in captivity. Al-Harith was gone; the war he had lit remained."], ["القصة الثالثة", "أسير بزقّ خمر", "نام الحارث في فلاة، وسيفه وفرسه بعيدان عنه، فأخذه قوم لا يعرفونه، وضربوه ليخبرهم من هو فأبى، ثم باعوه عبداً بزقّ خمر.", "The third story", "Sold for a skin of wine", "Al-Harith slept in the open desert with his sword and horse out of reach. Men who did not know him seized him and beat him to make him say who he was. He refused, and they sold him as a slave for a skin of wine."], ["القصة الثالثة", "أسير بزقّ خمر", "وقرب اليمامة أفلت منهم وعدا إلى حصن سيّد من بني حنيفة فأجاره. وخيّر الحنفيُّ مطارديه: أن يدفع لهم ثمنه، أو يعطيه فرساً وسيفاً ثم هم وشأنهم معه. فاختاروا الثانية.", "The third story", "Sold for a skin of wine", "Near Yamama he broke free and ran to the fort of a lord of Banu Hanifa, who took him under his protection. Al-Hanafi gave the pursuers a choice: he would pay them his price, or give him a horse and a sword and leave them to deal with him. They chose the second."], ["القصة الثالثة", "أسير بزقّ خمر", "خرج الحارث على فرس الحنفي، فقاتلهم حتى أعجزهم وبلغ ديار بني قشير، ثم ردّ الفرس إلى الحنفي ومعها مئة ناقة، وفاءً لمن أجاره.", "The third story", "Sold for a skin of wine", "Al-Harith rode out on al-Hanafi’s horse, fought them until they gave up, and reached the land of Banu Qushayr. Then he sent the horse back to al-Hanafi with a hundred camels, in thanks to the man who had sheltered him."], ["القصة الرابعة", "جاراته وابن الملك", "ولمّا عجز الملك عن الحارث مدّ يده إلى من في جواره: أغار الأسود بن المنذر، أخو النعمان، على جارات الحارث، فاستاق الإبل وأخذ النسوة.", "The fourth story", "His protected women and the king’s son", "When the king could not reach al-Harith, he struck at those under his protection: al-Aswad ibn al-Mundhir, al-Nu‘man’s brother, raided al-Harith’s protected women, drove off the camels and carried off the women."], ["القصة الرابعة", "جاراته وابن الملك", "فلحق بهم الحارث، ففكّ النسوة وردّ الإبل، وقال: أتؤكل جاراتي وجارك سالم؟ ومن تعدّى على جاره فكأنما تعدّى عليه.", "The fourth story", "His protected women and the king’s son", "Al-Harith rode after them, freed the women and brought back the camels, saying: Are those under my protection devoured, while yours stay safe? Whoever wrongs a man’s protected wrongs the man himself."], ["القصة الرابعة", "جاراته وابن الملك", "ثم أخذ سرج سنان بن أبي حارثة وأتى امرأته سلمى، وعندها شرحبيل ابن الأسود صغيراً تسترضعه، وقال إن سناناً بعثه ليأخذ الغلام لعلّهم يصطلحون مع الملك، وهذا سرجه آية إليها. فدفعته إليه، فقتله.", "The fourth story", "His protected women and the king’s son", "Then he took the saddle of Sinan ibn Abi Haritha and went to Sinan’s wife, Salma, who was nursing Shurahbil, the infant son of al-Aswad. He told her Sinan had sent him to fetch the boy so they might make peace with the king, and the saddle was his token. She handed him the boy, and he killed him."], ["القصة الخامسة", "ناقة الغسّاني", "لجأ الحارث بنسائه إلى الشام، فأجاره يزيد بن عمرو الغسّاني. وللملك ناقة مسنّة أطلقها ترعى وحدها، في عنقها مُدية وزناد وملح، فلا يجرؤ عليها أحد.", "The fifth story", "The Ghassanid’s camel", "Al-Harith took his women to Syria, where Yazid ibn ‘Amr the Ghassanid gave him protection. The king had an old she-camel that grazed alone, with a knife, a fire-steel and salt hung at her neck, and no one dared touch her."], ["القصة الخامسة", "ناقة الغسّاني", "وفي سنة جوع توحّمت امرأة الحارث على الشحم، فنحر الناقة وأتاها بسنامها. ودلّ الكاهنُ الخِمسُ التغلبي الملكَ عليه، فقتله الحارث في بيته.", "The fifth story", "The Ghassanid’s camel", "In a year of hunger al-Harith’s pregnant wife craved fat, so he slaughtered the camel and brought her its hump. The soothsayer al-Khims al-Taghlibi revealed it to the king, and al-Harith killed the soothsayer in his own house."], ["القصة الخامسة", "ناقة الغسّاني", "فدفع الملك الحارثَ إلى ابن الخِمس فقتله بأبيه. وحمل القاتل سيف الحارث إلى عكاظ، فرآه قيس بن زهير فقتله به. ذهب الحارث، وبقي المثل: «أفتك من الحارث بن ظالم».", "The fifth story", "The Ghassanid’s camel", "The king handed al-Harith over to the son of al-Khims, who killed him for his father. The killer carried al-Harith’s sword to Ukaz, where Qays ibn Zuhayr saw it and killed him with it. Al-Harith was gone, but the saying remained: deadlier than al-Harith ibn Zalim."]];
+let LANG = 'ar';
+try { if (localStorage.getItem('harith-lang') === 'en') LANG = 'en'; } catch (e) {}
+const EN = () => LANG === 'en';
+const T = (ar, en) => EN() ? en : ar;
+const AR = n => EN() ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const mmss = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* the film is stored as six self-contained parts; two video elements play them back to back */
+const PARTS = [["p0.mp4", 0, 140.2], ["p1.mp4", 140.2, 136], ["p2.mp4", 276.2, 135], ["p3.mp4", 411.2, 136], ["p4.mp4", 547.2, 135], ["p5.mp4", 682.2, 140.83]]; // [file, start, duration]
+const TOTAL = PARTS.reduce((t, p) => Math.max(t, p[1] + p[2]), 0);
+const pl = document.getElementById('pl'), err = document.getElementById('err'), now = document.getElementById('now');
+const V = [document.getElementById('va'), document.getElementById('vb')];
+const cover = document.getElementById('cover'), pp = document.getElementById('pp'), seek = document.getElementById('seek'), tm = document.getElementById('tm'), big = document.getElementById('big');
+seek.max = TOTAL.toFixed(1);
+let act = 0, idx = 0, wantPlay = false, dragging = false;
+const vid = () => V[act], other = () => V[1 - act];
+const partAt = t => { let i = 0; PARTS.forEach((p, k) => { if (t >= p[1] - .05) i = k; }); return i; };
+function load(el, i){ if (el.dataset.i !== String(i)) { el.dataset.i = i; el.src = 'film/' + PARTS[i][0]; el.load(); } }
+function prepNext(){ if (idx + 1 < PARTS.length) { const o = other(); o.preload = 'auto'; load(o, idx + 1); } }
+load(V[0], 0);
+function show(){ V.forEach((el, k) => el.hidden = k !== act); }
+function globalTime(){ return PARTS[idx][1] + (vid().currentTime || 0); }
+function seekTo(t, play){
+  t = Math.max(0, Math.min(TOTAL - .2, t));
+  const i = partAt(t), local = t - PARTS[i][1];
+  if (play !== undefined) wantPlay = play;
+  if (i !== idx) {
+    vid().pause();
+    if (other().dataset.i === String(i)) act = 1 - act; // the next part is already waiting
+    idx = i; load(vid(), i); show();
+  }
+  const el = vid(), go = () => { el.currentTime = local; if (wantPlay) el.play().catch(() => {}); prepNext(); };
+  if (el.readyState >= 1) go(); else el.addEventListener('loadedmetadata', go, { once: true });
+  ui();
+}
+function toggle(){ if (vid().paused) { wantPlay = true; vid().play().catch(() => {}); prepNext(); } else { wantPlay = false; vid().pause(); } }
+V.forEach((el, k) => {
+  el.addEventListener('ended', () => { if (k !== act) return; if (idx + 1 < PARTS.length) { act = 1 - act; idx++; load(vid(), idx); show(); vid().currentTime = 0; vid().play().catch(() => {}); prepNext(); } else { wantPlay = false; ui(); } });
+  el.addEventListener('timeupdate', () => { if (k === act) ui(); });
+  el.addEventListener('play', () => { if (k === act) ui(); });
+  el.addEventListener('pause', () => { if (k === act) ui(); });
+  el.addEventListener('error', () => { if (k === act) { err.hidden = false; err.textContent = T('تعذّر تحميل جزء من الفيلم، أعد تحميل الصفحة.', 'Part of the film failed to load. Reload the page.'); } });
+  el.addEventListener('click', toggle);
+});
+big.addEventListener('click', toggle);
+pp.addEventListener('click', toggle);
+seek.addEventListener('input', () => { dragging = true; tm.textContent = mmss(+seek.value) + ' / ' + mmss(TOTAL); });
+seek.addEventListener('change', () => { dragging = false; seekTo(+seek.value); });
+const mu = document.getElementById('mu');
+mu.addEventListener('click', () => { const m = !V[0].muted; V.forEach(el => el.muted = m); mu.textContent = m ? '🔇' : '🔊'; });
+document.getElementById('fs').addEventListener('click', () => {
+  if (document.fullscreenElement) return document.exitFullscreen().catch(() => {});
+  if (pl.requestFullscreen) pl.requestFullscreen().catch(() => {}); else if (vid().webkitEnterFullscreen) vid().webkitEnterFullscreen();
+});
+let idleT; const wake = () => { pl.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => pl.classList.add('idle'), 2500); };
+pl.addEventListener('pointermove', wake); pl.addEventListener('pointerdown', wake);
+pl.tabIndex = -1;
+pl.addEventListener('keydown', e => {
+  if (e.target === seek) return;
+  if (e.key === ' ' || e.key === 'k') { e.preventDefault(); toggle(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(globalTime() + 5); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(globalTime() - 5); }
+});
+
+let cur = -2;
+function ui(force){
+  const t = globalTime(), playing = !vid().paused;
+  pl.classList.toggle('playing', playing); big.hidden = playing || t > .5; cover.hidden = playing || t > .5; pp.textContent = playing ? '❚❚' : '▶'; pp.setAttribute('aria-label', playing ? T('إيقاف مؤقت', 'Pause') : T('تشغيل', 'Play'));
+  if (playing) wake();
+  if (!dragging) { seek.value = t.toFixed(1); tm.textContent = mmss(t) + ' / ' + mmss(TOTAL); }
+  let i = -1; SCENES.forEach((s, k) => { if (t >= s.at - .1) i = k; });
+  if (t > 815) i = -1;
+  if (i === cur && !force) return; cur = i;
+  document.querySelectorAll('.sc.on').forEach(x => x.classList.remove('on'));
+  if (i >= 0) { document.getElementById('s' + (i+1)).classList.add('on'); now.innerHTML = T('الوقفة', 'Moment') + ' <b>' + AR(i+1) + '</b> · ' + esc(T(SCENES[i].t, SCENES[i].te)); }
+  else if (t > 1) now.textContent = t < 5.2 ? T('العنوان', 'Title') : T('الخاتمة', 'Ending');
+  else now.textContent = T('اضغط تشغيل، أو اختر وقفة من القائمة بالأسفل.', 'Press play, or pick a moment from the list below.');
+}
+
+function renderScenes(){ document.getElementById('list').innerHTML = SCENES.map((s, i) => `
+  <li class="sc${i === cur ? ' on' : ''}" id="s${i+1}"><button type="button" data-i="${i}" aria-label="${T('شغّل الوقفة', 'Play moment')} ${i+1}: ${esc(T(s.t, s.te))}">
+    <span class="im"><img src="ch/${String(i+1).padStart(2,'0')}.jpg" alt="" loading="lazy"><span class="n">${AR(i+1)}</span><span class="tm">${mmss(s.at)}</span></span>
+    <h3>${esc(T(s.t, s.te))}</h3>
+    <q>${esc(T(s.ar, s.en))}</q>
+    <span class="alt ${EN() ? '' : 'en'}" ${EN() ? 'dir="rtl" lang="ar"' : ''}>${esc(T(s.en, s.ar))}</span>
+    <p>${esc(T(s.what, s.we))}</p>
+  </button></li>`).join(''); }
+
+document.getElementById('list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  seekTo(SCENES[+b.dataset.i].at + .05, true);
+  pl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+});
+
+/* the story, told over the storyboard panels */
+const stage = document.getElementById('stage'), dots = document.getElementById('dots'), showEl = document.getElementById('show');
+stage.innerHTML = STORY.map((s, i) => `<img src="story/${String(i+1).padStart(2,'0')}.jpg" alt=""${i ? ' loading="lazy"' : ''}>`).join('');
+dots.innerHTML = STORY.map((s, i) => `<button type="button"${i && STORY[i-1][0] !== s[0] ? ' class="gap"' : ''}></button>`).join('');
+let si = 0, auto = null;
+function story(i){
+  si = (i + STORY.length) % STORY.length; const s = STORY[si];
+  stage.querySelectorAll('img').forEach((im, k) => im.classList.toggle('on', k === si));
+  dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === si ? 'true' : 'false'));
+  const o = EN() ? 3 : 0;
+  document.getElementById('stCh').textContent = s[o];
+  document.getElementById('stT').textContent = s[o+1];
+  document.getElementById('stP').textContent = s[o+2];
+  stage.querySelectorAll('img').forEach((im, k) => im.alt = T('لوحة ', 'Painting ') + AR(k+1) + ': ' + STORY[k][o+1]);
+  dots.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-label', T('اللوحة ', 'Painting ') + AR(k+1)));
+  document.getElementById('stN').textContent = (si + 1) + ' / ' + STORY.length;
+}
+const stAuto = document.getElementById('stAuto');
+function setAuto(on){ clearInterval(auto); auto = on ? setInterval(() => { if (si === STORY.length - 1) setAuto(false); else story(si + 1); }, 9000) : null; stAuto.textContent = on ? T('إيقاف العرض', 'Stop slideshow') : T('تشغيل العرض', 'Play slideshow'); stAuto.setAttribute('aria-pressed', String(on)); }
+document.getElementById('stNext').addEventListener('click', () => { story(si + 1); if (auto) setAuto(true); });
+document.getElementById('stPrev').addEventListener('click', () => { story(si - 1); if (auto) setAuto(true); });
+stAuto.addEventListener('click', () => { if (!auto && si === STORY.length - 1) story(0); setAuto(!auto); });
+dots.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { story([...dots.children].indexOf(b)); if (auto) setAuto(true); } });
+stage.addEventListener('click', () => { story(si + 1); if (auto) setAuto(true); });
+showEl.addEventListener('keydown', e => { const fwd = EN() ? 'ArrowRight' : 'ArrowLeft', back = EN() ? 'ArrowLeft' : 'ArrowRight'; if (e.key === fwd) { e.preventDefault(); story(si + 1); } else if (e.key === back) { e.preventDefault(); story(si - 1); } });
+document.querySelectorAll('.arrows button').forEach(b => b.addEventListener('click', () => {
+  const r = document.getElementById(b.dataset.r), w = r.firstElementChild ? r.firstElementChild.getBoundingClientRect().width + 16 : 300;
+  r.scrollBy({ left: (EN() ? w : -w) * +b.dataset.d, behavior: 'smooth' });
+}));
+document.querySelectorAll('.rail').forEach(r => { r.tabIndex = 0; r.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); const w = r.firstElementChild.getBoundingClientRect().width + 16; r.scrollBy({ left: e.key === 'ArrowLeft' ? -w : w, behavior: 'smooth' }); }
+}); });
+
+/* links to other sites: inside the Built by Yousef frame, ask the site to open them */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="https://"]'); if (!a || window.parent === window) return;
+  e.preventDefault(); window.parent.postMessage({ open: a.href }, '*');
+});
+document.querySelectorAll('.src .copy').forEach(b => b.addEventListener('click', async () => {
+  const url = b.previousElementSibling.href;
+  try { await navigator.clipboard.writeText(url); b.textContent = T('تم النسخ', 'Copied'); }
+  catch (e) { b.textContent = url; }
+  setTimeout(() => { b.textContent = T('نسخ الرابط', 'Copy link'); }, 2000);
+}));
+
+/* language: Arabic (default) or English */
+const langBtn = document.getElementById('lang');
+function applyLang(){
+  const en = EN(), root = document.documentElement;
+  root.lang = en ? 'en' : 'ar'; root.dir = en ? 'ltr' : 'rtl';
+  document.title = en ? 'Deadlier than al-Harith ibn Zalim · film' : 'أفتك من الحارث بن ظالم · فيلم';
+  document.querySelectorAll('[data-en]').forEach(el => { if (el.dataset.ar === undefined) el.dataset.ar = el.innerHTML; el.innerHTML = en ? el.dataset.en : el.dataset.ar; });
+  document.querySelectorAll('[data-en-label]').forEach(el => { if (el.dataset.arLabel === undefined) el.dataset.arLabel = el.getAttribute('aria-label'); el.setAttribute('aria-label', en ? el.dataset.enLabel : el.dataset.arLabel); });
+  langBtn.textContent = en ? 'العربية' : 'English'; langBtn.lang = en ? 'ar' : 'en';
+  langBtn.setAttribute('aria-label', en ? 'اعرض الصفحة بالعربية' : 'Show this page in English');
+  renderScenes(); story(si); setAuto(!!auto); ui(true);
+}
+langBtn.addEventListener('click', () => { LANG = EN() ? 'ar' : 'en'; try { localStorage.setItem('harith-lang', LANG); } catch (e) {} applyLang(); });
+applyLang();
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Built by Yousef</title>
-<meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: houses, buildings, graphic work and presentations. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with key-plan thumbnails. A portfolio of houses, a mosque, an airport miniature and more.">
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: houses, buildings, graphic work and history. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with key-plan thumbnails. A portfolio of houses, a mosque, an airport miniature, a short film and more.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -163,13 +164,13 @@ body.viewing{overflow:hidden}
     <div>
       <p class="kicker">Architecture · Graphic · Riyadh · drawing register</p>
       <h1>Built by <span>Yousef</span></h1>
-      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: houses, buildings, graphic work and presentations.</p>
+      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: houses, buildings, graphic work and history.</p>
     </div>
     <div class="tblock" aria-label="Title block">
       <div><span>Register</span><b id="countT">00 projects</b></div>
       <div><span>Types</span><b id="typesT">00</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
-      <div><span>Updated</span><b>13.12.2026</b></div>
+      <div><span>Updated</span><b>21.12.2026</b></div>
     </div>
   </header>
 
@@ -216,9 +217,18 @@ const CATS = [
   { key:'houses',        code:'H', name:'Houses',        kind:'Architecture', note:'Private houses, their walkthroughs and build stories' },
   { key:'buildings',     code:'B', name:'Buildings',     kind:'Architecture', note:'Towers, a mosque and an airport' },
   { key:'graphic',       code:'G', name:'Graphic',       kind:'Image',        note:'Photographs and images made to move' },
-  { key:'presentations', code:'P', name:'Presentations', kind:'Story',        note:'Maps and stories told on screen' },
+  { key:'history',       code:'T', name:'History',       kind:'Story',        note:'Arab history and its stories, told as films and maps' },
 ];
 const PROJECTS = [
+  {
+    cat:'history', slug:'al-harith', created:'21.12.2026', title:'Deadlier than al-Harith ibn Zalim', place:'Arabia · Al-Hira · Syria', year:'2026', size:'Short film · 13:43 · 18 scenes',
+    desc:'أفتك من الحارث بن ظالم. A short film about the pre-Islamic warrior whose name became an Arabic saying for ruthlessness. It follows him from the date pits thrown at him in the court of al-Nu‘man, through the night he kills Khalid ibn Ja‘far under the king’s protection, his flight from tribe to tribe, slavery for a skin of wine and refuge in Yamama, to his end in Syria. Eighteen 45-second scenes with no spoken dialogue: each line appears on screen in Arabic with an English subtitle. The page opens with who he was and his story told over the painted storyboards, then the film; jump to any scene from the list under the player. Arabic and English. The scenes are AI-generated video; the story follows the telling of the writer Hammoud Al-Sahoud in the Sura podcast.',
+    views:[ { id:'al-harith', label:'Film', note:'Watch · 18 scenes · storyboards', file:'projects/al-harith/index.html' } ],
+    noScale:true,
+    site:[0,0,34,18],
+    plan:[[1.5,4,9.5,14],[10.5,4,18.5,14],[19.5,4,27.5,14],[28.5,4,33,14]],
+    void:[[0,1,34,2.6],[0,15.4,34,17]],
+  },
   {
     cat:'buildings', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · about 2 min',
     desc:'الحرمين الشريفين. One map of each holy city, built in front of you. It opens on the map of Arabia and flies down to Makkah: the Kaaba is built first, then Al-Masjid al-Haram, all 26,032 mapped buildings of the city, and the Clock Tower panel by panel to the crescent. The camera climbs to the top, dives back to the Kaaba, makes the seven circuits of the tawaf and stops on the mataf facing the tower at Isha. Then the road journey of 419 km to Madinah: the old mosque and the Green Dome first, the expansions, the city, the opening umbrellas, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
@@ -344,18 +354,19 @@ const PROJECTS = [
   },
   {
     cat:'buildings', slug:'al-kareem', created:'18.11.2026', title:'Al-Kareem Mosque', place:'Jeddah', year:'2026', size:'Prayer hall 27.6 × 13.7 m · minaret 26.6 m',
-    desc:'A mosque built straight from its SketchUp model. Scroll: the ground plan cut at 1.2 m rises into the building, the camera lands at the corner by the minaret, enters through the limestone porch and the walnut doors, walks under the bronze dome to the mihrab, then rises out over the lit building at dusk.',
+    desc:'A mosque built straight from its SketchUp model. Scroll: the ground plan cut at 1.2 m rises into the building, the camera lands at the corner by the minaret, enters through the limestone porch and the walnut doors, walks under the bronze dome to the mihrab, then rises out over the lit building at dusk. The qibla wall render is also here as a movable picture: drag it and the chandelier, the timber balcony and the stone wall shift in depth.',
     views:[
       { id:'al-kareem',      label:'Scroll walk', note:'Plan · porch · dome · mihrab · dusk', file:'projects/al-kareem/index.html' },
       { id:'al-kareem-walk', label:'Walkthrough', note:'Free walk · outside and inside', file:'projects/al-kareem/walk/index.html' },
       { id:'al-kareem-hijazi', label:'Hijazi edition', note:'Coastal Hijazi style · sketch perspectives', file:'projects/al-kareem/hijazi/index.html' },
+      { id:'al-kareem-qibla', label:'Qibla wall', note:'Movable picture · drag · walk in', file:'projects/al-kareem/qibla/index.html' },
     ],
     site:[0,2,66,50],
     plan:[[19.2,18.7,51.1,35.8],[15.7,27.2,19,35.9],[11,37,46,44],[21,8,31,17],[22,10.8,26.5,15.4]],
     void:[[3,16,15,34]],
   },
   {
-    cat:'presentations', slug:'arabia', created:'17.11.2026', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 4 sources',
+    cat:'history', slug:'arabia', created:'17.11.2026', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 4 sources',
     desc:'الجزيرة العربية مهد الرسالات السماوية. An interactive map of the prophets’ story from Adam to Muhammad ﷺ, set across Arabia. The map flies to each chapter, an animated scene rises from the place itself with a recorded narrator, an era timeline runs below, and a side panel compares the concept with the books of Mansour, Salibi and al-Rubaie.',
     views:[ { id:'arabia', label:'Presentation', note:'Map · scenes · narrator · sources', file:'projects/arabia/index.html' } ],
     site:[0,0,30,26],
@@ -363,7 +374,7 @@ const PROJECTS = [
     void:[[1,6,8,24]],
   },
   {
-    cat:'presentations', slug:'yemen-exodus', created:'23.12.2026', title:'From Hadramawt to the “Promised Land”', place:'Southern Yemen', year:'2026', size:'115 names · 5 episodes',
+    cat:'history', slug:'yemen-exodus', created:'23.12.2026', title:'From Hadramawt to the “Promised Land”', place:'Southern Yemen', year:'2026', size:'115 names · 5 episodes',
     desc:'من حضرموت إلى «أرض الميعاد». An interactive map of Omar Shouter’s study of Torah geography, as he set it out in five episodes of the Mujtama podcast: 115 biblical names with the Yemeni names he matches them to, placed on governorate and district boundaries over shaded relief. An animated journey follows the Exodus stations of Numbers 33, each group opens with its Torah passage, and every place shows how firmly it is located. Arabic and English.',
     views:[ { id:'yemen-exodus', label:'Interactive map', note:'Animated route · relief · Arabic and English', file:'projects/yemen-exodus/index.html' } ],
     site:[0,0,30,22],
@@ -384,7 +395,6 @@ const dayOf = p => { const [d,m,y] = (p.created||'01.01.2000').split('.').map(Nu
 PROJECTS.sort((a,b)=>CATS.findIndex(c=>c.key===a.cat)-CATS.findIndex(c=>c.key===b.cat) || dayOf(b)-dayOf(a));
 
 /* ---------------- sharing: the site's public link + #view id ---------------- */
-/* on GitHub Pages the links point to this copy; inside Claude they point to the artifact */
 const SITE_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw';
 const linkOf = v => SITE_URL + '#' + v.id;
 let openPop = null;
@@ -513,6 +523,12 @@ $('#homeBtn').addEventListener('click', ()=>{ location.hash = ''; show(''); });
 addEventListener('keydown', e=>{ if(e.key === 'Escape' && current) { location.hash = ''; show(''); } });
 /* a project page can ask the site to open another view: parent.postMessage({ go:'<view id>' }, '*') */
 addEventListener('message', e=>{ if(e.source === frame.contentWindow && e.data && typeof e.data.go === 'string' && ROUTES.has(e.data.go)) location.hash = e.data.go; });
+/* links to other sites inside a project page: parent.postMessage({ open:'https://…' }, '*') opens them from the site itself */
+addEventListener('message', e=>{
+  if(e.source !== frame.contentWindow || !e.data || typeof e.data.open !== 'string' || !/^https:\/\//.test(e.data.open)) return;
+  const a = document.createElement('a'); a.href = e.data.open; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  document.body.appendChild(a); a.click(); a.remove();
+});
 
 renderFilters();
 renderRegister();

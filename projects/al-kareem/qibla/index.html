@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Al-Kareem Mosque interior, Yousef Projects</title>
+<meta name="claude:search" content="A single render of the Al-Kareem Mosque prayer hall, built by Yousef Projects, turned into a movable picture. Drag to slide the view and the room shifts in depth: the chandelier and a timber balcony hang in front of the stone qibla wall, mihrab and green dome. A slider walks the camera in toward the mihrab. A 2.5D depth photo, also called a parallax or living picture.">
+<style>
+/* Plan: one full-screen WebGL picture, a small hint and one slider. Warm stone tones on near-black. */
+:root{--night:#0d0a07;--cream:#fff5e2;--gold:#e9c27a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stage:active{cursor:grabbing}
+.veil{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 95% at 50% 45%,transparent 60%,rgba(8,5,2,.42) 100%)}
+</style>
+<canvas id="stage" aria-label="Al-Kareem Mosque interior render that shifts in depth as you drag"></canvas>
+<div class="veil"></div>
+
+<style>
+.caption{position:fixed;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;pointer-events:none;padding:0 18px;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.caption h1{display:inline;margin:0;font-size:clamp(14px,4.2vw,18px);font-weight:500;letter-spacing:.16em;line-height:1.25;text-transform:uppercase;color:var(--cream)}
+.caption p{display:inline;margin:0 0 0 12px;font-size:10px;line-height:1.4;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.hint{position:fixed;left:0;right:0;top:calc(max(16px,env(safe-area-inset-top)) + 58px);text-align:center;pointer-events:none;
+  font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 12px rgba(0,0,0,.7);transition:opacity .8s}
+.hint.off{opacity:0}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));width:min(420px,calc(100vw - 36px));
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px;border-radius:999px;
+  background:rgba(20,14,8,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,245,226,.18);
+  font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.dock input{width:100%;accent-color:var(--gold);height:28px;margin:0}
+.dock button{font:inherit;letter-spacing:.16em;text-transform:uppercase;color:var(--cream);background:none;border:1px solid rgba(255,245,226,.35);
+  border-radius:999px;padding:7px 11px;min-height:32px;cursor:pointer}
+.dock button[aria-pressed="true"]{background:var(--gold);color:#1c1408;border-color:var(--gold)}
+</style>
+<header class="caption"><h1>Al-Kareem Mosque</h1><p>Interior · Built by Yousef Projects</p></header>
+<div class="hint" id="hint">Drag to move the picture</div>
+<div class="dock">
+  <label for="walk">Walk in</label>
+  <input id="walk" type="range" min="0" max="1" step="0.001" value="0" aria-label="Walk toward the wall">
+  <button id="drift" type="button" aria-pressed="true">Drift</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+  if(!window.THREE){document.getElementById('hint').textContent='3D library did not load';return;}
+  const T=THREE; T.ColorManagement.enabled=false;
+  const canvas=document.getElementById('stage');
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false});
+  renderer.outputColorSpace=T.LinearSRGBColorSpace;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x0d0a07,1);
+  const scene=new T.Scene(), cam=new T.OrthographicCamera(-1,1,.5,-.5,-10,10);
+
+  // picture is 1054 x 960; image coords q are centred, width = 1, y up
+  const IW=1054, IH=960, HR=IH/IW;
+  const loader=new T.TextureLoader(); let pending=4, started=false;
+  function tex(url,mip){const t=loader.load(url,()=>{if(--pending===0) start();});t.colorSpace=T.NoColorSpace;
+    if(mip===false){t.generateMipmaps=false;t.minFilter=T.LinearFilter;} else t.anisotropy=4; return t;}
+
+  // the room: every pixel is pulled by its own distance (hand-drawn nearness map)
+  const U={map:{value:tex('room.webp')},dep:{value:tex('depth.png',false)},Z:{value:1},asp:{value:1},hr:{value:HR},
+           p:{value:new T.Vector2()},cq:{value:new T.Vector2()},d:{value:new T.Vector2()},dz:{value:0}};
+  const room=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:U,
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`precision highp float;varying vec2 vUv;uniform sampler2D map,dep;uniform float Z,asp,hr,dz;uniform vec2 p,cq,d;
+      void main(){
+        vec2 qd=(vUv-.5)*vec2(asp,1.)/Z+p, uv; float n=.45;
+        for(int i=0;i<6;i++){ vec2 qs=cq+(qd-cq)*max(1.-dz*n,.04)+d*n; uv=qs/vec2(1.,hr)+.5; n=mix(n,texture2D(dep,clamp(uv,0.,1.)).r,.8); }
+        gl_FragColor=vec4(texture2D(map,clamp(uv,0.,1.)).rgb,1.);
+      }`}));
+  room.frustumCulled=false; room.renderOrder=1; scene.add(room);
+
+  // two things that hang free in front of the room
+  function cut(url,x0,y0,x1,y1,n,order){
+    const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:tex(url),transparent:true,depthTest:false}));
+    m.userData={q:new T.Vector2(((x0+x1)/2-IW/2)/IW,(IH/2-(y0+y1)/2)/IW),w:(x1-x0)/IW,h:(y1-y0)/IW,n};
+    m.renderOrder=order; scene.add(m); return m;
+  }
+  const chand=cut('chandelier.webp',160,0,510,256,.67,3), balc=cut('balcony.webp',0,0,104,624,.93,4);
+
+  // dust in the window light
+  const NP=60, pq=[], pgeo=new T.BufferGeometry(), ppos=new Float32Array(NP*3), psz=new Float32Array(NP);
+  for(let i=0;i<NP;i++) pq.push({x:-.48+Math.random()*.5,y:-.28+Math.random()*.5,n:.5+Math.random()*.4,ph:Math.random()*6.28,sp:.2+Math.random()*.5,s:.7+Math.random()*1.4});
+  pgeo.setAttribute('position',new T.BufferAttribute(ppos,3));pgeo.setAttribute('size',new T.BufferAttribute(psz,1));
+  const pMat=new T.ShaderMaterial({transparent:true,depthTest:false,blending:T.AdditiveBlending,uniforms:{pr:{value:1}},
+    vertexShader:'attribute float size;uniform float pr;void main(){gl_PointSize=size*pr;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'precision mediump float;void main(){float f=smoothstep(.5,0.,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(1.,.93,.78)*f*f*.32,1.);}'});
+  const dust=new T.Points(pgeo,pMat);dust.renderOrder=2;dust.frustumCulled=false;scene.add(dust);
+
+  // ---- state
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  let asp=1,Z=1,fmx=0,fmy=0;
+  const S={fx:.08,fy:-.04,tx:.08,ty:-.04,dz:0,tdz:0,drift:true,lastTouch:-9};
+  const DZMAX=1.12, N0=.45;
+  function size(){
+    const w=window.innerWidth,h=window.innerHeight; asp=w/h; renderer.setSize(w,h,false);
+    cam.left=-asp/2;cam.right=asp/2;cam.top=.5;cam.bottom=-.5;cam.updateProjectionMatrix();
+    Z=1.09*Math.max(asp,1/HR);                       // fill the screen, with a little spare for the sway
+    fmx=Math.max(0,.5-asp/(2*Z)-.012); fmy=Math.max(0,HR/2-.5/Z-.012);
+    pMat.uniforms.pr.value=renderer.getPixelRatio()*h/820;
+  }
+  const place=(m,cq,d,p,dz,t)=>{
+    const u=m.userData, k=1-dz*u.n; if(k<.12){m.visible=false;return;} m.visible=true;
+    const mg=1/k; m.scale.set(Z*u.w*mg,Z*u.h*mg,1);
+    m.position.set(Z*(cq.x+(u.q.x-cq.x-d.x*u.n)*mg-p.x), Z*(cq.y+(u.q.y-cq.y-d.y*u.n)*mg-p.y),0);
+    m.material.opacity=clamp((k-.12)/.25,0,1);
+  };
+  const cq=new T.Vector2(), d=new T.Vector2(), p=new T.Vector2();
+  function frame(ms){
+    const t=ms/1000;
+    S.tx=clamp(S.tx,-fmx,fmx); S.ty=clamp(S.ty,-fmy,fmy);
+    S.fx+=(S.tx-S.fx)*.09; S.fy+=(S.ty-S.fy)*.09; S.dz+=(S.tdz-S.dz)*.08;
+    const idle=S.drift?clamp((t-S.lastTouch-1.2)/2,0,1):0;
+    // the camera steps sideways as the view slides, so near things pass faster than far ones
+    d.set(S.fx*.16+Math.sin(t*.42)*.02*idle, S.fy*.14+Math.sin(t*.31+1.3)*.012*idle);
+    cq.set(S.fx,S.fy);
+    const m0=1/(1-S.dz*N0); p.set(S.fx-d.x*N0*m0, S.fy-d.y*N0*m0);
+    U.Z.value=Z;U.asp.value=asp;U.p.value.copy(p);U.cq.value.copy(cq);U.d.value.copy(d);U.dz.value=S.dz;
+    place(chand,cq,d,p,S.dz,t); chand.rotation.z=Math.sin(t*.55)*.01;
+    place(balc,cq,d,p,S.dz,t);
+    for(let i=0;i<NP;i++){const o=pq[i],k=1-S.dz*o.n; if(k<.15){psz[i]=0;continue;}
+      const mg=1/k,qx=o.x+Math.sin(t*o.sp*.4+o.ph)*.02,qy=o.y+Math.cos(t*o.sp*.3+o.ph)*.014;
+      ppos[i*3]=Z*(cq.x+(qx-cq.x-d.x*o.n)*mg-p.x);ppos[i*3+1]=Z*(cq.y+(qy-cq.y-d.y*o.n)*mg-p.y);ppos[i*3+2]=0;
+      psz[i]=o.s*2.2*Z*mg*(.6+.4*Math.sin(t*o.sp*2+o.ph));}
+    pgeo.attributes.position.needsUpdate=true;pgeo.attributes.size.needsUpdate=true;
+    renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  function start(){ if(started) return; started=true; size(); requestAnimationFrame(frame); }
+  window.addEventListener('resize',size);
+
+  // ---- drag to slide, pinch or wheel or the slider to walk in
+  const hint=document.getElementById('hint'), walk=document.getElementById('walk'), driftBtn=document.getElementById('drift');
+  const pts=new Map(); let pinch=0;
+  const now=()=>performance.now()/1000;
+  const setWalk=v=>{S.tdz=clamp(v,0,1)*DZMAX; walk.value=clamp(v,0,1);};
+  canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});hint.classList.add('off');S.lastTouch=now();});
+  canvas.addEventListener('pointermove',e=>{
+    const o=pts.get(e.pointerId); if(!o) return; S.lastTouch=now();
+    if(pts.size===1){ const k=(1-S.dz*N0)/(Z*window.innerHeight); S.tx-=(e.clientX-o.x)*k; S.ty+=(e.clientY-o.y)*k; }
+    o.x=e.clientX;o.y=e.clientY;
+    if(pts.size===2){ const [a,b]=[...pts.values()], dd=Math.hypot(a.x-b.x,a.y-b.y); if(pinch) setWalk(S.tdz/DZMAX+(dd-pinch)/320); pinch=dd; }
+  });
+  const up=e=>{pts.delete(e.pointerId);pinch=0;S.lastTouch=now();};
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('wheel',e=>{e.preventDefault();setWalk(S.tdz/DZMAX-e.deltaY/900);S.lastTouch=now();hint.classList.add('off');},{passive:false});
+  walk.addEventListener('input',()=>{S.tdz=+walk.value*DZMAX;S.lastTouch=now();hint.classList.add('off');});
+  driftBtn.addEventListener('click',()=>{S.drift=!S.drift;driftBtn.setAttribute('aria-pressed',String(S.drift));S.lastTouch=-9;});
+  window.addEventListener('keydown',e=>{const k={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,.04],ArrowDown:[0,-.04]}[e.key]; if(k){S.tx+=k[0];S.ty+=k[1];S.lastTouch=now();}});
+  window.__pic=S;
+})();
+</script>
+</body>
+</html>
