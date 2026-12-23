@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Al-Masjid al-Haram, an Evolving Sanctuary · Built by Yousef</title>
+<meta name="claude:search" content="A short Blender film of Al-Masjid al-Haram growing around the Kaaba across ten eras, from the first enclosure to the Saudi expansions. Play the 32-second film and tap an era to jump to it; each era has a caption in Arabic and English. Styled as an architect's drawing sheet on warm paper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+:root{
+  --paper:#f2efe7; --paper-2:#e9e5da; --ink:#1d1c19; --amber:#e85d04;
+  --ink-2:rgba(29,28,25,.62); --ink-3:rgba(29,28,25,.32); --rule:rgba(29,28,25,.16);
+  --f-head:"Chakra Petch","Arial Narrow",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-ar:"IBM Plex Sans Arabic",Tahoma,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink)}
+body{font-family:var(--f-mono);font-size:12px;padding:clamp(16px,3vw,36px) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.ar{font-family:var(--f-ar);direction:rtl}
+.sheet{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(280px,440px) minmax(0,1fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.film{position:sticky;top:16px}
+.frame{border:1px solid var(--ink);background:var(--paper-2);padding:8px}
+video{display:block;width:100%;aspect-ratio:4/5;background:#cfc6b4;object-fit:cover}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ctl button{font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:0;padding:8px 12px;cursor:pointer;min-width:84px}
+.track{flex:1;height:22px;position:relative;cursor:pointer}
+.track i{position:absolute;left:0;right:0;top:10px;height:1px;background:var(--ink-3)}
+.track b{position:absolute;left:0;top:9px;height:3px;background:var(--amber);width:0}
+.track s{position:absolute;top:6px;width:1px;height:10px;background:var(--ink)}
+.time{font-variant-numeric:tabular-nums;color:var(--ink-2);min-width:74px;text-align:right}
+.credit{margin:10px 0 0;font-size:10px;line-height:1.55;color:var(--ink-2)}
+.kicker{margin:0 0 10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(30px,4.6vw,56px);line-height:.95;text-transform:uppercase;text-wrap:balance}
+h1 span{color:var(--amber)}
+.arTitle{margin:10px 0 0;font-size:20px;font-weight:600}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.meta span:first-child{color:var(--amber)}
+.lede{margin:16px 0 0;font-size:13px;line-height:1.65;color:var(--ink-2);max-width:62ch}
+.lede.ar{font-size:14.5px;line-height:1.9;margin-top:10px}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);margin:24px 0 0}
+.stages div{padding:8px 10px;border-right:1px solid var(--rule);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.stages div:last-child{border-right:0}
+.stages b{display:block;font-family:var(--f-head);font-size:20px;color:var(--ink-3);letter-spacing:0}
+.stages .ar{display:block;text-transform:none;letter-spacing:0;font-size:12px;margin-top:2px}
+.stages div.on{background:var(--ink);color:var(--paper)}
+.stages div.on b{color:var(--amber)}
+.eras{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--ink)}
+.eras li{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;padding:13px 4px;border-bottom:1px solid var(--rule);cursor:pointer;transition:background .2s}
+.eras li:hover{background:var(--paper-2)}
+.eras li.on{background:color-mix(in srgb,var(--amber) 9%,var(--paper))}
+.eras .n{font-family:var(--f-head);font-weight:600;font-size:22px;color:var(--ink-3);line-height:1}
+.eras li.on .n{color:var(--amber)}
+.eras .tag{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+.eras .en{margin:5px 0 0;font-size:12.5px;line-height:1.55}
+.eras .ar{margin:6px 0 0;font-size:14px;line-height:1.8;color:var(--ink-2)}
+.eras .t{float:right;font-size:10px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.care{margin:22px 0 0;padding:12px 14px;border:1px dashed var(--ink-3);font-size:11px;line-height:1.6;color:var(--ink-2)}
+.care .ar{display:block;margin-top:6px;font-size:13px}
+.more{display:inline-block;margin-top:18px;font:500 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--amber);padding-bottom:2px}
+@media (max-width:760px){
+  .sheet{grid-template-columns:1fr}
+  .film{position:static;max-width:440px;width:100%;justify-self:center}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <section class="film" aria-label="Film">
+    <div class="frame">
+      <video id="v" src="film.mp4" poster="poster.jpg" playsinline muted preload="metadata"></video>
+    </div>
+    <div class="ctl">
+      <button type="button" id="play">Play</button>
+      <div class="track" id="track" aria-label="Seek"><i></i><b id="prog"></b></div>
+      <span class="time" id="time">0:00 / 0:32</span>
+    </div>
+    <p class="credit">Made in Blender from a single script: terrain, architecture, procedural materials, crowds, light and camera. Footprints © OpenStreetMap contributors (ODbL) · terrain SRTM (NASA/USGS) · heights and details approximate.</p>
+  </section>
+
+  <section>
+    <p class="kicker">History · A study in four stages · Blender</p>
+    <h1>Al-Masjid al-Haram, <span>an Evolving Sanctuary</span></h1>
+    <p class="arTitle ar">المسجد الحرام عبر العصور</p>
+    <p class="meta"><span>Created 15.12.2026</span><span>Makkah</span><span>Film · 0:32 · 4 stages · 10 eras</span></p>
+    <p class="lede">The growth of the Holy Mosque around the Kaaba, from an inked line on parchment to the sanctuary of today. Each enclosure rises as white massing and warms into stone: Umar’s low wall, Uthman’s colonnades, the Umayyad and Abbasid arcades, the Ottoman domes, then the Saudi expansions. Tap an era to jump to it.</p>
+    <p class="lede ar">نموّ المسجد الحرام حول الكعبة، من خطّ بالحبر على رقّ إلى الحرم كما هو اليوم. كل توسعة تظهر كتلةً بيضاء ثم تكتسي بالحجر: جدار عمر، وأروقة عثمان، وأروقة الأمويين والعباسيين، والقباب العثمانية، ثم التوسعات السعودية. اضغط على أي عصر للانتقال إليه.</p>
+
+    <div class="stages" id="stages"></div>
+    <ol class="eras" id="eras"></ol>
+
+    <p class="care">No prophet, companion or sacred figure is shown. In the early stages the tawaf is suggested by small points of light; worshippers appear only in the modern stage, small and from a distance. No calligraphy is drawn and the kiswa band is plain.
+      <span class="ar">لا تظهر في الفيلم أي شخصية لنبيّ أو صحابي. في المراحل الأولى يُشار إلى الطواف بنقاط ضوء صغيرة، ولا يظهر المصلّون إلا في المرحلة الحديثة، صغاراً ومن بعيد. لا خطوط عربية مرسومة، وحزام الكسوة سادة.</span></p>
+
+    <a class="more" href="https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw#al-masjid-al-haram" target="_blank" rel="noopener">See also · the living miniature ↗</a>
+  </section>
+</div>
+
+<script>
+const STAGES = [
+  [0, 6, 'Foundations', 'الأسس'],
+  [6, 12, 'Early sanctuary', 'الحرم الأول'],
+  [12, 20, 'Historic expansions', 'التوسعات التاريخية'],
+  [20, 32, 'Saudi expansions', 'التوسعات السعودية'],
+];
+const ERAS = [
+  [0.5, '01', 'Islamic tradition', "The House whose foundations Ibrahim and Isma'il raised, as the Qur'an recounts (2:127). Shown here without figures.", 'البيت الذي رفع قواعده إبراهيم وإسماعيل عليهما السلام كما يذكر القرآن الكريم (البقرة ١٢٧). يُعرض هنا دون أي شخصيات.'],
+  [3.9, '01', 'Documented history · c. 610–634 CE', 'In the time of the Prophet Muhammad, peace be upon him, and Abu Bakr: an open space around the Kaaba, reached between houses.', 'في عهد النبي محمد ﷺ وأبي بكر رضي الله عنه: ساحة مكشوفة حول الكعبة يُوصل إليها بين البيوت.'],
+  [6.5, '02', 'c. 638 and 647 CE', 'Caliph Umar sets a low wall around the courtyard; Caliph Uthman enlarges it and adds shaded colonnades (as reported).', 'الخليفة عمر بن الخطاب يبني جداراً قصيراً حول الصحن، ثم يوسّعه الخليفة عثمان بن عفان ويضيف أروقة مظللة (كما تذكر الروايات).'],
+  [9.1, '02', 'c. 684 CE', 'Abd Allah ibn al-Zubayr enlarges the precinct again. The centre around the Kaaba stays open.', 'عبد الله بن الزبير يوسّع الحرم مرة أخرى، ويبقى ما حول الكعبة مكشوفاً.'],
+  [12.0, '03', 'Umayyad era · c. 692–715 CE', 'Higher walls, teak roofs and marble columns with restrained ornament on the arches. Forms are approximate.', 'العصر الأموي: جدران أعلى وسقوف من خشب الساج وأعمدة رخامية بزخرفة خفيفة على العقود. الأشكال تقريبية.'],
+  [14.9, '03', 'Abbasid era · 754–785 CE', 'Al-Mansur extends the north and west sides; al-Mahdi orders the colonnades around the Kaaba and adds minarets.', 'العصر العباسي: المنصور يوسّع الجهتين الشمالية والغربية، والمهدي يأمر بالأروقة حول الكعبة ويضيف المآذن.'],
+  [17.3, '03', 'Ottoman era · 1570s–1630s', 'A domed arcade associated with Mimar Sinan; careful repairs follow the flood of 1630. Dome count and spacing approximate.', 'العصر العثماني: رواق بالقباب يُنسب إلى المعمار سنان، تتبعه ترميمات دقيقة بعد سيل عام ١٦٣٠م. عدد القباب وتباعدها تقريبي.'],
+  [20.1, '04', 'Early Saudi era · 1920s–1970s', "Electric lighting, then the first expansion: two-storey halls around the Ottoman arcade and the Mas'a between Safa and Marwa.", 'العهد السعودي الأول: الإنارة الكهربائية، ثم التوسعة الأولى بأروقة من طابقين حول الرواق العثماني، والمسعى بين الصفا والمروة.'],
+  [22.6, '04', 'King Fahd expansion · from 1988', 'Multi-level halls, three domes, King Fahd Gate and two minarets, with escalators, cooling and pale marble courtyards.', 'توسعة الملك فهد: أروقة متعددة الطوابق وثلاث قباب وباب الملك فهد ومئذنتان، مع سلالم كهربائية وتبريد وساحات من الرخام الفاتح.'],
+  [25.1, '04', 'King Abdullah expansion · begun 2011', 'Vast northern halls and plazas, inaugurated in 2015 under King Salman. The clock tower complex to the south (2012) is not part of the mosque.', 'توسعة الملك عبدالله: أروقة وساحات شمالية واسعة افتُتحت عام ٢٠١٥ في عهد الملك سلمان. مجمّع الساعة جنوباً (٢٠١٢) ليس جزءاً من المسجد.'],
+  [28.3, '04', 'Al-Masjid al-Haram · today', 'A living sanctuary, grown outward over centuries around the Kaaba at its centre.', 'المسجد الحرام اليوم: حرم حيّ نما عبر القرون حول الكعبة في قلبه.'],
+];
+const v = document.getElementById('v'), play = document.getElementById('play'),
+      prog = document.getElementById('prog'), track = document.getElementById('track'), time = document.getElementById('time');
+const DUR = 32;
+const fmt = s => Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0');
+const stBox = document.getElementById('stages');
+STAGES.forEach(([a,b,en,ar],i)=>{ const d = document.createElement('div'); d.innerHTML = '<b></b><span></span><span class="ar"></span>';
+  d.querySelector('b').textContent = '0' + (i+1); d.children[1].textContent = en; d.children[2].textContent = ar; stBox.appendChild(d); });
+const list = document.getElementById('eras');
+ERAS.forEach(([t,n,tag,en,ar])=>{ const li = document.createElement('li');
+  li.innerHTML = '<span class="n"></span><div><span class="t"></span><span class="tag"></span><p class="en"></p><p class="ar"></p></div>';
+  li.querySelector('.n').textContent = n; li.querySelector('.t').textContent = fmt(t); li.querySelector('.tag').textContent = tag;
+  li.querySelector('.en').textContent = en; li.querySelector('.ar').textContent = ar;
+  li.addEventListener('click', ()=>{ v.currentTime = t + 0.05; v.play(); });
+  list.appendChild(li); });
+ERAS.forEach(([t])=>{ const s = document.createElement('s'); s.style.left = (t/DUR*100) + '%'; track.appendChild(s); });
+function sync(){
+  const t = v.currentTime || 0, d = v.duration || DUR;
+  prog.style.width = (t/d*100) + '%'; time.textContent = fmt(t) + ' / ' + fmt(d);
+  let e = 0; ERAS.forEach(([s],i)=>{ if(t >= s - 0.2) e = i; });
+  list.querySelectorAll('li').forEach((li,i)=>li.classList.toggle('on', i === e && t > 0));
+  [...stBox.children].forEach((el,i)=>el.classList.toggle('on', t >= STAGES[i][0] && t < STAGES[i][1] + (i === 3 ? 1 : 0) && t > 0));
+}
+v.addEventListener('timeupdate', sync);
+v.addEventListener('play', ()=>play.textContent = 'Pause');
+v.addEventListener('pause', ()=>play.textContent = 'Play');
+v.addEventListener('ended', ()=>play.textContent = 'Replay');
+play.addEventListener('click', ()=>{ v.paused ? v.play() : v.pause(); });
+track.addEventListener('click', e=>{ const r = track.getBoundingClientRect(); v.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)) * (v.duration || DUR); });
+sync();
+</script>
+</body>
+</html>

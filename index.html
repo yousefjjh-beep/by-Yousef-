@@ -239,6 +239,15 @@ const CATS = [
 ];
 const PROJECTS = [
   {
+    cat:'history', slug:'haram-evolution', created:'15.12.2026', title:'Al-Masjid al-Haram, an Evolving Sanctuary', place:'Makkah', year:'2026', size:'Blender film · 0:32 · 4 stages · 10 eras',
+    desc:'المسجد الحرام عبر العصور. A 32-second film made in Blender, entirely from one script: the growth of the Holy Mosque around the Kaaba, from an inked line on parchment to the sanctuary of today. Umar’s low wall, Uthman’s colonnades, the Umayyad and Abbasid arcades, the Ottoman domes, then the Saudi expansions of King Fahd and King Abdullah, each rising as white massing that warms into stone. No figures appear in the early stages; worshippers appear only in the modern one, small and from a distance. The page plays the film with each era’s caption in Arabic and English; tap an era to jump to it. Footprints from OpenStreetMap and mountains from SRTM elevation data; historic walls, heights and dome counts are approximate.',
+    views:[ { id:'haram-evolution', label:'Film', note:'Ten eras · Arabic and English', file:'projects/haram-evolution/index.html' } ],
+    noScale:true,
+    site:[-60,-40,60,40],
+    plan:[[-56,-36,56,-32],[-56,32,56,36],[-56,-32,-52,32],[52,-32,56,32],[-30,-20,30,-17],[-30,17,30,20],[-30,-17,-27,17],[27,-17,30,17],[-3,-3,3,3]],
+    void:[[-20,-12,20,12]],
+  },
+  {
     cat:'history', slug:'al-harith', created:'21.12.2026', title:'Deadlier than al-Harith ibn Zalim', place:'Arabia · Al-Hira · Syria', year:'2026', size:'Short film · 13:43 · 18 scenes',
     desc:'أفتك من الحارث بن ظالم. A short film about the pre-Islamic warrior whose name became an Arabic saying for ruthlessness. It follows him from the date pits thrown at him in the court of al-Nu‘man, through the night he kills Khalid ibn Ja‘far under the king’s protection, his flight from tribe to tribe, slavery for a skin of wine and refuge in Yamama, to his end in Syria. Eighteen 45-second scenes with no spoken dialogue: each line appears on screen in Arabic with an English subtitle. The page opens with who he was and his story told over the painted storyboards, then the film; jump to any scene from the list under the player. Arabic and English. The scenes are AI-generated video; the story follows the telling of the writer Hammoud Al-Sahoud in the Sura podcast.',
     views:[ { id:'al-harith', label:'Film', note:'Watch · 18 scenes · storyboards', file:'projects/al-harith/index.html' } ],
@@ -248,12 +257,30 @@ const PROJECTS = [
     void:[[0,1,34,2.6],[0,15.4,34,17]],
   },
   {
+    cat:'graphic', slug:'vision-2030', created:'26.11.2026', title:'Saudi Vision 2030: The Development Explosion', place:'Riyadh · Saudi Arabia', year:'2026', size:'16 scenes · one golden line · sound and autoplay',
+    desc:'رؤية ٢٠٣٠. A talk told with one golden line that never cuts. Grains of sand rise from the dunes and settle into the Vision 2030 mark, which pours into a single line in the sand. The line then becomes the 2016 deadline, the growth curve of the Public Investment Fund, a step over the tourism target, a gauge that stops at 55 percent non-oil, the Riyadh skyline, a metro route with nineteen stations, a take-off arc, The Line drawn long and then cut short, the Expo 2030 ring, a football pitch for 2034, a compute staircase and the calendar to 2030. Pluck the line like a string, turn on the sound and autoplay, draw the next four years yourself at the end, and turn the mark by dragging. A live countdown to Expo 2030 runs in the corner. Figures are as of November 2026, with sources at the foot of each scene and in the notes.',
+    views:[ { id:'vision-2030', label:'Presentation', note:'Tap or arrow keys · autoplay · sound', file:'projects/vision-2030/index.html' } ],
+    noScale:true,
+    site:[0,0,30,20],
+    plan:[[2,14,5,17],[6,12.5,9,17],[10,10.5,13,17],[14,8,17,17],[18,5.5,21,17],[22,3,25,17]],
+    void:[[1,17.6,29,18]],
+  },
+  {
     cat:'graphic', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · about 2 min',
     desc:'الحرمين الشريفين. One map of each holy city, built in front of you. It opens on the map of Arabia and flies down to Makkah: the Kaaba is built first, then Al-Masjid al-Haram, all 26,032 mapped buildings of the city, and the Clock Tower panel by panel to the crescent. The camera climbs to the top, dives back to the Kaaba, makes the seven circuits of the tawaf and stops on the mataf facing the tower at Isha. Then the road journey of 419 km to Madinah: the old mosque and the Green Dome first, the expansions, the city, the opening umbrellas, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
     views:[ { id:'al-haramain', label:'Build film', note:'Makkah · Madinah · Arabic and English', file:'projects/al-haramain/index.html' } ],
     site:[0,0,60,40],
     plan:[[5,5,27,9],[5,31,27,35],[5,9,9,31],[23,9,27,31],[15,18.5,17.5,21],[34,9,57,31]],
     void:[[9,9,23,31]],
+  },
+  {
+    cat:'graphic', slug:'al-masjid-al-haram', created:'09.12.2026', title:'Al-Masjid al-Haram, a Living Miniature', place:'Makkah', year:'2026', size:'Living miniature · sunset to night · layout simplified',
+    desc:'المسجد الحرام. A living miniature of the Holy Mosque in Makkah on a floating island, drawn entirely in code. Thousands of pilgrims circle the Kaaba, walk between Safa and Marwa in a cut-open gallery, and form circular rows for the Maghrib prayer as sunset turns to night under the clock tower. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera takes over. The layout is simplified to fit the island.',
+    views:[ { id:'al-masjid-al-haram', label:'Living miniature', note:'Orbit and zoom · auto camera · sunset to night', file:'projects/al-masjid-al-haram/index.html' } ],
+    noScale:true,
+    site:[-100,-70,100,70],
+    plan:[[-58,-44,58,-30],[-58,30,58,44],[-58,-30,-44,30],[44,-30,58,30],[-5,-5,5,5],[-92,-62,-66,-40]],
+    void:[[-34,-22,34,22]],
   },
   {
     cat:'graphic', slug:'golden-hour', created:'09.12.2026', title:'Golden Hour, in Layers', place:'Seaside boardwalk', year:'2026', size:'1 photograph · 4 depth layers',
@@ -281,13 +308,28 @@ const PROJECTS = [
     void:[[-190,-200,-165,220],[165,-200,190,220]],
   },
   {
+    cat:'graphic', slug:'airframe-001', created:'10.12.2026', title:'Airframe 001: A Wide-Body Built from Its Own Drawing', place:'Hangar 1, King Khalid International, Riyadh', year:'2026', size:'70 m long · 64 m span · 2 decks · 4 engines',
+    desc:'A four-engine wide-body drawn at full size on a hangar floor, then built off that drawing as you scroll: keel, 120 frames, stringers, wings, 1,440 skin panels, rivets, tail, engines, landing gear and paint. The camera then goes in through an engine, along the inside of the wing to the cargo hold, and up through premium class, a suite room, business pods and six first-class suites to a private upper deck and the flight deck, before the aircraft takes off at dusk. The livery and the cabins are original designs, drawn in code. It is set in the hangar of the King Khalid International miniature, and the pin on that hangar opens it too. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
+    views:[ { id:'airframe-001', label:'Scroll build', note:'Scroll · from the drawing to take-off', file:'projects/airframe-001/index.html' } ],
+    site:[-6,-37,76,37],
+    plan:[[0,-3.2,70,3.2],[22,-31,35,31],[58,-11,66,11]],
+    void:[],
+  },
+  {
     cat:'graphic', slug:'ruh-airport', created:'10.12.2026', title:'King Khalid International Airport', place:'Riyadh', year:'2026', size:'Island 1,320 × 800 m · 4 terminals · 2 runways',
-    desc:'مطار الملك خالد الدولي. A living miniature of RUH on a floating cutaway island, drawn entirely in code. Aircraft land, taxi to the jet bridges, are refuelled and loaded, push back and take off, while passengers move through a cut-open terminal and bags ride the conveyors in the hall beneath it. The light runs from golden hour through sunset to night and back. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera follows the action. The layout is compressed to fit the island. In Hangar 1 a royal wide-body, Airframe 001, is built from its own drawing: enter the hangar from the miniature, scroll from the plan on the floor through the structure, cabins, suites and flight deck, and watch it take off.',
-    views:[ { id:'ruh-airport', label:'Living miniature', note:'Orbit and zoom · auto camera · day to night', file:'projects/ruh-airport/index.html' },
-            { id:'airframe-001', label:'Hangar 1: Airframe 001', note:'Scroll · from the drawing to take-off', file:'projects/airframe-001/index.html' } ],
+    desc:'مطار الملك خالد الدولي. A living miniature of RUH on a floating cutaway island, drawn entirely in code. Aircraft land, taxi to the jet bridges, are refuelled and loaded, push back and take off, while passengers move through a cut-open terminal and bags ride the conveyors in the hall beneath it. The light runs from golden hour through sunset to night and back. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera follows the action. The layout is compressed to fit the island. Hangar 1 holds Airframe 001, which is also listed as its own project: tap the pin on the hangar to go inside.',
+    views:[ { id:'ruh-airport', label:'Living miniature', note:'Orbit and zoom · auto camera · day to night', file:'projects/ruh-airport/index.html' } ],
     site:[-660,-400,660,400],
     plan:[[-560,282,560,328],[-560,-343,560,-297],[-385,-110,-215,-20],[-185,-110,-15,-20],[15,-110,185,-20],[215,-110,385,-20],[470,-215,640,-100]],
     void:[[-455,-248,455,-110],[172,-78,290,30],[-21,77,21,119]],
+  },
+  {
+    cat:'architecture', slug:'draft-to-build', created:'20.10.2026', title:'Draft to Build: A Typical Floor', place:'Apartment building · typical floor', year:'2026', size:'21.0 × 16.0 m · 2 apartments · 41 columns · about 3 min',
+    desc:'The typical floor of an apartment building, taken from its real AutoCAD drawing and drafted again on a CAD screen in the order a drafter works: grid lines, a 400 × 400 mm column copied to every crossing, 300 mm block walls with 150 mm insulation, doors and windows, furniture at real sizes, dimensions, room areas and a 1:50 sheet, with every command typed on the command line and a crosshair snapping on the drawing. A selection window grabs the plan and the screen turns into a 3D scene built from the same drawing: columns, blockwork, insulation, lintels, glazing and swinging doors, oak and tile floors, kitchens and baths, then each piece of furniture dropping onto the spot where it was drawn. One timeline; a button renders it frame by frame to a 1440p60 MP4. The grid and the thicker external walls are added to the drawing; furniture is placed from it, not copied.',
+    views:[ { id:'draft-to-build', label:'CAD to 3D', note:'Drafting · 1:50 sheet · 3D build · MP4 export', file:'projects/draft-to-build/index.html' } ],
+    site:[-1,-1,22,17],
+    plan:[[2,0,9.7,4.1],[13.6,0,21,4.1],[1.4,4.1,21,8.7],[0,8.7,21,16]],
+    void:[[9.7,1.5,13.6,4.4]],
   },
   {
     cat:'architecture', slug:'burj-safar', created:'04.12.2026', title:'Burj Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'8 levels · 26 homes · court and reflecting pool',
