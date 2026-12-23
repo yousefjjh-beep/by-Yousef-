@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Built by Yousef</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: houses, buildings, graphic work and history. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with a hand-sketched thumbnail for each project. A portfolio of houses, a mosque, an airport miniature, a short film and more.">
+<meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: architecture, graphics and systems, and history. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with a hand-sketched thumbnail for each project. A portfolio of houses, a mosque, an airport miniature, a short film and more.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -164,7 +164,7 @@ body.viewing{overflow:hidden}
     <div>
       <p class="kicker">Architecture · Graphic · Riyadh · drawing register</p>
       <h1>Built by <span>Yousef</span></h1>
-      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: houses, buildings, graphic work and history.</p>
+      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: architecture, graphics and systems, and history.</p>
     </div>
     <div class="tblock" aria-label="Title block">
       <div><span>Register</span><b id="countT">00 projects</b></div>
@@ -215,10 +215,9 @@ body.viewing{overflow:hidden}
    `site` is the plot outline, `void` marks courts and pools.
 ================================================================ */
 const CATS = [
-  { key:'houses',        code:'H', name:'Houses',        kind:'Architecture', note:'Private houses, their walkthroughs and build stories' },
-  { key:'buildings',     code:'B', name:'Buildings',     kind:'Architecture', note:'Towers, a mosque and an airport' },
-  { key:'graphic',       code:'G', name:'Graphic',       kind:'Image',        note:'Photographs and images made to move' },
-  { key:'history',       code:'T', name:'History',       kind:'Story',        note:'Arab history and its stories, told as films and maps' },
+  { key:'architecture',  code:'A', name:'Architecture',        kind:'Design', note:'Houses, towers and a mosque, with their walkthroughs and build stories' },
+  { key:'graphic',       code:'G', name:'Graphics & Systems',  kind:'Image',  note:'Cities, an airport and a photograph, built and set in motion in code' },
+  { key:'history',       code:'T', name:'History',             kind:'Story',  note:'Arab history and its stories, told as films and maps' },
 ];
 const PROJECTS = [
   {
@@ -231,7 +230,7 @@ const PROJECTS = [
     void:[[0,1,34,2.6],[0,15.4,34,17]],
   },
   {
-    cat:'buildings', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · about 2 min',
+    cat:'graphic', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · about 2 min',
     desc:'الحرمين الشريفين. One map of each holy city, built in front of you. It opens on the map of Arabia and flies down to Makkah: the Kaaba is built first, then Al-Masjid al-Haram, all 26,032 mapped buildings of the city, and the Clock Tower panel by panel to the crescent. The camera climbs to the top, dives back to the Kaaba, makes the seven circuits of the tawaf and stops on the mataf facing the tower at Isha. Then the road journey of 419 km to Madinah: the old mosque and the Green Dome first, the expansions, the city, the opening umbrellas, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
     views:[ { id:'al-haramain', label:'Build film', note:'Makkah · Madinah · Arabic and English', file:'projects/al-haramain/index.html' } ],
     site:[0,0,60,40],
@@ -248,7 +247,7 @@ const PROJECTS = [
     void:[[0,9.4,20,9.45],[10,5,20,9.4],[2.3,6.3,3.3,7.3]],
   },
   {
-    cat:'houses', slug:'bayt-safar-build', created:'09.12.2026', title:'Bayt Safar · Built in 320 Days', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · 8 stages · 320 days',
+    cat:'architecture', slug:'bayt-safar-build', created:'09.12.2026', title:'Bayt Safar · Built in 320 Days', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · 8 stages · 320 days',
     desc:'بيت صفار يُبنى. Scroll and the court house builds itself in order: the plot set out in chalk, footings and ground slab, the concrete frame inside its scaffold, blockwork, sand render, then finishes, palms and the pool, until the lights come on at handover and the oak front door opens. A day counter and a stage rail follow the scroll. Arabic and English. The stages are the 3D model, not site photographs, and the 320-day programme is illustrative. The idea is inspired by the work of AIパースおじさん, @uncle_render on X.',
     views:[ { id:'bayt-safar-build', label:'Build story', note:'Scroll to build · day counter · Arabic and English', file:'projects/bayt-safar-build/index.html' } ],
     site:[-16,-8,34,26],
@@ -256,7 +255,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'buildings', slug:'kingdom-centre', created:'10.12.2026', title:'Kingdom Centre, Piece by Piece', place:'Al-Olaya, Riyadh', year:'2026', size:'302.3 m · 41 floors · 65 m sky bridge',
+    cat:'graphic', slug:'kingdom-centre', created:'10.12.2026', title:'Kingdom Centre, Piece by Piece', place:'Al-Olaya, Riyadh', year:'2026', size:'302.3 m · 41 floors · 65 m sky bridge',
     desc:'مركز المملكة. A one-minute film of the tower assembling itself at dusk. Olaya rises on its real street layout, the podium goes down between King Fahd Road and Olaya Street, the elliptical tower climbs level by level, the inverted arch opens and the 65 m sky bridge is lowered in. Then the lights come on and the camera rides up the south face, through the arch, to the observation deck, looking down the corridor to Al Faisaliah. Afterwards drag to orbit and pinch to zoom. The streets are from OpenStreetMap; the tower is stylised and the heights of the ordinary buildings are generated. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
     views:[ { id:'kingdom-centre', label:'Build film', note:'One-minute film · then orbit and zoom', file:'projects/kingdom-centre/index.html' } ],
     site:[-190,-200,190,220],
@@ -264,7 +263,7 @@ const PROJECTS = [
     void:[[-190,-200,-165,220],[165,-200,190,220]],
   },
   {
-    cat:'buildings', slug:'ruh-airport', created:'10.12.2026', title:'King Khalid International Airport', place:'Riyadh', year:'2026', size:'Island 1,320 × 800 m · 4 terminals · 2 runways',
+    cat:'graphic', slug:'ruh-airport', created:'10.12.2026', title:'King Khalid International Airport', place:'Riyadh', year:'2026', size:'Island 1,320 × 800 m · 4 terminals · 2 runways',
     desc:'مطار الملك خالد الدولي. A living miniature of RUH on a floating cutaway island, drawn entirely in code. Aircraft land, taxi to the jet bridges, are refuelled and loaded, push back and take off, while passengers move through a cut-open terminal and bags ride the conveyors in the hall beneath it. The light runs from golden hour through sunset to night and back. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera follows the action. The layout is compressed to fit the island. In Hangar 1 a royal wide-body, Airframe 001, is built from its own drawing: enter the hangar from the miniature, scroll from the plan on the floor through the structure, cabins, suites and flight deck, and watch it take off.',
     views:[ { id:'ruh-airport', label:'Living miniature', note:'Orbit and zoom · auto camera · day to night', file:'projects/ruh-airport/index.html' },
             { id:'airframe-001', label:'Hangar 1: Airframe 001', note:'Scroll · from the drawing to take-off', file:'projects/airframe-001/index.html' } ],
@@ -273,7 +272,7 @@ const PROJECTS = [
     void:[[-455,-248,455,-110],[172,-78,290,30],[-21,77,21,119]],
   },
   {
-    cat:'buildings', slug:'burj-safar', created:'04.12.2026', title:'Burj Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'8 levels · 26 homes · court and reflecting pool',
+    cat:'architecture', slug:'burj-safar', created:'04.12.2026', title:'Burj Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'8 levels · 26 homes · court and reflecting pool',
     desc:'برج صفار. Bayt Safar made modern and stacked into an apartment building, shown the way a sales site would show it. Drag the building to turn it between four rendered angles, click a level to see its homes and which are available, reserved or sold, then filter the full list, read the amenities and the location sketch, and send an enquiry. Arabic and English. The renders are AI-generated and every figure is sample data. The idea is inspired by the work of Sumit, @visualised3sign on X.',
     views:[ { id:'burj-safar', label:'Residences', note:'Turn the building · pick a level · Arabic and English', file:'projects/burj-safar/index.html' } ],
     site:[-16,-8,34,26],
@@ -281,7 +280,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'buildings', slug:'bayt-safar-tower', created:'03.12.2026', title:'Bayt Safar Tower', place:'Wadi Safar, Diriyah', year:'2026', size:'10 storeys · plan 18 × 18 m · court 7 × 7 m',
+    cat:'architecture', slug:'bayt-safar-tower', created:'03.12.2026', title:'Bayt Safar Tower', place:'Wadi Safar, Diriyah', year:'2026', size:'10 storeys · plan 18 × 18 m · court 7 × 7 m',
     desc:'برج بيت صفار. Bayt Safar stacked ten storeys high and shown mid-construction as a live site dashboard. Drag the 3D model to rotate it, tap the crane, the slab pour or the scaffold, pick a level and a zone on the plan, cut the tower open floor by floor, and apply the AI crew suggestion to clear the delayed zone. All figures are sample data. The dashboard idea is inspired by the work of Arafat Hosen, @Uiarafathosen on X.',
     views:[ { id:'bayt-safar-tower', label:'Site twin', note:'3D model · zone map · timeline', file:'projects/bayt-safar-tower/index.html' } ],
     site:[-16,-8,34,26],
@@ -289,7 +288,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'houses', slug:'al-shafa-house', created:'10.11.2026', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
+    cat:'architecture', slug:'al-shafa-house', created:'10.11.2026', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
     desc:'A two-story granite house on the mountainside of Jabal Daka, inspired from AURA, The living sanctuary. Scroll: the plan on the architect’s desk rises into nine masses, they come down into place, the stone prints across them, the mountain arrives, and the camera walks in through the glass. Then change the hour and the weather, or walk the house yourself.',
     views:[ { id:'al-shafa-house', label:'Scroll film', note:'Desk plan · nine masses · walk mode', file:'projects/al-shafa-house/index.html' } ],
     site:[-15,-13,20,18],
@@ -297,7 +296,7 @@ const PROJECTS = [
     void:[[3.5,-8,17,-4.4],[-9,10,15,16]],
   },
   {
-    cat:'houses', slug:'al-shuaib', created:'25.11.2026', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
+    cat:'architecture', slug:'al-shuaib', created:'25.11.2026', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
     desc:'مشروع الشعيب. Three houses drawn first, then built. Scroll: a plan, a section and an elevation fold up into a paper corner, the three drawings project the first house between them, the materials sweep across it, and two more houses rise out of their own sheets. Then choose between Bayt Safar, Bayt Mustaqil and Bayt Mustatil, in Arabic or English, dark or light, and walk Bayt Safar room by room. The prices shown are not real. The idea is inspired by the work of Samnang Aing, @SammmAing on X.',
     views:[ { id:'al-shuaib', label:'Scroll story', note:'Three houses · Arabic and English', file:'projects/al-shuaib/index.html' } ],
     site:[-31,-5,28,54],
@@ -305,7 +304,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14],[-14.5,6.7,-12.3,11.3],[3.2,44.4,18.8,47.4]],
   },
   {
-    cat:'houses', slug:'bayt-safar', created:'13.11.2026', title:'Bayt Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · one level · court 7 × 7 m',
+    cat:'architecture', slug:'bayt-safar', created:'13.11.2026', title:'Bayt Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · one level · court 7 × 7 m',
     desc:'بيت صفار. A court house in the Wadi Safar manner: sand render, fluted oak, travertine and triangle screens around a court with a reflecting pool and an olive tree. Walk it yourself in first person or play the tour through the living room, dining, bedroom and up the court stair to the roof, past date palms to the pool. A hand-sketched master plan shows the whole plot from above.',
     views:[
       { id:'bayt-safar',      label:'Walkthrough', note:'First-person walk · 75 s tour', file:'projects/bayt-safar/index.html' },
@@ -316,7 +315,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'houses', slug:'a-house', created:'30.10.2026', title:'A House Built by Yousef', place:'Riyadh', year:'2026', size:'Plot 36 × 16 m · 2 floors',
+    cat:'architecture', slug:'a-house', created:'30.10.2026', title:'A House Built by Yousef', place:'Riyadh', year:'2026', size:'Plot 36 × 16 m · 2 floors',
     desc:'A courtyard house drawn from the client’s ground floor. The plan rises into a walk through every room, a section opens through a dolly-zoom lens, and a 26-week programme builds it in order.',
     views:[
       { id:'a-house',       label:'Walkthrough',  note:'Plan, then section A–A', file:'projects/a-house/walk.html' },
@@ -327,7 +326,7 @@ const PROJECTS = [
     void:[[5.7,0,10.1,5.6],[19.8,9.9,28,13],[-5.6,9.9,.9,15.6]],
   },
   {
-    cat:'houses', slug:'yousef-the-first', created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
+    cat:'architecture', slug:'yousef-the-first', created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
     desc:'A courtyard house you enter through its own floor plan: the drawing becomes the house, room by room, from the reflecting pool at the door to the walled spa.',
     views:[ { id:'yousef-the-first', label:'Walkthrough', note:'Seven rooms, one walk', file:'projects/yousef-the-first/index.html' } ],
     site:[0,0,46,21],
@@ -335,7 +334,7 @@ const PROJECTS = [
     void:[[17,1,23,8],[12.5,8,15,14],[22,15,36,19.5],[43.5,1,46,7]],
   },
   {
-    cat:'houses', slug:'villa', created:'13.11.2026', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
+    cat:'architecture', slug:'villa', created:'13.11.2026', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
     desc:'A three-level villa built to scale from its plans. Walk it freely with the keyboard or by touch, jump between rooms, and switch any floor to its top-down plan.',
     views:[ { id:'villa', label:'Free walk', note:'Basement · ground · first', file:'projects/villa/index.html' } ],
     site:[0,0,49,47],
@@ -343,7 +342,7 @@ const PROJECTS = [
     void:[[26,9,38,20],[29,30,39,37]],
   },
   {
-    cat:'houses', slug:'the-simple-house', created:'02.11.2026', title:'The Simple House', place:'Riyadh', year:'2026', size:'Plot 20 × 25 m · 2 floors',
+    cat:'architecture', slug:'the-simple-house', created:'02.11.2026', title:'The Simple House', place:'Riyadh', year:'2026', size:'Plot 20 × 25 m · 2 floors',
     desc:'A two-storey courtyard house on a 20 × 25 m plot, drawn with a Mexican hand: arches, timber beam ends and clay lattice. Study it as a white clay model, from the street, the courtyard and the garden, move the sun, then cut it open floor by floor with the furniture sketched in.',
     views:[
       { id:'simple-house',       label:'Clay model',  note:'Street-side aerial · five views', file:'projects/the-simple-house/model.html' },
@@ -354,7 +353,7 @@ const PROJECTS = [
     void:[[5,11.5,12,16],[11.5,.3,18.5,5.2]],
   },
   {
-    cat:'buildings', slug:'al-kareem', created:'18.11.2026', title:'Al-Kareem Mosque', place:'Jeddah', year:'2026', size:'Prayer hall 27.6 × 13.7 m · minaret 26.6 m',
+    cat:'architecture', slug:'al-kareem', created:'18.11.2026', title:'Al-Kareem Mosque', place:'Jeddah', year:'2026', size:'Prayer hall 27.6 × 13.7 m · minaret 26.6 m',
     desc:'A mosque built straight from its SketchUp model. Scroll: the ground plan cut at 1.2 m rises into the building, the camera lands at the corner by the minaret, enters through the limestone porch and the walnut doors, walks under the bronze dome to the mihrab, then rises out over the lit building at dusk. The qibla wall render is also here as a movable picture: drag it and the chandelier, the timber balcony and the stone wall shift in depth.',
     views:[
       { id:'al-kareem',      label:'Scroll walk', note:'Plan · porch · dome · mihrab · dusk', file:'projects/al-kareem/index.html' },
@@ -383,7 +382,7 @@ const PROJECTS = [
     void:[[17,13,27,19]],
   },
   {
-    cat:'houses', slug:'another-one', created:'19.11.2026', title:'Another One by Yousef', place:'Riyadh', year:'2026', size:'Plot 12 × 28.8 m · ground, first and roof annex',
+    cat:'architecture', slug:'another-one', created:'19.11.2026', title:'Another One by Yousef', place:'Riyadh', year:'2026', size:'Plot 12 × 28.8 m · ground, first and roof annex',
     desc:'فيلا من ثلاثة أدوار. A three-level villa built to scale from its plans, furnished and lit room by room in a warm, dark finish. Fly over it from above, read each floor as a plan, or walk through it at eye height. Tap any room label to fly there, slide the time of day and the light warmth, and set each room to Bright, Focus, Cinema or Lights off. Arabic and English.',
     views:[ { id:'another-one', label:'3D viewer', note:'Aerial · floor plans · walk-through', file:'projects/another-one/index.html' } ],
     site:[0,0,12,28.8],
