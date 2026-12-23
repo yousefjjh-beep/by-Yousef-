@@ -5,7 +5,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@600&display=swap">
 <style>
 /* Layout: one drawing sheet that lists every project (a drawing register); each project opens full-screen in a frame under a slim sheet bar. Single deliberate paper look. */
 :root{
@@ -46,6 +46,12 @@ body.viewing #sketch{display:none}
 body.viewing .reg{display:none}
 
 header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:22px}
+.side{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:22px}
+.who{text-align:right;font-size:11px;line-height:1.5;letter-spacing:.06em;color:var(--ink-2)}
+.who p{margin:0}
+.who .ar{font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;font-weight:600;font-size:22px;line-height:1.3;letter-spacing:0;color:var(--ink)}
+.who .en{color:var(--ink);font-weight:500}
+.who .id{font-variant-numeric:tabular-nums}
 .kicker{margin:0 0 10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
 h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(40px,7vw,92px);line-height:.9;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
 h1 span{color:var(--amber)}
@@ -147,6 +153,8 @@ body.viewing{overflow:hidden}
 }
 @media (max-width:640px){
   header.top{grid-template-columns:minmax(0,1fr)}
+  .side{display:contents}
+  .who{order:-1}
   .tblock{min-width:0}
   #bar .nav, #bar .t{display:none}
   #tabs a{padding:5px 7px 4px}
@@ -166,11 +174,18 @@ body.viewing{overflow:hidden}
       <h1>Built by <span>Yousef</span></h1>
       <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: architecture, cities and motion, and history.</p>
     </div>
+    <div class="side">
+    <div class="who">
+      <p class="ar" lang="ar" dir="rtl">المستشار</p>
+      <p class="en">Architectural Engineering Consultant</p>
+      <p class="id">ID 258098</p>
+    </div>
     <div class="tblock" aria-label="Title block">
       <div><span>Register</span><b id="countT">00 projects</b></div>
       <div><span>Types</span><b id="typesT">00</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
       <div><span>Updated</span><b>23.12.2026</b></div>
+    </div>
     </div>
   </header>
 
