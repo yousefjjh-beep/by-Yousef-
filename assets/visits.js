@@ -22,15 +22,13 @@
     document.addEventListener('visibilitychange', start); start();
   };
   document.head.appendChild(s);
-  /* The total of all visits, as a bare number on the last line of the register (Yousef's request: no label).
-     Needs "Allow adding visitor counts on your website" on in GoatCounter's settings; until then nothing shows.
+  /* The total of all visits, as the last row of the title block, marked only "V" (Yousef's request).
+     Needs "Allow adding visitor counts on your website" on in GoatCounter's settings; without it nothing shows.
      GoatCounter refreshes this total about every four hours. */
   fetch('https://aryousef.goatcounter.com/counter/TOTAL.json').then(r=>r.ok ? r.json() : null).then(d=>{
-    const n = d && String(d.count).replace(/\D/g, ''), foot = document.querySelector('footer');
-    if(!n || !foot) return;
-    const el = document.createElement('span'); el.id = 'visitsN';
-    const css = document.createElement('style'); /* clear of the fixed background caption at the bottom right */
-    css.textContent = '#visitsN{flex-basis:100%}@media(max-width:760px){#visitsN{text-align:end}}'; document.head.appendChild(css);
-    el.textContent = n.padStart(4, '0'); foot.appendChild(el);
+    const n = d && String(d.count).replace(/\D/g, ''), block = document.querySelector('.tblock');
+    if(!n || !block) return;
+    const row = document.createElement('div'); row.innerHTML = '<span>V</span><b id="visitsN"></b>';
+    row.lastChild.textContent = n.padStart(4, '0'); block.appendChild(row);
   }).catch(()=>{});
 })();
