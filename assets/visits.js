@@ -1,7 +1,7 @@
 /* Visit counter (GoatCounter). GitHub Pages copy only: it does nothing on the Claude page or on a local copy.
    Counts the register as "/" and each view as "/<view id>", once per visitor per view within 8 hours.
    No cookies, nothing stored about the visitor; GoatCounter keeps totals, with the country.
-   Numbers: https://built-by-yousef.goatcounter.com
+   Numbers: https://aryousef.goatcounter.com
    To leave your own visits out, open …/by-Yousef-/#toggle-goatcounter once in your browser. */
 (function(){
   if(!/\.github\.io$/.test(location.hostname)) return;
@@ -15,7 +15,7 @@
     if(!first) data.referrer = ''; /* moving around inside the site is not a new source */
     window.goatcounter.count(data);
   }
-  window.goatcounter = { no_onload:true, endpoint:'https://built-by-yousef.goatcounter.com/count' };
+  window.goatcounter = { no_onload:true, endpoint:'https://aryousef.goatcounter.com/count' };
   const s = document.createElement('script'); s.async = true; s.src = new URL('count.js', at).href;
   s.onload = ()=>{
     const start = ()=>{ if(document.visibilityState === 'hidden') return; document.removeEventListener('visibilitychange', start); hit(); addEventListener('hashchange', hit); };
