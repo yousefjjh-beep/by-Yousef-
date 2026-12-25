@@ -28,7 +28,9 @@
   fetch('https://aryousef.goatcounter.com/counter/TOTAL.json').then(r=>r.ok ? r.json() : null).then(d=>{
     const n = d && String(d.count).replace(/\D/g, ''), foot = document.querySelector('footer');
     if(!n || !foot) return;
-    const el = document.createElement('span'); el.id = 'visitsN'; el.style.cssText = 'flex-basis:100%;text-align:end';
+    const el = document.createElement('span'); el.id = 'visitsN';
+    const css = document.createElement('style'); /* clear of the fixed background caption at the bottom right */
+    css.textContent = '#visitsN{flex-basis:100%}@media(max-width:760px){#visitsN{text-align:end}}'; document.head.appendChild(css);
     el.textContent = n.padStart(4, '0'); foot.appendChild(el);
   }).catch(()=>{});
 })();
