@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf8><meta name=robots content=noindex><title>lab</title>
+<style>html,body{margin:0;background:#888;overflow:hidden}iframe{border:0;transform-origin:0 0;position:absolute;left:0;top:0}pre{white-space:pre-wrap;background:#fff;color:#000;margin:0;position:relative}</style><div id=o></div>
+<script>
+const q=new URLSearchParams(location.search),w=+q.get('w')||390,z=+q.get('z')||1,h=Math.ceil(innerHeight/z);
+addEventListener('message',e=>{if(e.data&&e.data.res){const p=document.createElement('pre');p.textContent=e.data.res;o.append(p)}});
+const add=(src,w,x)=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.inert=true;f.style.cssText=`width:${w}px;height:${h}px;transform:scale(${z});left:${x||0}px`;f.src=src;document.body.append(f);return f};
+if(q.has('t')){ add('preview-look.html?t',w).style.visibility='visible'; }
+else{ const f=add('preview-look.html'+(q.get('v')?'#'+q.get('v'):''),w);
+ f.onload=()=>{const d=f.contentDocument,b=d.getElementById('look'),want=q.get('look')||'dark',now=d.documentElement.dataset.look||'dark';if(want!==now)b.click();
+  if(q.get('s'))setTimeout(()=>{const t=d.getElementById(q.get('s'));t&&t.scrollIntoView({block:'start'});if(q.has('share')&&t)t.querySelector('.shareBtn').click()},400)}}
+</script>
