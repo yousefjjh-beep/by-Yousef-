@@ -22,13 +22,13 @@
     document.addEventListener('visibilitychange', start); start();
   };
   document.head.appendChild(s);
-  /* The total of all visits, as the last row of the title block, marked only "V" (Yousef's request).
-     Needs "Allow adding visitor counts on your website" on in GoatCounter's settings; without it nothing shows.
-     GoatCounter refreshes this total about every four hours. */
-  fetch('https://aryousef.goatcounter.com/counter/TOTAL.json').then(r=>r.ok ? r.json() : null).then(d=>{
-    const n = d && String(d.count).replace(/\D/g, ''), block = document.querySelector('.tblock');
-    if(!n || !block) return;
-    const row = document.createElement('div'); row.innerHTML = '<span>V</span><b id="visitsN"></b>';
-    row.lastChild.textContent = n.padStart(4, '0'); block.appendChild(row);
+  /* The total of all visits, in the last row of the title block, marked only "V" (Yousef's request).
+     The row itself is in index.html, so it always shows; it reads "—" when the total can't be read
+     (an ad or content blocker stops goatcounter.com, no network, or "Allow adding visitor counts on your
+     website" is off in GoatCounter's settings). GoatCounter refreshes the total about every four hours. */
+  const out = document.getElementById('visitsN');
+  if(out) fetch('https://aryousef.goatcounter.com/counter/TOTAL.json').then(r=>r.ok ? r.json() : null).then(d=>{
+    const n = d && String(d.count).replace(/\D/g, '');
+    if(n) out.textContent = n.padStart(4, '0');
   }).catch(()=>{});
 })();
