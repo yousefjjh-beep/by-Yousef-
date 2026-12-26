@@ -223,7 +223,7 @@ const S=[
   y=txt(c,'Everything in this talk is this one line.',L.x,y+L.U*1.1,L.U*(L.portrait?1.7:2),{t,d:2.6,a:.86,max:L.W})+L.U*1.6;
   const bx=L.portrait?L.x:L.x+L.W,al=L.portrait?'left':'right';if(!L.portrait)y=L.y+L.U*17;
   y=txt(c,'BY YOUSEF JUBARH AL-HARBI',bx,y,L.U*1.2,{f:MONO,w:500,c:GOLD,t,d:3,ls:.16,max:L.W,al});
-  txt(c,'م. يوسف جباره الحربي',bx,y+L.U*.2,L.U*(L.portrait?1.7:1.9),{f:ARAB,w:700,t,d:3.15,a:.92,al});
+  txt(c,'م. يوسف جبارهـ الحربي',bx,y+L.U*.2,L.U*(L.portrait?1.7:1.9),{f:ARAB,w:700,t,d:3.15,a:.92,al});
   txt(c,L.portrait?'TAP TO BEGIN  →':'PRESS →  ·  A TO AUTOPLAY  ·  M FOR SOUND',L.x,L.y+L.H,L.U*1.1,{f:MONO,w:500,c:GOLD,t,d:3.4,ls:.14,bottom:true,a:.8+.2*Math.sin(t*3),max:L.W});
  }},
 {title:'The deadline',bg:1,dim:.45,tr:2,
@@ -344,7 +344,7 @@ const S=[
   y=txt(c,'It started as a line in the sand.',L.x,y,L.U*(L.portrait?1.7:2.1),{t,d:2.6,a:.92,max:L.W*(L.portrait?1:.5),lh:1.4})+L.U*.8;
   y=txt(c,'المستقبل يُبنى الآن',L.x,y,L.U*(L.portrait?2.2:2.6),{f:ARAB,w:700,c:GOLD,t,d:3.4})+L.U*1.2;
   y=txt(c,'BY YOUSEF JUBARH AL-HARBI',L.x,y,L.U*1.15,{f:MONO,w:500,t,d:4.2,ls:.16,max:L.W});
-  txt(c,'م. يوسف جباره الحربي',L.x,y+L.U*.2,L.U*(L.portrait?1.6:1.8),{f:ARAB,w:700,t,d:4.3,a:.92});
+  txt(c,'م. يوسف جبارهـ الحربي',L.x,y+L.U*.2,L.U*(L.portrait?1.6:1.8),{f:ARAB,w:700,t,d:4.3,a:.92});
   txt(c,'YOUR TURN  ·  DRAW THE NEXT FOUR YEARS',L.x,L.y+L.H,L.U*1.15,{f:MONO,w:500,c:GOLD,t,d:5.2,ls:.14,bottom:true,max:L.W});
  }},
 {title:'The mark',bg:0,dim:.35,tr:1,
@@ -352,7 +352,7 @@ const S=[
  draw(c,L,t,G){
   logoEnd(c,L,t);const g=logoGeo(L);let y=g.cy+g.h/2+L.U*4.6;
   y=txt(c,'BY YOUSEF JUBARH AL-HARBI',L.w/2,y,L.U*1.25,{f:MONO,w:500,c:GOLD,t,d:3.1,ls:.16,al:'center',max:L.W});
-  txt(c,'م. يوسف جباره الحربي',L.w/2,y+L.U*.3,L.U*(L.portrait?2:2.3),{f:ARAB,w:700,t,d:3.3,al:'center'});
+  txt(c,'م. يوسف جبارهـ الحربي',L.w/2,y+L.U*.3,L.U*(L.portrait?2:2.3),{f:ARAB,w:700,t,d:3.3,al:'center'});
   txt(c,'DRAG TO TURN',L.w/2,L.y+L.H,L.U*1.05,{f:MONO,w:500,t,d:4.4,a:.6,ls:.16,al:'center',bottom:true});
  }}
 ];
