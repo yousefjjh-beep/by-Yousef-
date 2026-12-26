@@ -215,7 +215,7 @@ body.viewing{overflow:hidden}
     <div class="side">
     <div class="who">
       <button class="look" id="look" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="lookT">Light</span></button>
-      <p class="ar" lang="ar" dir="rtl">م. يوسف جباره</p>
+      <p class="ar" lang="ar" dir="rtl">م. يوسف جبارهـ</p>
       <p class="en">Architectural Engineering Consultant</p>
       <p class="id">ID 258098</p>
       <p><a href="https://x.com/yousefJhar" target="_blank" rel="noopener">X · @yousefJhar</a></p>
@@ -606,12 +606,12 @@ function renderRegister(){
 
 /* ---------------- routing: #<view id> opens that view in the frame ---------------- */
 const viewer = $('#viewer'), frame = $('#frame'), load = $('#frameLoad');
-let current = null;
+let current = null, openFile = null; /* openFile: the page now in the frame */
 function show(route){
   const r = ROUTES.get(route);
   if(!r){ // the register
     closePop(); viewer.hidden = true; document.body.classList.remove('viewing'); document.title = 'Built by Yousef';
-    if(current){ frame.src = 'about:blank'; current = null; }
+    if(current){ frame.src = 'about:blank'; current = openFile = null; }
     return;
   }
   viewer.hidden = false; document.body.classList.add('viewing');
@@ -623,7 +623,11 @@ function show(route){
   const n = PROJECTS.length, prev = PROJECTS[(r.pi - 1 + n) % n], next = PROJECTS[(r.pi + 1) % n];
   $('#prevP').href = '#' + prev.views[0].id; $('#prevP').title = prev.title;
   $('#nextP').href = '#' + next.views[0].id; $('#nextP').title = next.title;
-  if(current !== route){ current = route; load.classList.remove('out'); frame.title = r.v.label + ' — ' + r.p.title; frame.src = r.v.file; }
+  if(current !== route){ current = route;
+    /* two views of one page differ only by #part: the page stays open and sends no load event, so no loading line */
+    const [file, part] = r.v.file.split('#'), stays = part && file === openFile; openFile = file;
+    if(!stays) load.classList.remove('out');
+    frame.title = r.v.label + ' — ' + r.p.title; frame.src = r.v.file; }
   frame.focus({ preventScroll:true });
 }
 frame.addEventListener('load', ()=>{ if(current) load.classList.add('out'); });
