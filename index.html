@@ -13,7 +13,9 @@
 <meta name="twitter:title" content="Built by Yousef">
 <meta name="twitter:description" content="My architecture projects, drawn first, then built as 3D models you can explore live in your browser.">
 <meta name="twitter:image" content="https://yousefjjh-beep.github.io/by-Yousef-/assets/preview-dark.jpg">
-<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="theme-color" content="#141310">
+<script>try{if(localStorage.getItem('byy-look')==='light'){document.documentElement.dataset.look='light';document.querySelector('meta[name=theme-color]').content='#f2efe7'}}catch(e){}</script>
+<style>:root{color-scheme:dark;background:#141310;color:#f2efe7}:root[data-look=light]{color-scheme:light;background:#f2efe7;color:#1d1c19}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Built by Yousef</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: architecture, cities and motion, and history. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with a hand-sketched thumbnail for each project. A portfolio of houses, a mosque, an airport miniature, a short film and more.">
@@ -22,13 +24,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@600&display=swap">
 <style>
-/* Layout: one drawing sheet that lists every project (a drawing register); each project opens full-screen in a frame under a slim sheet bar. Single deliberate paper look. */
+/* Layout: one drawing sheet that lists every project (a drawing register); each project opens full-screen in a frame under a slim sheet bar. Two looks: dark is the default, light paper is one press away (data-look="light" on <html>, remembered in this browser). */
 :root{
-  --paper:#f2efe7; --paper-2:#e9e5da; --ink:#1d1c19; --amber:#e85d04;
-  --ink-2:rgba(29,28,25,.62); --ink-3:rgba(29,28,25,.32); --rule:rgba(29,28,25,.16);
+  --paper:#141310; --paper-2:#1c1a16; --ink:#f2efe7; --amber:#ff6e18;
+  --ink-2:rgba(242,239,231,.68); --ink-3:rgba(242,239,231,.36); --rule:rgba(242,239,231,.18);
+  --field:#1f1d18;          /* link boxes in the share menu */
+  --amber-on-ink:#b34400;   /* small amber text on an ink-coloured chip */
+  --lift:rgba(242,239,231,.3); /* hard shadow of the share menu */
+  --dot:rgba(242,239,231,.16); --mass:rgba(242,239,231,.14); --wash:.2; /* thumbnails */
   --f-head:"Chakra Petch","Rajdhani","Arial Narrow",system-ui,sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --edge:clamp(14px,2.2vw,28px);
+  color-scheme:dark;
+}
+:root[data-look="light"]{
+  --paper:#f2efe7; --paper-2:#e9e5da; --ink:#1d1c19; --amber:#e85d04;
+  --ink-2:rgba(29,28,25,.62); --ink-3:rgba(29,28,25,.32); --rule:rgba(29,28,25,.16);
+  --field:#fbf9f4; --amber-on-ink:#e85d04; --lift:#1d1c19;
+  --dot:rgba(29,28,25,.18); --mass:rgba(29,28,25,.13); --wash:.16;
   color-scheme:light;
 }
 html,body{height:100%;background:var(--paper);color:var(--ink)}
@@ -41,6 +54,8 @@ a{color:inherit}
 #sketch i{position:absolute;left:50%;top:54%;width:min(1500px,150vw);aspect-ratio:1941/882;max-width:none;transform:translate(-46%,-50%) rotate(-1.2deg);
   background:url("assets/yousef-the-first-plan.png") center/contain no-repeat;opacity:.13;
   -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 50%, #000 55%, transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 50%, #000 55%, transparent 100%)}
+/* the plan is dark pencil on clear: turned to light pencil on the dark sheet */
+:root:not([data-look="light"]) #sketch i{filter:invert(1)}
 #sketch i + i{transform:translate(-45.6%,-49.4%) rotate(-.7deg);opacity:.07}
 #sketch b{position:absolute;right:calc(var(--edge) + 30px);bottom:calc(var(--edge) + 6px);font-weight:400;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
 body.viewing #sketch{display:none}
@@ -63,6 +78,11 @@ body.viewing .reg{display:none}
 header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:1px solid var(--ink);padding-bottom:22px}
 .side{display:flex;flex-direction:column;justify-content:space-between;align-self:stretch;gap:22px}
 .who{text-align:right;font-size:11px;line-height:1.5;letter-spacing:.06em;color:var(--ink-2)}
+.who{position:relative}
+.look{position:absolute;left:0;top:-3px;display:inline-flex;align-items:center;gap:7px;min-height:26px;padding:0 9px;background:var(--paper);color:var(--ink);border:1px solid var(--ink-3);cursor:pointer;font:500 10px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase}
+.look::after{content:"";position:absolute;inset:-9px} /* 44px to press */
+.look:hover{border-color:var(--amber)}
+.look svg{width:13px;height:13px;flex:none}
 .who p{margin:0}
 .who .ar{font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;font-weight:600;font-size:22px;line-height:1.3;letter-spacing:0;color:var(--ink)}
 .who .en{color:var(--ink);font-weight:500}
@@ -87,6 +107,7 @@ h1 span{color:var(--amber)}
 .proj{display:grid;grid-template-columns:64px 240px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--ink);align-items:start}
 .proj .no{font-family:var(--f-head);font-weight:600;font-size:34px;line-height:1;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .proj .thumb{width:100%;max-width:100%;aspect-ratio:3/2;border:1px solid var(--rule);background:var(--paper-2);display:block}
+.k-s{stroke:var(--ink)} .k-f{fill:var(--ink)} .a-s{stroke:var(--amber)} .a-f{fill:var(--amber)} .wash{fill:var(--amber);fill-opacity:var(--wash)} .dot{fill:var(--dot)} .mass{fill:var(--mass)}
 .proj h2{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(22px,2.6vw,32px);line-height:1;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
 .proj .meta .made{color:var(--amber)}
 .proj .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
@@ -105,7 +126,7 @@ h1 span{color:var(--amber)}
 .chip small{font-size:10px;letter-spacing:.1em;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .chip:hover{border-color:var(--ink)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.chip[aria-pressed="true"] small{color:var(--amber)}
+.chip[aria-pressed="true"] small{color:var(--amber-on-ink)}
 .cat-h{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:baseline;gap:6px 12px;margin:0;padding:26px 0 10px;border-bottom:1px solid var(--ink);
   background:color-mix(in srgb, var(--paper) 78%, transparent);font-weight:400}
 .cat-h:first-child{padding-top:14px}
@@ -127,11 +148,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;fo
 .shareBtn b{font-family:var(--f-head);font-weight:600;font-size:15px;letter-spacing:.06em;text-transform:uppercase}
 .shareBtn small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
 .shareBtn[aria-expanded="true"]{border-style:solid;border-color:var(--amber)}
-.sharePop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(380px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:10px 12px 12px;display:grid;gap:10px}
+.sharePop{position:absolute;z-index:20;top:calc(100% + 8px);left:0;width:min(380px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--ink);box-shadow:5px 5px 0 var(--lift);padding:10px 12px 12px;display:grid;gap:10px}
 .sharePop h3{margin:0;font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
 .shareRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;border-top:1px solid var(--rule);padding-top:8px}
 .shareRow span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;grid-column:1/-1}
-.shareRow input{font:inherit;font-size:11px;color:var(--ink);background:#fbf9f4;border:1px solid var(--ink-3);padding:5px 7px;min-width:0;width:100%;box-sizing:border-box}
+.shareRow input{font:inherit;font-size:11px;color:var(--ink);background:var(--field);border:1px solid var(--ink-3);padding:5px 7px;min-width:0;width:100%;box-sizing:border-box}
 .shareRow button,.socials a{font:inherit;font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:var(--ink);color:var(--paper);border:0;padding:6px 10px 5px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .shareRow button.ok{background:var(--amber)}
 .socials{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--rule);padding-top:8px}
@@ -155,7 +176,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;fo
 #bar .nav{display:flex;gap:6px}
 #bar .nav a{text-decoration:none;border:1px solid var(--ink-3);padding:5px 8px 4px;white-space:nowrap}
 #frameWrap{position:relative;min-height:0}
-#frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--paper)}
+#frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--paper);color-scheme:light}
 #frameLoad{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);transition:opacity .4s}
 #frameLoad.out{opacity:0}
 body.viewing{overflow:hidden}
@@ -193,6 +214,7 @@ body.viewing{overflow:hidden}
     </div>
     <div class="side">
     <div class="who">
+      <button class="look" id="look" type="button"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor"/><path d="M7 1.5a5.5 5.5 0 0 1 0 11z" fill="currentColor"/></svg><span id="lookT">Light</span></button>
       <p class="ar" lang="ar" dir="rtl">م. يوسف جباره</p>
       <p class="en">Architectural Engineering Consultant</p>
       <p class="id">ID 258098</p>
@@ -521,25 +543,25 @@ function thumb(p){
   const ox = (W - (sx1-sx0)*k)/2 - sx0*k, oz = (H - (sz1-sz0)*k)/2 - sz0*k;
   const svg = document.createElementNS(NS,'svg'); svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('class','thumb'); svg.setAttribute('role','img'); svg.setAttribute('aria-label', `Key plan of ${p.title}`);
   const r = (x0,z0,x1,z1,a)=>{ const e = document.createElementNS(NS,'rect'); Object.entries(Object.assign({ x:ox+x0*k, y:oz+z0*k, width:(x1-x0)*k, height:(z1-z0)*k }, a)).forEach(([n,v])=>e.setAttribute(n,v)); svg.appendChild(e); };
-  for(let x=0;x<W;x+=12) for(let y=0;y<H;y+=12){ const d = document.createElementNS(NS,'rect'); d.setAttribute('x',x); d.setAttribute('y',y); d.setAttribute('width',.8); d.setAttribute('height',.8); d.setAttribute('fill','rgba(29,28,25,.18)'); svg.appendChild(d); }
+  for(let x=0;x<W;x+=12) for(let y=0;y<H;y+=12){ const d = document.createElementNS(NS,'rect'); d.setAttribute('x',x); d.setAttribute('y',y); d.setAttribute('width',.8); d.setAttribute('height',.8); d.setAttribute('class','dot'); svg.appendChild(d); }
   const ic = (window.ICONS || {})[p.slug];
   if(ic){ /* a hand-sketched icon for this project, from assets/icons.js */
     svg.setAttribute('aria-label', `Sketch of ${p.title}`);
     const P = (d,a)=>{ if(!d) return; const e = document.createElementNS(NS,'path'); e.setAttribute('d',d); Object.entries(a).forEach(([n,v])=>e.setAttribute(n,v)); svg.appendChild(e); };
-    P(ic.wash, { fill:'#e85d04', 'fill-opacity':.16 });
-    P(ic.soft, { fill:'none', stroke:'#1d1c19', 'stroke-opacity':.42, 'stroke-width':.8, 'stroke-linecap':'round' });
-    P(ic.ink, { fill:'none', stroke:'#1d1c19', 'stroke-width':1.35, 'stroke-linecap':'round', 'stroke-linejoin':'round' });
-    P(ic.fill, { fill:'#1d1c19' });
-    P(ic.acc, { fill:'none', stroke:'#e85d04', 'stroke-width':1.5, 'stroke-linecap':'round', 'stroke-linejoin':'round' });
-    P(ic.accFill, { fill:'#e85d04' });
+    P(ic.wash, { class:'wash' });
+    P(ic.soft, { fill:'none', class:'k-s', 'stroke-opacity':.42, 'stroke-width':.8, 'stroke-linecap':'round' });
+    P(ic.ink, { fill:'none', class:'k-s', 'stroke-width':1.35, 'stroke-linecap':'round', 'stroke-linejoin':'round' });
+    P(ic.fill, { class:'k-f' });
+    P(ic.acc, { fill:'none', class:'a-s', 'stroke-width':1.5, 'stroke-linecap':'round', 'stroke-linejoin':'round' });
+    P(ic.accFill, { class:'a-f' });
     return svg;
   }
-  r(...p.site, { fill:'none', stroke:'#1d1c19', 'stroke-width':1.2 });
-  p.void.forEach(v=>r(...v, { fill:'none', stroke:'#1d1c19', 'stroke-width':.8, 'stroke-dasharray':'3 2' }));
-  p.plan.forEach(v=>r(...v, { fill:'rgba(29,28,25,.13)', stroke:'#1d1c19', 'stroke-width':1.4 }));
+  r(...p.site, { fill:'none', class:'k-s', 'stroke-width':1.2 });
+  p.void.forEach(v=>r(...v, { fill:'none', class:'k-s', 'stroke-width':.8, 'stroke-dasharray':'3 2' }));
+  p.plan.forEach(v=>r(...v, { class:'mass k-s', 'stroke-width':1.4 }));
   if(p.noScale) return svg;
-  const ln = document.createElementNS(NS,'line'); Object.entries({ x1:8, y1:H-8, x2:8+5*k, y2:H-8, stroke:'#e85d04', 'stroke-width':2 }).forEach(([n,v])=>ln.setAttribute(n,v)); svg.appendChild(ln);
-  const tx = document.createElementNS(NS,'text'); Object.entries({ x:12+5*k, y:H-5, 'font-size':8, 'font-family':'IBM Plex Mono, monospace', fill:'#1d1c19' }).forEach(([n,v])=>tx.setAttribute(n,v)); tx.textContent = '5 m'; svg.appendChild(tx);
+  const ln = document.createElementNS(NS,'line'); Object.entries({ x1:8, y1:H-8, x2:8+5*k, y2:H-8, class:'a-s', 'stroke-width':2 }).forEach(([n,v])=>ln.setAttribute(n,v)); svg.appendChild(ln);
+  const tx = document.createElementNS(NS,'text'); Object.entries({ x:12+5*k, y:H-5, 'font-size':8, 'font-family':'IBM Plex Mono, monospace', class:'k-f' }).forEach(([n,v])=>tx.setAttribute(n,v)); tx.textContent = '5 m'; svg.appendChild(tx);
   return svg;
 }
 let FILTER = 'all';
@@ -617,6 +639,19 @@ addEventListener('message', e=>{
   const a = document.createElement('a'); a.href = e.data.open; a.target = '_blank'; a.rel = 'noopener noreferrer';
   document.body.appendChild(a); a.click(); a.remove();
 });
+
+/* ---------------- dark or light: dark unless this visitor chose light here before ---------------- */
+const root = document.documentElement;
+function setLook(l){
+  if(l === 'light') root.dataset.look = 'light'; else delete root.dataset.look;
+  const other = l === 'light' ? 'dark' : 'light', m = $('meta[name=theme-color]');
+  $('#lookT').textContent = other; $('#look').setAttribute('aria-label', 'Switch to ' + other + ' look');
+  if(m) m.content = l === 'light' ? '#f2efe7' : '#141310';
+}
+let look = root.dataset.look || 'dark';
+try{ look = localStorage.getItem('byy-look') === 'light' ? 'light' : 'dark'; }catch(e){} /* no storage: dark, and the button still works */
+setLook(look);
+$('#look').addEventListener('click', ()=>{ look = look === 'light' ? 'dark' : 'light'; setLook(look); try{ localStorage.setItem('byy-look', look); }catch(e){} });
 
 renderFilters();
 renderRegister();
