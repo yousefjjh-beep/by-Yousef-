@@ -118,7 +118,7 @@
         ...row('ph:side_table_01', [[80, 704], [80, 826]], { rot: 0 }),
         { id: 'plant', src: 'ph:potted_plant_01', at: [234, 702] },
         { id: 'rug', src: 'prim:rug', at: [145, 765], size: [3.8, 3.0] },
-        { id: 'art', src: 'prim:art', at: [245, 765], rot: -90, y: 1.3, size: [1.2, 0.8], seed: 11 },   // right wall (left wall has the window)
+        { id: 'art', src: 'prim:art', at: [245, 765], rot: -90, y: 1.3, size: [1.2, 0.8], seed: 11 },   // right wall
       ],
       focus: [140, 765],
     },
@@ -341,7 +341,7 @@
         { id: 'plant',     src: 'ph:potted_plant_01', at: [1025, 570] },
         { id: 'rug',       src: 'prim:rug', at: [980, 622], size: [3.0, 2.6] },
         { id: 'lamp',      src: 'prim:floorLamp', at: [915, 700] },
-        { id: 'art',       src: 'prim:art', at: [907.9, 590], rot: 90, y: 1.3, size: [0.8, 0.6], seed: 13 },   // clear of the window at y≈640
+        { id: 'art',       src: 'prim:art', at: [907.9, 590], rot: 90, y: 1.3, size: [0.8, 0.6], seed: 13 },
       ],
       focus: [979, 622],
       lights: [{ type: 'lamp', at: [915, 700], h: 1.55 }],

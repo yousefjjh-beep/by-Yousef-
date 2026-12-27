@@ -85,8 +85,9 @@ window.PLAN = {
         // (the symbol on the living room's right wall at y≈295 is a TV unit, not a window)
         [380, 205, 'h', 1.6, 0.9, 2.3],       // living → yard (guess; kept clear of the sofa wall)
         [131, 144, 'h', 1.2, 1.2, 2.2],       // kitchen
-        [67.5, 632, 'v', 1.6, 0.9, 2.3],      // dining
-        [67.5, 765, 'v', 2.0, 0.9, 2.3],      // majlis
+        // the left outer wall stands on the plot line, so it has no openings on any floor, as on the original plan
+        [96.5, 577, 'h', 1.6, 0.9, 2.4],      // dining → light well
+        [171, 843, 'h', 3.0, 0.1, 2.6],       // majlis glass → front seating
         [250, 580, 'v', 5.5, 0.05, 2.7],      // hall glass wall to garden strip
       ],
       rooms: [
@@ -180,14 +181,12 @@ window.PLAN = {
         [743, 735, 'h', 0.9, 'o'],            // lift 2
       ],
       windows: [
-        [467.5, 265, 'v', 1.6, 0.9, 2.3],     // bed 3 (symbol on plan)
         [718, 203, 'h', 1.8, 0.9, 2.3],       // bed 2
         [632, 203, 'h', 0.6, 1.6, 2.1],       // bath
         [804, 203, 'h', 0.6, 1.6, 2.1],       // bath
         [750, 450, 'h', 3.4, 0.9, 2.3],       // bed 1 → pool
         [660, 541, 'v', 4.5, 0.9, 2.3],       // corridor → void
-        [467.5, 600, 'v', 0.6, 1.6, 2.1],     // master bath
-        [467.5, 800, 'v', 2.0, 0.9, 2.3],     // master bedroom
+        [495.5, 570, 'h', 0.9, 1.6, 2.2],     // master bath → light well
         [631, 863, 'h', 1.8, 0.9, 2.3],       // master bedroom front
       ],
       rooms: [
@@ -254,8 +253,6 @@ window.PLAN = {
         [1170, 717, 'h', 0.9, 'o'],           // lift 2
       ],
       windows: [
-        [905, 253, 'v', 1.6, 0.9, 2.3],       // bed 4 (symbol on plan)
-        [905, 640, 'v', 2.0, 0.9, 2.3],       // lounge
         [1097, 610, 'v', 2.0, 0.9, 2.3],      // lounge → pool
       ],
       rooms: [

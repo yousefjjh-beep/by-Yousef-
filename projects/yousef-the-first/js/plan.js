@@ -87,6 +87,9 @@ export function buildAnnotations({ overlay = false } = {}) {
   swing(29.0, 6.4, 1.0, -Math.PI / 2, -Math.PI);
   swing(37.0, 6.4, 1.0, -Math.PI / 2, -Math.PI);
   swing(15.0, 18.2, 1.0, -Math.PI / 2, 0);
+  swing(9.0, 15.6, 0.9, -Math.PI / 2, -Math.PI);                     // gallery to powder room
+  swing(9.0, 8.6, 0.9, Math.PI / 2, Math.PI);                         // gallery to laundry
+  swing(6.0, 10.0, 0.95, Math.PI / 2, Math.PI);                           // carport to laundry
 
   // ---- room names, sizes, ceiling heights
   for (const rm of ROOMS) {

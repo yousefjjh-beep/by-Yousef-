@@ -113,15 +113,16 @@ export function buildHouse(M) {
   wall('z', 17, 1.175, 7.9, { t: I, h: 6, ops: [G(1.175, 7.9, 0, 6)] });
   wall('x', 8, 8.175, 16.9, { t: I, h: 6, ops: [G(9.1, 12.4, 0, 4.2, 'void'), G(12.6, 14.9, 0, 4.2), G(15.25, 16.75, 0, 3.0, 'void')] });
   // Entry gallery (3.5 x 9, 4.2 m)
-  wall('z', 9, 8.1, 16.825, { t: I, h: 4.2 });
+  // two flush doors in the solid west wall: the laundry at the far end, the guest powder room beside the entrance
+  wall('z', 9, 8.1, 16.825, { t: I, h: 4.2, ops: [G(8.6, 9.5, 0, 2.4, 'void'), G(14.7, 15.6, 0, 2.4, 'void')] });
   wall('z', 12.5, 8.1, 16.825, { t: I, h: 4.2, ops: [G(8.1, 13.9, 0, 4.2)] });
   wall('z', 12.5, 16.825, 19.175, { t: I, h: 4.2, mat: 'travertine' });
   wall('x', 17, 8.825, 12.4, { t: E, h: 4.2, mat: 'travertine', ops: [G(9.85, 11.65, 0, 3.6, 'void')] });
   // Service block
-  wall('z', 6, 7.825, 17.175, { t: E, h: 3.4 });
+  wall('z', 6, 7.825, 17.175, { t: E, h: 3.4, ops: [G(10.0, 10.95, 0, 2.4, 'void')] });   // laundry door to the carport
   wall('x', 8, 5.825, 7.825, { t: E, h: 3.4 });
   wall('x', 17, 6.175, 8.825, { t: E, h: 3.4, mat: 'travertine' });
-  wall('x', 12.5, 6.175, 8.9, { t: I, h: 3.4, ops: [G(7.2, 8.1, 0, 2.6, 'void')] });
+  wall('x', 12.5, 6.175, 8.9, { t: I, h: 3.4 });
   // Pantry / kitchen / dining
   wall('x', 14, 12.6, 14.9, { t: I, h: 4.2 });
   wall('x', 19, 12.325, 23.1, { t: E, h: 4.2, mat: 'travertine', ops: [G(15.6, 22.4, 2.5, 3.7)] });
@@ -210,6 +211,21 @@ export function buildHouse(M) {
   roof(43.3, 9.65, 46.2, 19.35, 3.0, 0.35);
   roof(-0.2, 9.0, 6.0, 19.7, 3.0, 0.3, 'roofSteel');
 
+  // ---------- service doors, closed: flush leaves with a slim bronze pull ----------
+  const leaf = (key, x, z0, z1, side) => {                          // side: +1 = the face towards +x carries the pull
+    box(key, x - 0.03, 0.01, z0 + 0.012, x + 0.03, 2.388, z1 - 0.012);
+    const px = x + side * 0.05; box('bronze', px - 0.012, 0.85, z0 + 0.09, px + 0.012, 1.75, z0 + 0.115, false);
+  };
+  leaf('plaster', 9.068, 8.6, 9.5, 1);                               // laundry, in the colour of the wall
+  leaf('walnut', 9.068, 14.7, 15.6, 1);                              // guest powder room
+  leaf('walnut', 5.9, 10.0, 10.95, -1);                              // laundry to the carport
+  // ---------- powder room and laundry ----------
+  box('walnut', 6.4, 0.45, 12.6, 8.3, 0.78, 13.1); box('travertine', 6.35, 0.78, 12.6, 8.35, 0.83, 13.14);
+  box('mirror', 6.5, 1.05, 12.605, 8.2, 2.1, 12.62, false); cyl('travertine', 7.35, 0.83, 12.86, 0.19, 0.12);
+  rbox('linen', 6.55, 0.18, 16.2, 0.62, 0.24, 0.4, 0.06); box('plaster', 6.175, 0, 15.75, 6.3, 1.1, 16.65);
+  box('walnut', 6.3, 0, 11.75, 8.8, 0.88, 12.4); box('travertine', 6.25, 0.88, 11.72, 8.85, 0.92, 12.4);
+  for (const x of [6.45, 7.12]) box('linen', x, 0.06, 11.73, x + 0.6, 0.85, 11.75, false);
+  box('walnut', 6.3, 1.5, 12.0, 8.8, 2.3, 12.4);
   // ---------- gallery ----------
   box('walnut', 9.1, 0.38, 10.9, 9.55, 0.44, 13.9);                 // floating console
   box('travertine', 9.1, 0, 11.0, 9.5, 0.38, 11.4);

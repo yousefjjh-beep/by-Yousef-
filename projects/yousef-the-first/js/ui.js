@@ -10,7 +10,7 @@ export const ROOMS = [
     facts: [['Reflecting pool', '4.20 × 3.50 m'], ['Steps', '4 × travertine, 1.60 × 0.60 m'], ['Door', 'Oak pivot, 1.80 × 3.60 m'], ['Porch canopy', '+3.85 m']] },
   { no: '02', key: 'gallery', name: 'Entry gallery', p: 0.62, range: [0.56, 0.72], at: [10.75, 1.4, 12.4],
     meta: 'Yousef The First · entry gallery · A-101',
-    text: 'A long room for one painting and one sculpture. The west wall is solid; the east wall is glass onto a narrow light court planted with two small olives, so the gallery is lit from the side all afternoon.',
+    text: 'A long room for one painting and one sculpture. The west wall is solid, with two flush doors, to the guest powder room and the laundry; the east wall is glass onto a narrow light court planted with two small olives, so the gallery is lit from the side all afternoon.',
     facts: [['Size', '3.50 × 9.00 m'], ['Ceiling', '4.20 m'], ['Floor', 'Honed travertine, 0.80 × 1.60 m'], ['Light court', '2.50 × 6.00 m']] },
   { no: '03', key: 'living', name: 'Living room', p: 0.84, range: [0.72, 1.06], at: [12.5, 1.4, 4.5],
     meta: 'Yousef The First · living · A-101',
