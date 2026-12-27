@@ -15,7 +15,10 @@
 <meta name="twitter:image" content="https://yousefjjh-beep.github.io/by-Yousef-/assets/preview-ai-logo-3.jpg">
 <meta name="theme-color" content="#141310">
 <script>try{if(localStorage.getItem('byy-look')==='light'){document.documentElement.dataset.look='light';document.querySelector('meta[name=theme-color]').content='#f2efe7'}}catch(e){}</script>
-<style>:root{color-scheme:dark;background:#141310;color:#f2efe7}:root[data-look=light]{color-scheme:light;background:#f2efe7;color:#1d1c19}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>:root{color-scheme:dark;background:#141310;color:#f2efe7}:root[data-look=light]{color-scheme:light;background:#f2efe7;color:#1d1c19}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.prepBadge{display:inline-block;vertical-align:middle;margin-inline-start:10px;font:600 11px/1 'IBM Plex Mono',ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase;padding:5px 8px;border:1px dashed currentColor;border-radius:3px;color:#c58a1d}
+.prepBadge i{font:600 12px/1 'IBM Plex Sans Arabic',sans-serif;font-style:normal;text-transform:none;margin-inline-start:6px}
+.view.off{cursor:default;opacity:.6;border-style:dashed!important}
+</style></head><body>
 <title>Built by Yousef</title>
 <link rel="artifact-thumbnail" href="thumb.jpg">
 <meta name="claude:search" content="Built by Yousef is a register of projects sorted by type: architecture, cities and motion, and history. Each opens as a 3D walkthrough, scroll film, build story, layered photo or presentation inside the site. Filter by type, pick a project and open one of its views. Styled as an architect's drawing sheet with a hand-sketched thumbnail for each project. A portfolio of houses, a mosque, an airport miniature, a short film and more.">
@@ -253,7 +256,7 @@ body.viewing{overflow:hidden}
       <div><span>Register</span><b id="countT">00 projects</b></div>
       <div><span>Types</span><b id="typesT">00</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
-      <div><span>Updated</span><b>23.12.2026</b></div>
+      <div><span>Updated</span><b>27.12.2026</b></div>
       <div><span>V</span><b id="visitsN">—</b></div>
     </div>
     </div>
@@ -493,6 +496,14 @@ const PROJECTS = [
     void:[[3,16,15,34]],
   },
   {
+    cat:'history', slug:'prophets-timeline', created:'09.11.2026', title:'A Timeline of the Prophets and Messengers', place:'Arabia · the Quranic narrative', year:'2026', size:'11 eras · 11 scenes · English narrator', status:'prep',
+    desc:'التحقيب الزمني للأنبياء والرسل. A reading of the Quranic eras from Adam to the birth of Moses, after Dr. Yousef Abu Awwad’s linguistic study: humanity as one people that narrows to a few survivors at each destruction and grows again, with three beginnings, the last in the blessed land. Each era has an animated scene with an English narrator, then the case that Lot is “Israel”, a ladder of 23 civilisational features, the core ideas and a comparison with the Arabia concept on this site. Under preparation: not yet published.',
+    views:[ { id:'prophets-timeline', label:'Timeline', note:'Scenes · narrator · eras · sources', file:'projects/prophets-timeline/index.html' } ],
+    site:[0,0,30,20],
+    plan:[[2,8,28,12]],
+    void:[],
+  },
+  {
     cat:'history', slug:'arabia', created:'17.11.2026', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 4 sources',
     desc:'الجزيرة العربية مهد الرسالات السماوية. An interactive map of the prophets’ story from Adam to Muhammad ﷺ, set across Arabia. The map flies to each chapter, an animated scene rises from the place itself with a recorded narrator, an era timeline runs below, and a side panel compares the concept with the books of Mansour, Salibi and al-Rubaie.',
     views:[ { id:'arabia', label:'Presentation', note:'Map · scenes · narrator · sources', file:'projects/arabia/index.html' } ],
@@ -566,7 +577,8 @@ addEventListener('keydown', e=>{ if(e.key === 'Escape' && openPop){ const b = op
 /* ---------------- register rendering ---------------- */
 const $ = s => document.querySelector(s);
 const NS = 'http://www.w3.org/2000/svg';
-const ROUTES = new Map(); PROJECTS.forEach((p,pi)=>p.views.forEach((v,vi)=>ROUTES.set(v.id, { p, v, pi, vi })));
+const OPEN = PROJECTS.filter(p=>p.status !== 'prep'); /* a project under preparation is listed but does not open yet */
+const ROUTES = new Map(); OPEN.forEach((p,pi)=>p.views.forEach((v,vi)=>ROUTES.set(v.id, { p, v, pi, vi })));
 function thumb(p){
   const [sx0,sz0,sx1,sz1] = p.site, W = 300, H = 200, pad = 18, k = Math.min((W-2*pad)/(sx1-sx0), (H-2*pad)/(sz1-sz0));
   const ox = (W - (sx1-sx0)*k)/2 - sx0*k, oz = (H - (sz1-sz0)*k)/2 - sz0*k;
@@ -614,14 +626,16 @@ function renderRegister(){
     h.querySelector('em').textContent = String(items.length).padStart(2,'0') + (items.length === 1 ? ' project' : ' projects');
     list.appendChild(h);
     items.forEach((p,i)=>{
-      const art = document.createElement('article'); art.className = 'proj'; art.id = 'p-' + p.slug;
+      const art = document.createElement('article'); art.className = 'proj' + (p.status === 'prep' ? ' prep' : ''); art.id = 'p-' + p.slug;
       const no = document.createElement('div'); no.className = 'no';
       const cd = document.createElement('small'); cd.textContent = c.code; no.append(cd, String(i+1).padStart(2,'0'));
       const body = document.createElement('div'); body.className = 'body';
       body.innerHTML = `<h2></h2><p class="meta"><span class="made"></span><span></span><span></span><span></span></p><p class="desc"></p><div class="views"></div>`;
       body.querySelector('h2').textContent = p.title;
+      if(p.status === 'prep'){ const bd = document.createElement('span'); bd.className = 'prepBadge'; bd.innerHTML = 'Under preparation <i lang="ar">تحت الإعداد</i>'; body.querySelector('h2').appendChild(bd); }
       const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[2].textContent = p.size; m[3].remove();
       body.querySelector('.desc').textContent = p.desc;
+      if(p.status === 'prep'){ const sp = document.createElement('span'); sp.className = 'view main-view off'; sp.setAttribute('aria-disabled','true'); sp.innerHTML = '<b></b><small></small>'; sp.querySelector('b').textContent = p.views[0].label + ' · soon'; sp.querySelector('small').textContent = 'Opens when published'; body.querySelector('.views').appendChild(sp); art.append(no, thumb(p), body); list.appendChild(art); return; }
       p.views.forEach((v,vi)=>{ const a = document.createElement('a'); a.className = 'view' + (vi===0 ? ' main-view' : ''); a.href = '#' + v.id;
         a.innerHTML = `<b></b><small></small>`; a.querySelector('b').textContent = v.label + ' →'; a.querySelector('small').textContent = v.note; body.querySelector('.views').appendChild(a); });
       body.querySelector('.views').appendChild(shareMenu(p, p.views));
@@ -649,7 +663,7 @@ function show(route){
   const tabs = $('#tabs'); tabs.textContent = '';
   if(r.p.views.length > 1) r.p.views.forEach(v=>{ const a = document.createElement('a'); a.href = '#' + v.id; a.textContent = v.label; if(v.id === route) a.setAttribute('aria-current','page'); tabs.appendChild(a); });
   const bs = $('#barShare'); bs.textContent = ''; bs.appendChild(shareMenu(r.p, [r.v, ...r.p.views.filter(v=>v !== r.v)], true));
-  const n = PROJECTS.length, prev = PROJECTS[(r.pi - 1 + n) % n], next = PROJECTS[(r.pi + 1) % n];
+  const n = OPEN.length, prev = OPEN[(r.pi - 1 + n) % n], next = OPEN[(r.pi + 1) % n];
   $('#prevP').href = '#' + prev.views[0].id; $('#prevP').title = prev.title;
   $('#nextP').href = '#' + next.views[0].id; $('#nextP').title = next.title;
   if(current !== route){ current = route;
