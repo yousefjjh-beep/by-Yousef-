@@ -5,14 +5,14 @@
 <meta property="og:title" content="Built by Yousef">
 <meta property="og:description" content="My architecture projects, drawn first, then built as 3D models you can explore live in your browser.">
 <meta property="og:url" content="https://yousefjjh-beep.github.io/by-Yousef-/">
-<meta property="og:image" content="https://yousefjjh-beep.github.io/by-Yousef-/assets/preview-dark-2.jpg">
+<meta property="og:image" content="https://yousefjjh-beep.github.io/by-Yousef-/assets/preview-ai-logo.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Built by Yousef">
 <meta name="twitter:description" content="My architecture projects, drawn first, then built as 3D models you can explore live in your browser.">
-<meta name="twitter:image" content="https://yousefjjh-beep.github.io/by-Yousef-/assets/preview-dark-2.jpg">
+<meta name="twitter:image" content="https://yousefjjh-beep.github.io/by-Yousef-/assets/preview-ai-logo.jpg">
 <meta name="theme-color" content="#141310">
 <script>try{if(localStorage.getItem('byy-look')==='light'){document.documentElement.dataset.look='light';document.querySelector('meta[name=theme-color]').content='#f2efe7'}}catch(e){}</script>
 <style>:root{color-scheme:dark;background:#141310;color:#f2efe7}:root[data-look=light]{color-scheme:light;background:#f2efe7;color:#1d1c19}:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
@@ -22,13 +22,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap">
 <style>
 /* Layout: one drawing sheet that lists every project (a drawing register); each project opens full-screen in a frame under a slim sheet bar. Two looks: dark is the default, light paper is one press away (data-look="light" on <html>, remembered in this browser). */
 :root{
   --paper:#141310; --paper-2:#1c1a16; --ink:#f2efe7; --amber:#ff6e18;
   --ink-2:rgba(242,239,231,.68); --ink-3:rgba(242,239,231,.36); --rule:rgba(242,239,231,.18);
   --field:#1f1d18;          /* link boxes in the share menu */
+  --on-amber:#141310;       /* letters inside a filled orange block, dark in both looks */
   --amber-on-ink:#b34400;   /* small amber text on an ink-coloured chip */
   --lift:rgba(242,239,231,.3); /* hard shadow of the share menu */
   --dot:rgba(242,239,231,.16); --mass:rgba(242,239,231,.14); --wash:.2; /* thumbnails */
@@ -40,7 +41,7 @@
 :root[data-look="light"]{
   --paper:#f2efe7; --paper-2:#e9e5da; --ink:#1d1c19; --amber:#e85d04;
   --ink-2:rgba(29,28,25,.62); --ink-3:rgba(29,28,25,.32); --rule:rgba(29,28,25,.16);
-  --field:#fbf9f4; --amber-on-ink:#e85d04; --lift:#1d1c19;
+  --field:#fbf9f4; --on-amber:#141310; --amber-on-ink:#e85d04; --lift:#1d1c19;
   --dot:rgba(29,28,25,.18); --mass:rgba(29,28,25,.13); --wash:.16;
   color-scheme:light;
 }
@@ -90,9 +91,24 @@ header.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-
 .who a{display:inline-block;padding:3px 0;color:var(--amber);text-decoration:none}
 .who a:hover{text-decoration:underline}
 .kicker{margin:0 0 10px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
-h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(40px,7vw,92px);line-height:.9;letter-spacing:.01em;text-transform:uppercase;text-wrap:balance}
-h1 span{color:var(--amber)}
-.lede{margin:16px 0 0;max-width:56ch;font-size:13px;line-height:1.6;color:var(--ink-2)}
+h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(52px,7vw,92px);line-height:1;letter-spacing:.01em;text-transform:uppercase}
+/* the logo: AI above By in one filled block, By on the same baseline as Built */
+.logo{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 .23em}
+.logo span{padding-bottom:.154em}
+.logo .aib{display:grid;justify-items:center;background:var(--amber);color:var(--on-amber);padding:.21em .25em .154em}
+.logo .aib i{font-style:normal}
+.logo .me{color:var(--amber);padding-top:.154em}
+.intro{display:grid;gap:20px;margin-top:20px;max-width:60ch;font-size:13px;line-height:1.65;color:var(--ink-2)}
+.intro p{margin:0}
+.intro .say{margin-bottom:8px;font-family:var(--f-head);font-weight:600;font-size:19px;line-height:1.35;color:var(--ink)}
+.intro [lang=ar]{border-top:1px solid var(--rule);padding-top:16px;font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;font-size:15px;line-height:1.85}
+.intro [lang=ar] .say{font-family:inherit;font-size:20px;line-height:1.6}
+.ai{display:inline-block;background:var(--amber);color:var(--on-amber);font-family:var(--f-head);font-weight:600;line-height:1.25;padding:1px 6px 0}
+@media (min-width:1000px){
+  .intro{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;max-width:900px;margin-top:26px}
+  .intro [lang=ar]{border-top:0;padding-top:0}
+  .intro .say,.intro [lang=ar] .say{line-height:32px}
+}
 .tblock{border:1px solid var(--ink);min-width:250px;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
 .tblock div{display:flex;justify-content:space-between;gap:14px;padding:5px 9px;border-bottom:1px solid var(--rule)}
 .tblock div:last-child{border-bottom:0}
@@ -209,8 +225,17 @@ body.viewing{overflow:hidden}
   <header class="top">
     <div>
       <p class="kicker">Architecture · Graphic · Riyadh · drawing register</p>
-      <h1>Built by <span>Yousef</span></h1>
-      <p class="lede">Houses drawn first and then built live in your browser. Every project here is its own model: open one to walk through it, watch it go up week by week, or read its plan and section. The register is sorted by type: architecture, cities and motion, and history.</p>
+      <h1 aria-label="Built by Yousef"><span class="logo" aria-hidden="true"><span>Built</span><span class="aib"><i>AI</i><i>By</i></span><span class="me">Yousef</span></span></h1>
+      <div class="intro">
+        <div>
+          <p class="say">My ideas, experience and reading, built with <span class="ai">AI</span></p>
+          <p>Every project here starts with an idea, a drawing or something I read. I shape it with my background in architectural engineering, then build it with <span class="ai">AI</span> tools until it runs live in your browser. Open one to walk through it, watch it go up, or read its plan and story.</p>
+        </div>
+        <div lang="ar" dir="rtl">
+          <p class="say">أفكاري وخبرتي وقراءاتي، مبنية بـ <span class="ai" lang="en" dir="ltr">AI</span></p>
+          <p>كل مشروع هنا يبدأ بفكرة أو رسمة أو شيء قرأته. أصوغه بخبرتي في الهندسة المعمارية، ثم أبنيه بأدوات الذكاء الاصطناعي حتى يعمل حياً في متصفحك. افتح مشروعاً وتجوّل فيه، أو شاهده وهو يُبنى، أو اقرأ مخططه وقصته.</p>
+        </div>
+      </div>
     </div>
     <div class="side">
     <div class="who">
