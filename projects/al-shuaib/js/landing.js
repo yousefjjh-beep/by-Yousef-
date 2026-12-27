@@ -360,7 +360,7 @@ let rsT = 0; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTime
 window.__frame = (T, s) => { lastKey = ''; frame(T, s); lastKey = ''; frame(T, s); };
 window.__frame1 = (T, s) => { frame(T, s); return canvas.toDataURL('image/jpeg', 0.9); };
 // WhatsApp: set the number once here (digits only, country code first). While it is empty the buttons say so instead of opening a chat.
-const WA = '966505599896';
+const WA = '';
 document.querySelectorAll('[data-wa]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); if (!WA) { b.textContent = tt('WhatsApp number coming soon'); return; } const ar = window.I18N && window.I18N.lang === 'ar'; window.open('https://wa.me/' + WA + '?text=' + encodeURIComponent(tt('Hello, I am interested in ') + (ar ? tt(b.dataset.wa) : b.dataset.wa) + '.'), '_blank', 'noopener'); }));
 document.querySelectorAll('[data-to]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); document.querySelector(b.dataset.to).scrollIntoView({ behavior: 'smooth' }); }));
 window.__ready = true;
