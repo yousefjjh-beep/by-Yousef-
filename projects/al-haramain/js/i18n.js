@@ -59,7 +59,7 @@ export const TXT = {
       'madinah.nabawi': ['المسجد النبوي', 'التوسعات تحيط به · مآذن بارتفاع 104 م'],
       'madinah.umbrellas': ['الساحات', '{U} مظلة تنفتح'],
       'madinah.dome': ['القبة الخضراء', 'فوق الحجرة النبوية الشريفة ﷺ'],
-      'madinah.night': ['الليل', 'الحرمان الشريفان مضاءان'],
+      'madinah.night': ['الليل', 'أضواء الحرمين الشريفين'],
     },
     foot: { makkah: 'مكة المكرمة  /  السعودية', madinah: 'المدينة المنورة  /  السعودية' },
     credit: 'بيانات الخريطة والمباني © مساهمو OpenStreetMap عبر Overture Maps · التضاريس: AWS Terrain Tiles · الإقليم: Natural Earth · الصور: Copernicus Sentinel-2',
