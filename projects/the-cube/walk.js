@@ -16,7 +16,7 @@ export class Solid {
   floor(x, y, h) { if (x > 2.55 && x < 4.72 && y > 1.1 && y < 3.52 && (h < 1 || h > 7)) return h > 7 ? 7.835 : .385; // the lift cabin
     const i = Math.floor((x - X0) / C), j = Math.floor((y - Y0) / C), k = Math.floor((h + STEP - H0) / D); let best = -.25;
     for (const [a, b] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) for (let t = k; t >= 0 && H0 + (t + 1) * D > best; t--) if (this.at(i + a, j + b, t)) { best = H0 + (t + 1) * D - .02; break; } return best; }
-  hit(x, y, h) { const i = Math.floor((x - X0) / C), j = Math.floor((y - Y0) / C), k0 = Math.floor((h + STEP + .03 - H0) / D), k1 = Math.floor((h + 1.62 - H0) / D); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const dx = X0 + (i + a + .5) * C - x, dy = Y0 + (j + b + .5) * C - y; if (dx * dx + dy * dy > RAD * RAD) continue; for (let k = k0; k <= k1; k++) if (this.at(i + a, j + b, k)) return true; } return x < -11 || x > 46 || y < -13 || y > 41.5; }
+  hit(x, y, h) { const i = Math.floor((x - X0) / C), j = Math.floor((y - Y0) / C), k0 = Math.floor((h + STEP + .03 - H0) / D), k1 = Math.floor((h + 1.62 - H0) / D); for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const dx = X0 + (i + a + .5) * C - x, dy = Y0 + (j + b + .5) * C - y; if (dx * dx + dy * dy > RAD * RAD) continue; for (let k = k0; k <= k1; k++) if (this.at(i + a, j + b, k)) return true; } return x < -18 || x > 57 || y < -15.5 || y > 57; }
 }
 export class Walker {
   constructor(S) { this.S = S; this.x = 0; this.y = 0; this.h = 0; this.eh = 0; this.yaw = 0; this.pitch = 0; this.lift = 0; }

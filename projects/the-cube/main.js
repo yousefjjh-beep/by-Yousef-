@@ -1,34 +1,35 @@
 // Scene, light, camera path and scroll. One number, p (0 to 1), drives everything.
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
-import { U, makeMaterials, patch, lineMat, V, Kit, glaze } from './kit.js';
+import { U, makeMaterials, patch, lineMat, penMats, pen as PEN, V, Kit, glaze } from './kit.js';
 import { build, anim, cabin } from './building.js';
-import { palms, cars, people, lamps, sign, signs } from './life.js';
+import { palms, smallPalms, cars, people, lamps, sign, signs } from './life.js';
 import { LINES } from './data.js';
 import { freeWalk } from './walk.js';
+import { town as buildTown, PALMS, CARS } from './town.js';
 import { prologue, PRE } from './prologue.js';
 const pro = prologue(document.getElementById('pro'));
 
 const film = new URLSearchParams(location.search).has('film') || window.FILM;
+if (!document.createElement('canvas').getContext('webgl2')) document.getElementById('load').textContent = 'هذا المتصفح ما يدعم العرض ثلاثي الأبعاد. جرّب متصفح ثاني.';
 const canvas = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!film });
 const phone = Math.min(innerWidth, innerHeight) < 600;
 R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .74;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.2); R.clippingPlanes = [cut];
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(4, 1, .1, 2000);
-const PAPER = new THREE.Color(.98, .98, .972);
 
 // morning sun from true east (the sheet is turned about 35 degrees off north)
 const sunDir = new THREE.Vector3(.84, .46, .30).normalize();
 const sky = new Sky(); sky.scale.setScalar(1500); Object.assign(sky.material.uniforms, {}); const su = sky.material.uniforms; su.turbidity.value = 5; su.rayleigh.value = 1.3; su.mieCoefficient.value = .004; su.mieDirectionalG.value = .8; su.sunPosition.value.copy(sunDir);
 sky.material.clipping = false; const skyMix = { value: 0 };
-const dusk = { value: 0 }; sky.material.uniforms.skyMix = skyMix; sky.material.uniforms.dusk = dusk; sky.material.fragmentShader = 'uniform float skyMix,dusk;\n' + sky.material.fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n vec3 dv=normalize(vWorldPosition); float dh=clamp(dv.y*2.2,0.,1.); vec3 dk=mix(vec3(.80,.47,.33),vec3(.30,.27,.42),smoothstep(0.,.32,dh)); dk=mix(dk,vec3(.055,.08,.19),smoothstep(.2,.95,dh)); dk*=mix(.62,1.12,smoothstep(-.6,1.,dot(normalize(dv.xz+1e-4),normalize(vec2(-.955,-.26))))); gl_FragColor.rgb=mix(gl_FragColor.rgb,dk,dusk); gl_FragColor.rgb=mix(vec3(.98,.98,.972),gl_FragColor.rgb,skyMix);');
+const dusk = { value: 0 }; sky.material.uniforms.uSheet = U.uPap; sky.material.uniforms.skyMix = skyMix; sky.material.uniforms.dusk = dusk; sky.material.fragmentShader = 'uniform vec3 uSheet; uniform float skyMix,dusk;\n' + sky.material.fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n vec3 dv=normalize(vWorldPosition); float dh=clamp(dv.y*2.2,0.,1.); vec3 dk=mix(vec3(.80,.47,.33),vec3(.30,.27,.42),smoothstep(0.,.32,dh)); dk=mix(dk,vec3(.055,.08,.19),smoothstep(.2,.95,dh)); dk*=mix(.62,1.12,smoothstep(-.6,1.,dot(normalize(dv.xz+1e-4),normalize(vec2(-.955,-.26))))); gl_FragColor.rgb=mix(gl_FragColor.rgb,dk,dusk); gl_FragColor.rgb=mix(uSheet*.967,gl_FragColor.rgb,skyMix);');
 const sunset = new THREE.Vector3(-.955, .13, -.26).normalize(); // low over the west, true bearing about 250 degrees
 const envs = [[sunDir, 9, .7, 0x5a4a3e], [sunset, 7, 2.2, 0x4a3a34]].map(([d, tb, ra, gc]) => { const es = new THREE.Scene(), s2 = new Sky(); s2.scale.setScalar(900); const v = s2.material.uniforms; v.turbidity.value = tb; v.rayleigh.value = ra; v.mieCoefficient.value = .004; v.mieDirectionalG.value = .8; v.sunPosition.value.copy(d); es.add(s2); const gr = new THREE.Mesh(new THREE.CircleGeometry(800, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: gc })); gr.position.y = -8; es.add(gr); R.clippingPlanes = []; const t = new THREE.PMREMGenerator(R).fromScene(es, 0, .1, 2000).texture; R.clippingPlanes = [cut]; return t; }); scene.environment = envs[0];
 scene.environmentIntensity = 1.05; scene.add(sky);
 const sun = new THREE.DirectionalLight(0xffe0bb, 4.3); sun.position.copy(sunDir).multiplyScalar(90).add(new THREE.Vector3(16, 0, -17)); sun.target.position.set(16, 0, -17); sun.castShadow = true; const sc = sun.shadow.camera; sc.left = -36; sc.right = 36; sc.top = 32; sc.bottom = -32; sc.near = 20; sc.far = 170; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xfff1de, 0xb98f73, .85); scene.add(hemi);
-scene.fog = new THREE.Fog(0xd9cbb4, 60, 260);
+scene.fog = new THREE.Fog(0xd9cbb4, 90, 400);
 // room lights: a small set that moves with the visitor, each row is [x, y, height, strength, reach]
 const SETS = { cafe: [[7.2, 30.8, 4.6, 26, 13], [1.6, 31, 3.3, 11, 7], [2.2, 28.6, 3.4, 6, 6], [.7, 30.8, 6.4, 12, 8]], lobby: [[5.9, 2.4, 3.5, 13, 9], [5.9, .6, 3.2, 5, 6], [9, 1, 10.7, 14, 9], [17, 1.6, 10.7, 16, 12]], bar: [[8.6, .8, 10.7, 10, 8], [16.5, 1.8, 10.7, 22, 13], [24, 1.6, 10.5, 22, 12], [30.2, 4.6, 10.6, 26, 14]], terrace: [[8.6, 29.5, 10.4, 20, 12], [9.6, 22.5, 10.4, 20, 12], [10.8, 15.5, 10.4, 20, 12], [13.5, 8.8, 10.6, 18, 12]] };
 const warm = SETS.cafe.map(() => { const l = new THREE.PointLight(0xffd9ae, 0, 10, 1.7); scene.add(l); return l; }), lift = new THREE.PointLight(0xfff0d8, 0, 5, 1.6); scene.add(lift);
@@ -39,7 +40,7 @@ const P = (c, o = {}) => patch(new THREE.MeshPhysicalMaterial({ color: c, side: 
 Object.assign(M, { carDark: P(0x1c2a22, { metalness: .5, roughness: .3, clearcoat: 1 }), carSilver: P(0xb4b7b8, { metalness: .7, roughness: .3, clearcoat: 1 }), carWhite: P(0xe6e4de, { roughness: .35, clearcoat: 1 }), carGrey: P(0x4c5054, { metalness: .6, roughness: .3, clearcoat: 1 }), tail: P(0x8c1512, { roughness: .2 }), thobe: P(0xf0ede6, { roughness: .9 }), abaya: P(0x17171a, { roughness: .9 }), suit: P(0x2b3038, { roughness: .8 }), skin: P(0x9c6b4c, { roughness: .7 }), shemagh: P(0xc9807a, { roughness: .9 }) });
 { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#f1ebe6'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#b3342f'; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) if ((i + j) % 2) g.fillRect(i * 8, j * 8, 8, 8); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 9); t.colorSpace = THREE.SRGBColorSpace; M.shemagh.map = t; M.shemagh.color.set(0xffffff); }
 
-const K = build(); cars(K, M); people(K); lamps(K); K.build(M, scene); const town = new THREE.Group(); town.name = 'city'; anim.town.build(M, town); scene.add(town); const green = palms(scene); green.build(M, scene);
+const K = build(); cars(K, M); people(K); lamps(K); K.build(M, scene); const town = new THREE.Group(); town.name = 'city'; { const T = buildTown(); cars(T, M, CARS); T.build(M, town); smallPalms(town, PALMS); { const [Q, L] = town.userData.palmKit, tmp = new THREE.Group(); Q.build(M, tmp); for (const m of tmp.children) if (m.isMesh) { const I = new THREE.InstancedMesh(m.geometry, m.material, L.length); L.forEach(([x, y, h, s], i) => I.setMatrixAt(i, new THREE.Matrix4().compose(V(x, y, h), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), i * 1.7), new THREE.Vector3(s, s, s)))); I.frustumCulled = false; town.add(I); } } scene.add(town); if (film) window.townInfo = buildTown.info; } const green = palms(scene); green.build(M, scene);
 // moving parts: café door leaf, lobby doors, lift cabin and its doors
 const part = fn => { const D = new Kit(), g = new THREE.Group(); fn(D); D.build(M, g); scene.add(g); return g; };
 anim.leaf = part(D => glaze(D, anim.E1, [anim.e1s, anim.e1s + 2.03, 0, 3.05], { t: .07 }));
@@ -56,8 +57,8 @@ const planL = []; const seg = (pts, h = .04) => { for (let i = 0; i + 3 < pts.le
 for (const k in LINES) for (const q of LINES[k]) seg(q, k === 'arrow' ? -.2 : .04);
 seg([17.96, 29.89, 19.7, 28.05, 18.6, 27.15, 20.35, 25.05, 19.2, 24.1, 20.85, 22.1, 19.7, 21.15, 21.35, 19.15, 20.2, 18.2, 21.9, 16.15], -.2); seg([10.8, -3.2, 14.95, -5.5, 16.1, -3.4, 20.1, -5.65, 21.3, -3.5, 25, -5.55, 26.25, -3.4, 29.8, -5.35, 31.1, -3.15, 36, -5.85, 37.6, -3.8], -.2); seg([24, 17.18, 33, 17.18], -.2); seg([27.35, 17.18, 28.3, 11.71], -.2); seg([30.1, 17.18, 31, 11.9], -.2);
 for (const [x0, y0, x1, y1] of [[3.99, 33.6, 3.99, 27.72], [5.2, 25.3, 5.2, 19.4], [6.37, 19.2, 6.37, 13.3], [7.37, 10.9, 7.37, 5], [21.53, 7, 29.93, 7], [29.93, 7, 29.93, 1]]) { const n = 26; for (let i = 0; i < n; i += 2) seg([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, x0 + (x1 - x0) * (i + 1) / n, y0 + (y1 - y0) * (i + 1) / n]); }
-const lab = (t, x, y, s, r = 0, w = 500) => { const c = document.createElement('canvas'), q = 72; let g = c.getContext('2d'); const f = `${w} ${q}px Alexandria, Arial, sans-serif`; g.font = f; c.width = Math.ceil(g.measureText(t).width) + 24; c.height = 100; g = c.getContext('2d'); g.font = f; g.fillStyle = '#15171b'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, 53); const tx = new THREE.CanvasTexture(c); tx.anisotropy = 8; tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(s * c.width / 72, s * 100 / 72), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthTest: false, toneMapped: false, fog: false })); m.rotation.set(-Math.PI / 2, 0, r); m.position.set(x, 1, -y); m.renderOrder = 9; labels.add(m); };
-const labels = new THREE.Group(); scene.add(labels);
+const lab = (t, x, y, s, r = 0, w = 500) => { const c = document.createElement('canvas'), q = 72; let g = c.getContext('2d'); const f = `${w} ${q}px Alexandria, Arial, sans-serif`; g.font = f; c.width = Math.ceil(g.measureText(t).width) + 24; c.height = 100; g = c.getContext('2d'); g.font = f; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, c.width / 2, 53); const tx = new THREE.CanvasTexture(c); tx.anisotropy = 8; tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(s * c.width / 72, s * 100 / 72), new THREE.MeshBasicMaterial({ color: inkLabels, map: tx, transparent: true, depthTest: false, toneMapped: false, fog: false })); m.rotation.set(-Math.PI / 2, 0, r); m.position.set(x, 1, -y); m.renderOrder = 9; labels.add(m); };
+let inkLabels = 0xffffff; const labels = new THREE.Group(); scene.add(labels);
 const dim = (x0, y0, x1, y1, t) => { const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a) * .22, ny = Math.cos(a) * .22, dx = Math.cos(a) * .2, dy = Math.sin(a) * .2; seg([x0, y0, x1, y1], .05); for (const [x, y] of [[x0, y0], [x1, y1]]) { seg([x - dx - nx, y - dy - ny, x + dx + nx, y + dy + ny], .05); seg([x - nx * 1.6, y - ny * 1.6, x + nx * 1.6, y + ny * 1.6], .05); } let r = a; if (r > Math.PI / 2 + .01 || r < -Math.PI / 2 + .01) r += Math.PI; lab(t, (x0 + x1) / 2 - Math.sin(r) * .48, (y0 + y1) / 2 + Math.cos(r) * .48, .5, r, 400); };
 document.fonts.load('500 72px Alexandria').catch(() => 0).finally(() => {
   [['STORE 01', 7.2, 28.5], ['STORE 02', 8.4, 22.6], ['STORE 03', 9.6, 16], ['STORE 04', 10.6, 8], ['STORE 05', 11.8, 2.4], ['STORE 06', 27.2, 4.4]].forEach(l => lab(...l, .8)); lab('LOBBY', 5.9, 2.7, .52); lab('PASSAGE', 18.7, 2.2, .62); lab('ROAD', 26.5, 24.5, .62); lab('WALKWAY', 18.4, 8.2, .5); lab('WALKWAY', -4.05, 20, .5, -1.4);
@@ -97,7 +98,7 @@ export function apply(q) {
   const p = Math.max(0, q); pro.draw(q); words(q); if (q < -.02) return false; // still on the 2D sheet
   place(p); const rise = ss5(.13, .36, p), c = p < .36 ? lerp(1.2, 13.2, rise) : 400; cut.constant = c; U.uRise.value = p < .36 ? 1 : 0;
   U.uPlan.value = 1 - sm(.10, .2, p); U.uInk.value = sm(.15, .3, p); labels.children.forEach(m => m.material.opacity = U.uPlan.value); labels.visible = U.uPlan.value > .01;
-  U.uR.value = p < .37 ? 0 : Math.pow(cl((p - .37) / .19), 1.7) * 210; U.uI.value = p < .79 ? -1 : cl((p - .79) / .12) * 21;
+  U.uR.value = p < .37 ? 0 : Math.pow(cl((p - .37) / .19), 1.7) * 210 + Math.pow(cl((p - .37) / .19), 3) * 900; U.uI.value = p < .79 ? -1 : cl((p - .79) / .12) * 21;
   skyMix.value = sm(.40, .52, p); scene.fog.color.set(p > 2 ? 0xd9a583 : 0xd9cbb4).lerp(new THREE.Color(0x4a4256), p > 2 ? sm(2.36, 2.76, p) : 0); sky.visible = true;
   U.uL.value = p < 1.84 ? -1 : cl((p - 1.84) / .06) * 14; U.uJ.value = p < 2.03 ? -1 : cl((p - 2.03) / .14) * 40;
   const open = sm(.76, .83, p); if (anim.leaf) anim.leaf.position.copy(anim.E1.d).multiplyScalar(open * 1.95);
@@ -120,17 +121,26 @@ function size() { const w = canvas.clientWidth, h = canvas.clientHeight; aspect 
 let quality = 1; addEventListener('resize', size); size();
 
 let target = -PRE, shown = -9, lenis = null;
+// ---------- dark sheet by default, light on request ----------
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
+function setLook(dark) {
+  document.documentElement.dataset.look = dark ? 'dark' : 'light'; pro.look(dark);
+  if (dark) { U.uPap.value.set(.085, .093, .110); U.uPen.value.set(.925, .906, .859); } else { U.uPap.value.set(1.014, 1.014, 1.006); U.uPen.value.set(.07, .075, .085); }
+  const pen = dark ? 0xece7db : 0x14161a; for (const m of penMats) m.color.set(pen); inkLabels = PEN.c = pen; labels.children.forEach(m => m.material.color.set(pen));
+  el('look').textContent = dark ? 'ثيم فاتح' : 'ثيم داكن'; dirty = true; shown = -9; }
+{ const q = new URLSearchParams(location.search).get('look') || store.get('cube-look') || store.get('byy-look'); setLook(q !== 'light'); }
+el('look').onclick = () => { const d = document.documentElement.dataset.look !== 'dark'; store.set('cube-look', d ? 'dark' : 'light'); setLook(d); }; if (film) window.setLook = setLook;
 // ---------- free walk ----------
 let wKey = '', fade = 1;
 function dress(w, eve, lh, shut) { // full materials everywhere, light by the place he stands in
   const p = eve ? 2.55 : 1.5, z = w.zone, key = z + eve; if (key !== wKey) { if (!wKey.endsWith(String(eve))) { apply(p); R.shadowMap.needsUpdate = true; } wKey = key; }
-  U.uL.value = 40; U.uJ.value = 80; U.uI.value = 60; U.uR.value = 400; cam.fov = aspect < 1 ? 78 : 66; cam.near = .06; cam.far = 1700; cam.updateProjectionMatrix();
+  U.uL.value = 40; U.uJ.value = 80; U.uI.value = 60; U.uR.value = 2000; cam.fov = aspect < 1 ? 78 : 66; cam.near = .06; cam.far = 1700; cam.updateProjectionMatrix();
   U.uGlow.value = eve ? 1 : z === 'cafe' && (w.x > 11 || w.y < 26.6) ? .75 : .28; warm.forEach((l, i) => { const q = SETS[z][i]; l.position.copy(V(q[0], q[1], q[2])); l.distance = q[4]; l.intensity = q[3] * (z === 'terrace' ? eve ? .8 : 0 : 1); });
   anim.cab.position.y = anim.cdl.position.y = anim.cdr.position.y = .365 + lh; anim.cdl.position.z = (1 - shut) * .46; anim.cdr.position.z = -(1 - shut) * .46; anim.dl.rotation.y = 1.45; anim.dr.rotation.y = -1.45;
   if (z === 'lobby' || z === 'bar') { lift.position.set(3.4, 2.4 + lh, -2.31); lift.distance = 5; lift.intensity = 5; } else { lift.position.set(25, 6.6, -21); lift.distance = 34; lift.intensity = eve ? 40 : 0; } }
 const walk = freeWalk({ kits: [K, green], dress, camera: cam, onExit: () => { wKey = ''; shown = -9; dirty = true; lenis?.start(); if (location.hash === '#walk') history.replaceState(null, '', location.pathname + location.search); } });
 const enter = i => { const b = el('go'); b.textContent = 'لحظة…'; setTimeout(() => { lenis?.stop(); wKey = ''; walk.start(i); b.textContent = 'تجوّل بنفسك'; }, 40); };
-el('go').onclick = () => enter(0); if (film) window.walkApi = { walk, enter, draw: dt => { const r = walk.tick(dt); R.render(scene, cam); return r; } };
+el('go').onclick = () => enter(0); if (film) window.viewAt = (x, y, h, a, b, c) => { apply(1.5); cam.fov = 66; cam.near = .3; cam.far = 1700; cam.position.copy(V(x, y, h)); cam.up.set(0, 1, 0); if (h > 100) cam.up.set(0, 0, -1); cam.lookAt(V(a, b, c)); cam.updateProjectionMatrix(); U.uR.value = 3000; R.render(scene, cam); return R.info.render.triangles; }; if (film) window.walkApi = { walk, enter, draw: dt => { const r = walk.tick(dt); R.render(scene, cam); return r; } };
 if (film) { window.shot = p => { if (apply(p)) R.render(scene, cam); return true; }; window.isReady = () => ready && !!anim.leaf; }
 else {
   gsap.registerPlugin(ScrollTrigger); lenis = new Lenis({ lerp: .085 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);

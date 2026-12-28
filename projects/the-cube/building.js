@@ -10,12 +10,11 @@ export const anim = {};
 
 export function build() {
   const K = new Kit();
-  site(K); westWing(K); southBar(K); firstFloor(K); cafe(K); mezzanine(K); lobby(K); storeSeven(K); terrace(K); anim.town = new Kit(); city(anim.town);
+  site(K); westWing(K); southBar(K); firstFloor(K); cafe(K); mezzanine(K); lobby(K); storeSeven(K); terrace(K); 
   return K;
 }
 
 function site(K) {
-  slab(K, 'asphalt', [[-160, -160], [200, -160], [200, 200], [-160, 200]], -.45, -.25, [], { edges: false });
   for (const k of KERB) slab(K, 'paver', k, -.25, 0, [], { angle: 30 });
   // wheel stops: five by the shops, three in the middle bay, five on the south street
   const ws = [[14.95, 25.6, -.88], [15.4, 22.8, -.88], [15.95, 19.75, -.88], [16.45, 16.75, -.88], [17, 13.8, -.88], [27.1, 12.02, 0], [29.7, 12.02, 0], [32.2, 12.02, 0], [11.25, -2, 1.05], [16.15, -2, 1.05], [21.1, -1.85, 1.05], [25.9, -1.65, 1.05], [32, -2.15, 1.05]];
@@ -95,7 +94,7 @@ function westWing(K) {
   }
 }
 
-const slats = (K, w, s0, s1, h0, h1, gap = .2, out = .03) => { for (let s = s0 + .05; s < s1 - .02; s += gap) wbox(K, 'slat', w, s, s + .07, h0, h1, -out - .1, -out + .02); wbox(K, 'steel', w, s0, s1, h1 - .06, h1, -out + .02, .06, { edges: false }); wbox(K, 'steel', w, s0, s1, h0, h0 + .06, -out + .02, .06, { edges: false }); };
+const slats = (K, w, s0, s1, h0, h1, gap = .2, out = .03) => { for (let s = s0 + .05; s < s1 - .02; s += gap) wbox(K, 'slat', w, s, s + .07, h0, h1, -out - .1, -out + .02, { edges: false }); wbox(K, 'steel', w, s0, s1, h1 - .06, h1, -out + .02, .06, { edges: false }); wbox(K, 'steel', w, s0, s1, h0, h0 + .06, -out + .02, .06, { edges: false }); };
 
 function southBar(K) {
   // lobby + store 05
@@ -231,11 +230,3 @@ function terrace(K) { const z = 7.82, back = y => 3.99 + (33.6 - y) * .1682; // 
 
 // lift cabin (moves) and the two hinged lobby doors, built as separate groups by main.js
 export function cabin(K) { const c = [3.49, 2.31]; box(K, 'floor', ...c, 0, 1.8, 2.3, .02); box(K, 'steel', ...c, 2.32, 1.8, 2.3, .06); box(K, 'lamp', ...c, 2.3, 1.1, 1.5, .02, 0, { edges: false }); for (const y of [1.18, 3.44]) { box(K, 'cabin', 3.49, y, .02, 1.8, .03, 2.3); box(K, 'oak', 3.49, y + (y < 2 ? .02 : -.02), .4, 1.5, .02, 1.5); } box(K, 'cabin', 2.61, 2.31, .02, .03, 2.3, 2.3); box(K, 'steel', 2.66, 2.31, .95, .04, 2, .05); box(K, 'cabin', 4.36, 1.52, .02, .05, .68, 2.3); box(K, 'cabin', 4.36, 3.1, .02, .05, .68, 2.3); box(K, 'cabin', 4.36, 2.31, 2.14, .05, .92, .18); box(K, 'steel', 4.32, 3.02, .95, .02, .14, .5); for (let i = 0; i < 4; i++) cyl(K, 'lamp', 4.3, 3.02, 1.02 + i * .1, .018, .02, .018, 10, { edges: false }); }
-
-function city(K) { // distant plain blocks, only to give the site a horizon
-  // the far side of the two 10 m back streets: pavement, garden wall and houses
-  slab(K, 'paver', [[-14, -18.4], [70, -18.4], [70, -16.4], [-14, -16.4]], -.25, 0); slab(K, 'paver', [[-20.6, -18.4], [-18.6, -18.4], [-28.4, 40], [-30.4, 40]], -.25, 0);
-  for (let i = 0; i < 5; i++) { const x = -5 + i * 17; box(K, i % 2 ? 'city' : 'city2', x, -18.8, -.25, 15.6, .3, 2.9); box(K, 'steel', x + 4.5, -18.62, -.25, 3.4, .08, 2.5, 0, { edges: false }); box(K, i % 2 ? 'city2' : 'city', x, -28, -.25, 12.4, 12, 8.4 + (i % 3) * .8); box(K, i % 2 ? 'city2' : 'city', x + 2, -29, 8, 4, 5, 3.2); for (let f = 0; f < 2; f++) for (const k of [-4, -.4, 3.4]) box(K, rnd() < .5 ? 'night' : 'citywin', x + k, -22, 1 + f * 3.7, 1.5, .12, 1.8, 0, { edges: false }); }
-  for (let i = 0; i < 150; i++) { const a = rnd() * Math.PI * 2, r = 62 + rnd() * 105, x = 17 + Math.cos(a) * r, y = 17 + Math.sin(a) * r; if (Math.sin(a * 1 - .4) > .8 && r < 95) continue; const w = 9 + rnd() * 9, d = 9 + rnd() * 9, h = 6 + rnd() * 6.5, R = -.17, m = rnd() < .5 ? 'city' : 'city2'; box(K, m, x, y, -.25, w, d, h, R, { edges: false }); box(K, m, x + 1, y - 1, h - .3, 3.4, 3.4, 2.4, R, { edges: false });
-    for (let f = 0; f < 3 && f * 3.3 + 3 < h; f++) for (let k = -1; k < 2; k++) { box(K, rnd() < .42 ? 'night' : 'citywin', x + k * w / 3.4, y, .8 + f * 3.3, 1.3, d + .06, 1.5, R, { edges: false }); box(K, rnd() < .42 ? 'night' : 'citywin', x, y + k * d / 3.4, .8 + f * 3.3, w + .06, 1.3, 1.5, R, { edges: false }); } }
-}

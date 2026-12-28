@@ -27,7 +27,7 @@ export function palms(scene) {
   return K;
 }
 
-export function cars(K0, M) {
+export function cars(K0, M, more) {
   const prof = (pts, w, bev) => { const s = new THREE.Shape(); s.moveTo(...pts[0]); for (const p of pts.slice(1)) p.length === 2 ? s.lineTo(...p) : s.quadraticCurveTo(...p); s.closePath(); const g = new THREE.ExtrudeGeometry(s, { depth: w - 2 * bev, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 3, curveSegments: 8 }); g.translate(0, 0, -(w - 2 * bev) / 2); return g; };
   const car = (paint, x, y, rot, suv) => { const h = suv ? .22 : 0; const put = (m, g, o) => { if (g.type === 'ExtrudeGeometry') g = toCreasedNormals(g, .7); g.rotateY(rot); g.translate(x, -.25, -y); K0.add(m, g, o); };
     const arch = c => [[c + .42, .32], [c + .4, .74, c, .76], [c - .4, .74, c - .42, .32]];
@@ -39,6 +39,7 @@ export function cars(K0, M) {
     for (const e of [2.33, -2.36]) { const f = new THREE.BoxGeometry(.05, .16, 1.1); f.translate(e, .48, 0); put('steel', f, { edges: false }); const n = new THREE.BoxGeometry(.055, .11, .4); n.translate(e, .5, 0); put('white', n, { edges: false }); }
     for (const s of [-1, 1]) { const f = new THREE.BoxGeometry(.06, .1, .4); f.translate(2.3, .7 + h * .5, s * .62); put('white', f, { edges: false }); const q = new THREE.BoxGeometry(.06, .13, .4); q.translate(-2.34, .8 + h * .5, s * .62); put('tail', q, { edges: false }); }
   };
+  if (more) return more.forEach(([p, x, y, r], i) => car(p, x, y, r, i % 3 === 0));
   const u = Math.atan2(.65, .76), at = (x, y) => [x + .76 * 2.7, y + .65 * 2.7];
   car('carSilver', ...at(16.45, 16.75), u + Math.PI); car('carWhite', 26.6, 14.6, -1.75, true); car('carGrey', 31.8, 14.6, -1.75);
 }
@@ -65,3 +66,8 @@ export function sign(scene, text, w, s, h0, size, lines = 1) { // raised letters
   const back = m.clone(); patch(back, { ink: false }); back.color.set(0x77756f);
   for (let i = 0; i < 6; i++) { signs.push(i === 5 ? m : back); const q = new THREE.Mesh(new THREE.PlaneGeometry(wid, hgt), i === 5 ? m : back); q.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(w.d, new THREE.Vector3(0, 1, 0), w.z)); q.position.copy(V(w.a[0], w.a[1], h0)).addScaledVector(w.d, s).addScaledVector(w.z, .04 + i * .012); q.castShadow = i === 5; scene.add(q); }
 }
+
+export function smallPalms(scene, L) { // one simple palm, repeated down the ring road
+  const K = new Kit(), g = [], t = new THREE.CylinderGeometry(.16, .24, 5, 7); t.translate(0, 2.5, 0); K.add('trunk', t, { edges: false });
+  for (let i = 0; i < 22; i++) { const a = i * 2.4, e = .75 - i * .06, p = []; let r = .1, h = 5; const P = [[r, h]]; let q = e; for (let k = 0; k < 4; k++) { r += Math.cos(q) * .72; h += Math.sin(q) * .72; q -= .42; P.push([r, h]); } const c = Math.cos(a), s = Math.sin(a), w = [.1, .3, .32, .22, .02]; for (let k = 0; k < 4; k++) { const A = (m, z) => [c * P[m][0] - s * w[m] * z, P[m][1] - Math.abs(z) * .08, s * P[m][0] + c * w[m] * z]; p.push(...A(k, -1), ...A(k + 1, -1), ...A(k, 1), ...A(k, 1), ...A(k + 1, -1), ...A(k + 1, 1)); } const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); b.computeVertexNormals(); K.add('green', b, { edges: false }); }
+  scene.userData.palmKit = [K, L]; }

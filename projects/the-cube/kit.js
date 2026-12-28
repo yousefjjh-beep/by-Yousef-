@@ -11,13 +11,14 @@ export const U = {
   uJ: { value: 0 },                           // the same for the first floor, from the lift
   uGlow: { value: 0 },                        // room lights seen as warm bounce, for every interior
   uRise: { value: 1 },                        // 1 while the building is still being cut
+  uPap: { value: new THREE.Vector3(1.014, 1.014, 1.006) }, uPen: { value: new THREE.Vector3(.07, .075, .085) }, // the sheet and the ink on it, set by the look
   uInk: { value: 0 },                         // marker colours on the drawing while the walls rise
   uPlan: { value: 1 },                        // plan-only lines and lettering
 };
 
 const COMMON = `
 varying vec3 vW;
-uniform vec2 uC; uniform float uR,uI,uRise,uL,uJ,uGlow;
+uniform vec3 uPap,uPen; uniform vec2 uC; uniform float uR,uI,uRise,uL,uJ,uGlow;
 float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}
 // distances to the inner faces of Store 01: west, east, south, north
@@ -36,11 +37,11 @@ float reveal(vec3 w){
   float d=distance(w.xz,uC)+w.y*.5+n*2.;return smoothstep(uR,uR-.5,d);
 }
 `;
-const PAPER = 'vec3(1.014,1.014,1.006)', INK = 'vec3(.07,.075,.085)';
+const PAPER = 'uPap', INK = 'uPen';
 
 export function patch(m, { ink = true, glass = false } = {}) {
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uC: U.uC, uR: U.uR, uI: U.uI, uL: U.uL, uJ: U.uJ, uGlow: U.uGlow, uRise: U.uRise, uInk: U.uInk, uSk: { value: new THREE.Vector4(...(m.userData.sk || [1, 1, 1, 0])) } });
+    Object.assign(s.uniforms, { uC: U.uC, uR: U.uR, uI: U.uI, uL: U.uL, uJ: U.uJ, uGlow: U.uGlow, uRise: U.uRise, uInk: U.uInk, uPap: U.uPap, uPen: U.uPen, uSk: { value: new THREE.Vector4(...(m.userData.sk || [1, 1, 1, 0])) } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
       .replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 wp=vec4(transformed,1.);
@@ -68,7 +69,7 @@ export function patch(m, { ink = true, glass = false } = {}) {
         vec3 pc=${PAPER}*sh; float sk=uInk*uSk.w; if(uInk>.001){ vec3 fx=dFdx(vW),fy=dFdy(vW),wn=normalize(cross(fx,fy)); float up=abs(wn.y);
           float st=vn(vec2(dot(vW.xz,vec2(1.,1.))*2.6,vW.y*.22)); pc=mix(pc,uSk.rgb*(.9+.2*st),sk);
           float d=(vW.x-vW.z)*1.9+vW.y*2.6,aa=fwidth(d),h=1.-smoothstep(.07,.07+aa,abs(fract(d)-.5)); h*=1.-smoothstep(.35,.9,aa);
-          pc=mix(pc,${INK},h*.75*sk*step(up,.4)*step(dot(wn,vec3(.84,0.,.30)),-.05)); }
+          pc=mix(pc,vec3(.07,.075,.085),h*.75*sk*step(up,.4)*step(dot(wn,vec3(.84,0.,.30)),-.05)); }
         ${ink ? `if(!gl_FrontFacing&&uRise>.5) pc=${INK};` : ''}
         float line=4.*rv*(1.-rv);
         gl_FragColor.rgb=mix(mix(pc,gl_FragColor.rgb,rv),${INK},line*.35);
@@ -78,17 +79,18 @@ export function patch(m, { ink = true, glass = false } = {}) {
   return m;
 }
 
+export const penMats = [], pen = { c: 0x14161a };
 export function lineMat(plan = false, op = 1) {
-  const m = new THREE.LineBasicMaterial({ color: 0x14161a, transparent: true, opacity: op, fog: false, toneMapped: false });
+  const m = new THREE.LineBasicMaterial({ color: pen.c, transparent: true, opacity: op, fog: false, toneMapped: false });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { uC: U.uC, uR: U.uR, uI: U.uI, uL: U.uL, uJ: U.uJ, uGlow: U.uGlow, uRise: U.uRise, uPlan: U.uPlan });
+    Object.assign(s.uniforms, { uC: U.uC, uR: U.uR, uI: U.uI, uL: U.uL, uJ: U.uJ, uGlow: U.uGlow, uRise: U.uRise, uPlan: U.uPlan, uPap: U.uPap, uPen: U.uPen });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uPlan;\n' + COMMON)
       .replace('#include <opaque_fragment>', `diffuseColor.a*=(1.-reveal(vW))${plan ? '*uPlan' : ''}; if(diffuseColor.a<.01) discard;\n#include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'l' + plan;
-  return m;
+  penMats.push(m); return m;
 }
 
 // ---------- textures (procedural, so nothing to license) ----------
@@ -123,6 +125,7 @@ export function makeMaterials() {
   const paver = tex(1024, 1.6, (u, v) => { const row = Math.floor(v * 8), f = v * 8 - row, x = u * 4 + (row % 2) * .5, k = Math.floor(x), g = x - k, r = perm[(k % 4) * 31 + row * 57 + 900], e = Math.min(ss(0, .04, g) * ss(1, .96, g), ss(0, .08, f) * ss(1, .92, f)), n = fbm(u, v, 24, 3);
     const c = mix([.50, .475, .435], [.63, .60, .55], r).map(a => a * (.82 + n * .36)); return [...mix([.24, .225, .205], c, e), e * (.8 + r * .2) + n * .2]; }, 2.2);
   const asphalt = tex(1024, 4, (u, v) => { const n = fbm(u, v, 128, 2), m = fbm(u, v, 4, 4), b = .30 + (n - .4) * .1 + (m - .47) * .1; return [b * 1.01, b, b * .98, n]; }, 1.1);
+  const sand = tex(1024, 31, (u, v) => { const n = fbm(u, v, 7, 6), m = fbm(u, v, 128, 1), b = .92 + (n - .47) * .2 + (m - .25) * .1; return [.70 * b, .60 * b, .455 * b, m * .6 + n]; }, 1.2);
   const woodF = (a, b, seedv) => (u, v) => { const n = fbm(u * 1, v, 4, 3), g = vn(u * 48 + n * 3, v * 4 + seedv, 48), h = fbm(u, v * .1, 90, 2); return [...mix(a, b, g * .55 + h * .5), g * .4 + h * .3]; };
   const slat = tex(512, .8, woodF([.29, .19, .12], [.47, .325, .215], 3), 1.4), oak = tex(512, 1, woodF([.60, .43, .27], [.76, .58, .39], 9), 1);
   const timber = tex(1024, 1.7, (u, v) => { const n = fbm(u, v, 3, 3), d = v * 11 + Math.sin(u * 6.2832) * .9 + Math.cos(v * 6.2832) * Math.sin(u * 6.2832 + 1) * 1.6 + n * 2.6, l = Math.abs(d - Math.floor(d) - .5) * 2, k = ss(.62, .95, l), h = fbm(u * 1, v, 64, 2), b = .84 + h * .3; return [...mix([.47, .335, .225], [.235, .155, .10], k * .75).map(a => a * b), 1 - k * .8 + h * .2]; }, 1.6); // contour grain, as on the sample board
@@ -143,7 +146,7 @@ export function makeMaterials() {
     glass: patch(new THREE.MeshPhysicalMaterial({ color: 0xdfb272, transparent: true, opacity: .25, roughness: .03, metalness: .1, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide }), { ink: false, glass: true }),
     darkglass: patch(new THREE.MeshPhysicalMaterial({ color: 0x28323a, transparent: true, opacity: .72, roughness: .04, metalness: .3, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }), { ink: false, glass: true }),
     lamp: P(0xffe2b0, { emissive: 0xffc071, emissiveIntensity: 2.4 }), soil: P(0x4a3a2c, { roughness: 1 }),
-    city: P(0xc9b79c, { roughness: 1 }), city2: P(0xb8a68c, { roughness: 1 }), citywin: P(0x4d4c4a, { roughness: .4 }), trunk: P(0x75604a, { roughness: 1 }), plank: S(plank, { roughness: .42 }, { ink: false }), hex: S(hex, { roughness: .8 }, { ink: false }), cabin: P(0x9b978f, { roughness: .28, metalness: .85 }), bottle: P(0x5f6d4c, { roughness: .12 }), post: P(0x1d1e20, { emissive: 0xffd9a0, emissiveIntensity: 0 }), night: P(0x4d4c4a, { roughness: .4, emissive: 0xffc070, emissiveIntensity: 0 }),
+    city: P(0xc9b79c, { roughness: 1 }), city2: P(0xb8a68c, { roughness: 1 }), city3: P(0xd3c6b0, { roughness: 1 }), mark: P(0xdedbd2, { roughness: .8 }), kerbY: P(0xc9a227, { roughness: .8 }), kerbK: P(0x1b1b1c, { roughness: .8 }), sand: S(sand, { roughness: 1, polygonOffsetFactor: 5, polygonOffsetUnits: 12 }), citywin: P(0x4d4c4a, { roughness: .4 }), trunk: P(0x75604a, { roughness: 1 }), plank: S(plank, { roughness: .42 }, { ink: false }), hex: S(hex, { roughness: .8 }, { ink: false }), cabin: P(0x9b978f, { roughness: .28, metalness: .85 }), bottle: P(0x5f6d4c, { roughness: .12 }), post: P(0x1d1e20, { emissive: 0xffd9a0, emissiveIntensity: 0 }), night: P(0x4d4c4a, { roughness: .4, emissive: 0xffc070, emissiveIntensity: 0 }),
     // slabs are never drawn as solid ink when the rising cut passes through them
     panel_s: S(panel, { roughness: .78 }, { ink: false }), plaster_s: S(plaster, { roughness: .95 }, { ink: false }), conc_s: S(conc, { roughness: .85 }, { ink: false }),
   };
