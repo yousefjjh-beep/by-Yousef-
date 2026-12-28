@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Al-Masjid al-Haram, a living miniature</title>
-<meta name="claude:search" content="An interactive 3D miniature of the Holy Mosque in Makkah on a floating island, drawn entirely in code with three.js. Thousands of pilgrims circle the Kaaba, walk between Safa and Marwa in a cut-open gallery, and form circular rows for the Maghrib prayer as sunset turns to night under the clock tower. Drag to orbit, scroll or pinch to zoom; an automatic cinematic camera resumes after a few idle seconds. Also called a Masjid al-Haram diorama, Kaaba model or architectural visualization.">
+<meta name="claude:search" content="An interactive 3D miniature of the Holy Mosque in Makkah on a floating island, drawn entirely in code with three.js. An architectural model with no figures: the mataf and galleries stand empty and a symbolic current of light circles the Kaaba counter-clockwise and rises. Gates, minarets, the Mas'a cut open, the northern expansion and the clock tower, from afternoon through sunset into night. Drag to orbit, scroll or pinch to zoom; an automatic camera resumes after a pause.">
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<meta name="description" content="A 3D miniature of the Holy Mosque in Makkah drawn in code: pilgrims circle the Kaaba as sunset turns to night under the clock tower. Drag to orbit, scroll to zoom.">
+<meta name="description" content="A 3D miniature of the Holy Mosque in Makkah drawn in code: the architecture alone, with a current of light circling the Kaaba as sunset turns to night. Drag to orbit, scroll to zoom.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:150px;backg
 #tod::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--text);margin-top:-5px}
 #tod::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--text)}
 #tod:focus-visible{outline:1px solid var(--amber);outline-offset:4px}
-#ppl{pointer-events:auto;font:500 13px Barlow,sans-serif;color:var(--text);background:rgba(10,14,18,.55);border:1px solid rgba(237,231,218,.35);border-radius:999px;padding:6px 12px;margin-bottom:1px;cursor:pointer}#ppl:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
+#ppl:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
 #ctl{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));right:16px;display:flex;flex-wrap:wrap;gap:8px 18px;pointer-events:none}#ctl div{display:flex;flex-wrap:wrap;gap:6px}
 #ctl button{pointer-events:auto;font:500 13px Barlow,sans-serif;color:var(--text);background:rgba(10,14,18,.55);border:1px solid rgba(237,231,218,.3);border-radius:999px;padding:6px 12px;cursor:pointer}#ctl button[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:#14110a}#ctl button:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
 #shot{margin-left:auto;text-align:right;max-width:38ch;font:500 14px/1.35 Barlow,sans-serif}#name,#time{white-space:nowrap;flex:none}
@@ -51,9 +51,7 @@ body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:150px;backg
 <div id="hud">
   <div id="name">Al-Masjid al-Haram<span>Makkah, with the city from the map</span></div>
   <div id="time"><b id="clock" style="font-weight:600">17:10</b><span id="sky">Golden hour</span></div>
-  <div id="time" style="color:var(--text);min-width:0"><b id="state" style="font-weight:600">Tawaf</b><span>Now</span></div>
   <input id="tod" type="range" min="0" max="999" value="130" aria-label="Time of day">
-  <button id="ppl" aria-pressed="true">People: on</button>
   <div id="shot"><span id="cap"></span><span id="mode">Auto camera</span></div>
 </div>
 <script src="app.js"></script>
