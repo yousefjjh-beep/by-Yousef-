@@ -113,18 +113,19 @@ const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), ss = (a, b, x) => 
 
 export function makeMaterials() {
   const S = (t, o = {}, p) => patch(new THREE.MeshStandardMaterial({ ...t, roughness: .85, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, envMapIntensity: 1, ...o }), p);
-  const brickC = [[.74, .60, .44], [.67, .52, .37], [.79, .67, .52], [.60, .44, .32], [.71, .55, .38], [.64, .56, .46]];
-  const brick = tex(1024, 2.4, (u, v) => { const row = Math.floor(v * 32), f = v * 32 - row, x = u * 10 + (row % 2 ? .5 : 0), k = Math.floor(x), g = x - k, q = (k % 10) * 7 + row * 13;
+  const brickC = [[.60, .51, .385], [.54, .45, .335], [.65, .56, .435], [.47, .38, .275], [.58, .50, .39], [.51, .44, .345]] // the khaki brick of the sample board;
+  const brick = tex(1024, 2.4, (u, v) => { const row = Math.floor(v * 28), f = v * 28 - row, x = u * 7 + (row % 2 ? .5 : 0), k = Math.floor(x), g = x - k, q = (k % 7) * 7 + row * 13;
     const e = Math.min(ss(.0, .035, g) * ss(1, .965, g), ss(.02, .12, f) * ss(.98, .88, f)); const r = perm[q % 4096], n = fbm(u, v, 32, 3);
-    const c = mix(brickC[Math.floor(r * 5.99)], [.5, .38, .28], (n - .45) * .7); return [...mix([.66, .61, .53].map(a => a * (.88 + n * .2)), c, e), e * (.75 + r * .25) + n * .35]; }, 3.2);
+    const c = mix(brickC[Math.floor(r * 5.99)], [.36, .28, .2], (n - .45) * .8); return [...mix([.27, .225, .175].map(a => a * (.88 + n * .2)), c, e), e * (.75 + r * .25) + n * .35]; }, 3.2);
   const panel = tex(1024, 3, (u, v) => { const row = Math.floor(v * 2), x = u * 2 + row * .5, g = Math.abs((x % 1) - .5) * 2, f = Math.abs((v * 2 % 1) - .5) * 2, id = Math.floor(x) % 2 + row * 2;
-    const e = Math.min(ss(1, .988, g), ss(1, .988, f)), n = fbm(u, v, 6, 6), s = fbm(u, v * .5, 40, 2); let b = .62 + (n - .47) * .2 + (perm[id + 50] - .5) * .05 + (s - .4) * .05;
-    const px = (x % 1) - .5, py = (v * 2 % 1) - .5, h = Math.min(Math.hypot(Math.abs(px) - .4, Math.abs(py) - .4)); const hole = ss(.012, .016, h); b *= (.25 + .75 * e) * (.45 + .55 * hole); return [b * 1.0, b * .995, b * .985, e * .8 * hole + n * .12]; }, 3);
-  const paver = tex(1024, 1.6, (u, v) => { const row = Math.floor(v * 16), f = v * 16 - row, x = u * 8 + (row % 2) * .5, k = Math.floor(x), g = x - k, r = perm[(k % 8) * 31 + row * 57 + 900], e = Math.min(ss(0, .04, g) * ss(1, .96, g), ss(0, .08, f) * ss(1, .92, f)), n = fbm(u, v, 24, 3);
-    const c = mix([.50, .31, .27], [.62, .43, .37], r).map(a => a * (.82 + n * .36)); return [...mix([.42, .36, .32], c, e), e * (.8 + r * .2) + n * .2]; }, 2.2);
+    const e = Math.min(ss(1, .988, g), ss(1, .988, f)), n = fbm(u, v, 6, 6), s = vn(u * 96, v * 5, 96) * .6 + vn(u * 48, v * 3 + 7, 48) * .4; let b = .60 + (n - .47) * .2 + (perm[id + 50] - .5) * .05 + (s - .5) * .11;
+    const px = (x % 1) - .5, py = (v * 2 % 1) - .5, h = Math.min(Math.hypot(Math.abs(px) - .4, Math.abs(py) - .4)); const hole = ss(.015, .021, h); b *= (.25 + .75 * e) * (.45 + .55 * hole); return [b * 1.06, b * 1.0, b * .915, e * .8 * hole + n * .12]; }, 3);
+  const paver = tex(1024, 1.6, (u, v) => { const row = Math.floor(v * 8), f = v * 8 - row, x = u * 4 + (row % 2) * .5, k = Math.floor(x), g = x - k, r = perm[(k % 4) * 31 + row * 57 + 900], e = Math.min(ss(0, .04, g) * ss(1, .96, g), ss(0, .08, f) * ss(1, .92, f)), n = fbm(u, v, 24, 3);
+    const c = mix([.50, .475, .435], [.63, .60, .55], r).map(a => a * (.82 + n * .36)); return [...mix([.24, .225, .205], c, e), e * (.8 + r * .2) + n * .2]; }, 2.2);
   const asphalt = tex(1024, 4, (u, v) => { const n = fbm(u, v, 128, 2), m = fbm(u, v, 4, 4), b = .30 + (n - .4) * .1 + (m - .47) * .1; return [b * 1.01, b, b * .98, n]; }, 1.1);
   const woodF = (a, b, seedv) => (u, v) => { const n = fbm(u * 1, v, 4, 3), g = vn(u * 48 + n * 3, v * 4 + seedv, 48), h = fbm(u, v * .1, 90, 2); return [...mix(a, b, g * .55 + h * .5), g * .4 + h * .3]; };
-  const slat = tex(512, .8, woodF([.27, .155, .09], [.43, .26, .155], 3), 1.4), oak = tex(512, 1, woodF([.60, .43, .27], [.76, .58, .39], 9), 1);
+  const slat = tex(512, .8, woodF([.29, .19, .12], [.47, .325, .215], 3), 1.4), oak = tex(512, 1, woodF([.60, .43, .27], [.76, .58, .39], 9), 1);
+  const timber = tex(1024, 1.7, (u, v) => { const n = fbm(u, v, 3, 3), d = v * 11 + Math.sin(u * 6.2832) * .9 + Math.cos(v * 6.2832) * Math.sin(u * 6.2832 + 1) * 1.6 + n * 2.6, l = Math.abs(d - Math.floor(d) - .5) * 2, k = ss(.62, .95, l), h = fbm(u * 1, v, 64, 2), b = .84 + h * .3; return [...mix([.47, .335, .225], [.235, .155, .10], k * .75).map(a => a * b), 1 - k * .8 + h * .2]; }, 1.6); // contour grain, as on the sample board
   const canvas = tex(512, .5, (u, v) => { const w = (Math.sin(u * 402) * Math.sin(v * 402)) * .5 + .5, n = fbm(u, v, 8, 3); return [...[.60, .42, .28].map(a => a * (.86 + w * .1 + n * .16)), w]; }, .6);
   const terr = tex(1024, 1.2, (u, v) => { let m = 9, id = 0; const G = 64, X = Math.floor(u * G), Y = Math.floor(v * G); for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = (X + i + G) % G, b = (Y + j + G) % G, k = a + b * N, d = Math.hypot(u * G - X - i - perm[k], v * G - Y - j - perm[k + 9999]) / (.5 + perm[k + 5000] * .7); if (d < m) { m = d; id = k; } }
     const c = [[.76, .73, .68], [.62, .56, .50], [.82, .79, .74], [.55, .52, .49], [.71, .63, .54]][Math.floor(perm[id + 300] * 4.99)], e = ss(.46, .40, m), n = fbm(u, v, 16, 3); return [...mix([.73, .705, .665].map(a => a * (.94 + n * .12)), c, e * .75), 0]; }, 0);
@@ -136,10 +137,10 @@ export function makeMaterials() {
   const P = (color, o = {}, p) => patch(new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, roughness: .6, ...o }), p);
   const all = {
     brick: S(brick, { roughness: .92 }), panel: S(panel, { roughness: .78 }), paver: S(paver, { roughness: .9 }), asphalt: S(asphalt, { roughness: .95 }),
-    slat: S(slat, { roughness: .6 }), oak: S(oak, { roughness: .5 }), canvas: S(canvas, { roughness: .95 }, { ink: false }), floor: S(terr, { roughness: .28 }), plaster: S(plaster, { roughness: .95 }), conc: S(conc, { roughness: .85 }),
+    slat: S(slat, { roughness: .6 }), oak: S(oak, { roughness: .5 }), canvas: S(canvas, { roughness: .95 }, { ink: false }), timber: S(timber, { roughness: .6 }, { ink: false }), floor: S(terr, { roughness: .28 }), plaster: S(plaster, { roughness: .95 }), conc: S(conc, { roughness: .85 }),
     steel: P(0x1d1e20, { roughness: .45, metalness: .55 }), white: P(0xe9e6df, { roughness: .5 }), paint: P(0xd9d6cc, { roughness: .9 }),
-    leather: P(0x8a4f2b, { roughness: .55 }), linen: P(0xb9ad99, { roughness: .95 }), green: P(0x3f5a3a, { roughness: .9 }), marble: P(0xe4e0d8, { roughness: .18 }), brass: P(0xb08a4e, { roughness: .3, metalness: .9 }),
-    glass: patch(new THREE.MeshPhysicalMaterial({ color: 0xa9b8b8, transparent: true, opacity: .22, roughness: .03, metalness: .1, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide }), { ink: false, glass: true }),
+    leather: P(0x74482f, { roughness: .55 }), linen: P(0xb9ad99, { roughness: .95 }), green: P(0x3f5a3a, { roughness: .9 }), marble: P(0xe4e0d8, { roughness: .18 }), brass: P(0xb08a4e, { roughness: .3, metalness: .9 }),
+    glass: patch(new THREE.MeshPhysicalMaterial({ color: 0xdfb272, transparent: true, opacity: .25, roughness: .03, metalness: .1, envMapIntensity: 1.5, depthWrite: false, side: THREE.DoubleSide }), { ink: false, glass: true }),
     darkglass: patch(new THREE.MeshPhysicalMaterial({ color: 0x28323a, transparent: true, opacity: .72, roughness: .04, metalness: .3, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false }), { ink: false, glass: true }),
     lamp: P(0xffe2b0, { emissive: 0xffc071, emissiveIntensity: 2.4 }), soil: P(0x4a3a2c, { roughness: 1 }),
     city: P(0xc9b79c, { roughness: 1 }), city2: P(0xb8a68c, { roughness: 1 }), citywin: P(0x4d4c4a, { roughness: .4 }), trunk: P(0x75604a, { roughness: 1 }), plank: S(plank, { roughness: .42 }, { ink: false }), hex: S(hex, { roughness: .8 }, { ink: false }), cabin: P(0x9b978f, { roughness: .28, metalness: .85 }), bottle: P(0x5f6d4c, { roughness: .12 }), post: P(0x1d1e20, { emissive: 0xffd9a0, emissiveIntensity: 0 }), night: P(0x4d4c4a, { roughness: .4, emissive: 0xffc070, emissiveIntensity: 0 }),

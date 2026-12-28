@@ -32,7 +32,7 @@ function awning(K, w, s0, s1) { // sloping awning over each shopfront, as in the
   const A = [at(s0, .02, 4.42), at(s1, .02, 4.42), at(s1, 1.25, 3.72), at(s0, 1.25, 3.72)], B = A.map(p => p.clone().add(new THREE.Vector3(0, -.05, 0)));
   const C = [at(s0, 1.25, 3.44), at(s1, 1.25, 3.44)], pos = [], q = (a, b, c, d) => pos.push(a, b, c, a, c, d);
   q(A[0], A[3], A[2], A[1]); q(B[0], B[1], B[2], B[3]); q(A[3], C[0], C[1], A[2]); q(A[0], B[0].clone().setY(3.72), A[3], A[3]); q(A[1], A[2], B[1].clone().setY(3.72), B[1].clone().setY(3.72));
-  const g = new THREE.BufferGeometry().setFromPoints(pos); g.computeVertexNormals(); K.add('canvas', g);
+  const g = new THREE.BufferGeometry().setFromPoints(pos); g.computeVertexNormals(); K.add('timber', g);
 }
 function rail(K, w, s0, s1, h, H = 1) { wbox(K, 'steel', w, s0, s1, h + H - .05, h + H, .06, .11); for (let i = 1; i < 5; i++) wbox(K, 'steel', w, s0, s1, h + H * i / 5 - .012, h + H * i / 5 + .012, .075, .095, { edges: false }); const n = Math.ceil((s1 - s0) / 1.2); for (let i = 0; i <= n; i++) { const c = s0 + .025 + (s1 - s0 - .05) * i / n; wbox(K, 'steel', w, c - .02, c + .02, h, h + H, .065, .105, { edges: false }); } }
 export function stair(K, x0, y0, y1, side) { // x0 = foot (east end); 13 risers, landing, 9 risers up to +4.30
