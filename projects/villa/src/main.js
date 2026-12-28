@@ -11,7 +11,9 @@ const SHOT = qs.get('shot');            // 'top' | 'eye' | 'cam' (headless scree
 const ONLY = qs.get('only');            // comma list of piece ids to build (default: all)
 const status = (t) => { const el = document.getElementById('status'); if (!el) return; if (typeof t === 'number') el.querySelector('i').style.width = Math.round(8 + t * 92) + '%'; else if (t) el.textContent = t; else el.remove(); };
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!SHOT });
+const NO3D = 'ما قدر هذا الجهاز يفتح البيت ثلاثي الأبعاد. This device could not open the 3D house.';
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!SHOT }); } catch (e) { status(NO3D); throw e; }
 renderer.setPixelRatio(SHOT ? 1 : Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -244,4 +246,4 @@ function shotMode() {
   window.__ready = true;
 }
 window.__house = { framePlan, ortho, PIECE_L: L, SITE, groups, scene, reg, PIECES, player, step, renderer, cam };
-main().catch((e) => { console.error(e); status('ما قدر هذا الجهاز يفتح البيت ثلاثي الأبعاد. This device could not open the 3D house.'); window.__ready = true; });
+main().catch((e) => { console.error(e); status(NO3D); window.__ready = true; });
