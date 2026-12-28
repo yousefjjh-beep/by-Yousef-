@@ -145,6 +145,7 @@ function warmUp(all) { const o = []; scene.traverse(m => { if (m.isLight || m ==
   R.setScissorTest(true); R.setScissor(0, 0, 8, 8); R.setViewport(0, 0, 8, 8); R.render(scene, cam); R.setScissorTest(false); for (const [m, v, f] of o) { m.visible = v; m.frustumCulled = f; }
   R.setViewport(0, 0, canvas.clientWidth, canvas.clientHeight); const g = R.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }
 let warmed = false;
+window.cubeLoad = () => moving;
 const enter = i => { const b = el('go'); b.textContent = 'لحظة…'; setTimeout(() => { lenis?.stop(); wKey = ''; walk.start(i); if (!warmed && !film) { warmed = true; walk.tick(.001); warmUp(false); walk.wake(); } b.textContent = 'تجوّل بنفسك'; }, 40); };
 el('go').onclick = () => enter(0); if (film) window.viewAt = (x, y, h, a, b, c) => { apply(1.5); cam.fov = 66; cam.near = .3; cam.far = 1700; cam.position.copy(V(x, y, h)); cam.up.set(0, 1, 0); if (h > 100) cam.up.set(0, 0, -1); cam.lookAt(V(a, b, c)); cam.updateProjectionMatrix(); U.uR.value = 3000; R.render(scene, cam); return R.info.render.triangles; }; if (film) window.walkApi = { walk, enter, draw: dt => { const r = walk.tick(dt); R.render(scene, cam); return r; } };
 if (film) { window.shot = p => { if (apply(p)) R.render(scene, cam); return true; }; window.isReady = () => ready && !!anim.leaf; }
@@ -152,10 +153,14 @@ else {
   gsap.registerPlugin(ScrollTrigger); lenis = new Lenis({ lerp: .085 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   const st = { p: 0 }; gsap.to(st, { p: 1, ease: 'none', scrollTrigger: { trigger: '#track', start: 'top top', end: 'bottom bottom', scrub: matchMedia('(prefers-reduced-motion:reduce)').matches ? true : .6 } });
   if (location.hash === '#walk') { const t = setInterval(() => { if (ready) { clearInterval(t); enter(0); } }, 60); }
-  let slow = 0, last = performance.now(); gsap.ticker.add(() => { const n = performance.now(), dt = n - last; last = n; if (walk.on) { // lighter picture while moving if the machine needs it, full picture again when he stands still
-      if (dirty) { dirty = false; walk.wake(); } const drew = walk.tick(dt / 1000);
-      if (drew) { R.render(scene, cam); still = 0; if (dt > 27 && dt < 400) { if (++slow > 10 && moving > .5) { moving *= .85; slow = 0; R.setPixelRatio(ratio() * moving); } } else slow = Math.max(0, slow - .5); if (sharp && moving < 1) { sharp = false; R.setPixelRatio(ratio() * moving); } }
-      else if (++still === 14 && !sharp && moving < 1) { sharp = true; R.setPixelRatio(ratio()); R.render(scene, cam); }
+  const gl = R.getContext(); let fence = null, sent = 0, held = 0, load = 16, level = 1; let slow = 0, last = performance.now(); gsap.ticker.add(() => { const n = performance.now(), dt = n - last; last = n; if (walk.on) { // never queue a frame before the card finished the last one; lighter picture while moving if it needs it, full picture again when he stands still
+      held += Math.min(dt, 100);
+      if (fence) { const q = gl.clientWaitSync(fence, 0, 0), ms = n - sent; if (q === gl.TIMEOUT_EXPIRED && ms < 3000) return; gl.deleteSync(fence); fence = null;
+        if (!sharp || moving === 1) { load += (Math.min(ms, 200) - load) * .25; if (load > 30 && moving > .45 && ++slow > 4) { moving = Math.max(.45, moving * .8); slow = 0; load = 20; } } }
+      if (dirty) { dirty = false; walk.wake(); } const drew = walk.tick(held / 1000); held = 0;
+      const send = () => { R.render(scene, cam); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); sent = performance.now(); };
+      if (drew) { still = 0; if (moving < 1 && (sharp || level !== moving)) { sharp = false; level = moving; R.setPixelRatio(ratio() * moving); } send(); }
+      else if (++still === 14 && !sharp) { sharp = true; R.setPixelRatio(ratio()); send(); }
       return; }
     target = -PRE + st.p * (END + PRE); if (Math.abs(target - shown) > .00001 || dirty) { dirty = false; shown = target; const three = apply(shown); if (three) R.render(scene, cam); if (three && ready && dt > 45 && dt < 400) { if (++slow > 25 && quality > .55) { quality *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - 1); } });
 }
