@@ -35,14 +35,16 @@ body.shot #hud,body.shot #help,body.shot #stick{display:none!important}
 // Project facts that surface as the visitor moves: each figure belongs to a place and fades when the visitor leaves it.
 (() => { const el = document.getElementById('fact'), N = el.querySelector('.n'), U = el.querySelector('.u'), L = el.querySelector('.l'), S = el.querySelector('.s');
   const F = { area: [377, 0, 'م²', 'مساحة مصلى الرجال', 'الدور الأرضي · 27.6 × 13.7 م'], cap: [500, 0, '', 'مصلٍّ على الأقل', 'سعة المسجد'], land: [1056, 0, 'م²', 'مساحة الأرض', 'حي الياقوت، جدة · 32 × 33 م'], dome: [6.9, 1, 'م', 'قطر القبة', 'فوق مركز المصلى'], mezz: [126, 0, 'م²', 'الميزانين · مصلى النساء', 'مساحة تقريبية حسب التصميم المقترح'], ceil: [7.2, 1, 'م', 'ارتفاع السقف', 'من أرضية المصلى'],
-    min: [26.6, 1, 'م', 'ارتفاع المئذنة', 'ارتفاع تقريبي من منسوب الأرض'], door: [3, 0, '', 'مداخل', 'مدخلان جانبيان ومدخل خلفي'], park: [90, 0, '', 'موقفًا تقريبًا', 'منها 6 لذوي الإعاقة قرب المداخل'], house: [2, 0, '', 'دوران · سكن الإمام والمؤذن', 'مبنى سكني خلف المسجد، أرضي وأول'] };
+    min: [26.6, 1, 'م', 'ارتفاع المئذنة', 'ارتفاع تقريبي من منسوب الأرض'], door: [4, 0, '', 'مداخل', 'مدخلان جانبيان ومدخل خلفي، ومدخل للنساء من الخلف'], park: [90, 0, '', 'موقفًا تقريبًا', 'منها 6 لذوي الإعاقة قرب المداخل'], house: [2, 0, '', 'دوران · سكن الإمام والمؤذن', 'مبنى سكني خلف المسجد، أرضي وأول'],
+    wudm: [27, 0, 'م²', 'وضوء الرجال', 'خلف المسجد، على منسوب المدخل الخلفي'], wudw: [9, 0, 'م²', 'وضوء النساء', 'مساحة تقريبية بجانب مدخلهن'], wom: [3.55, 2, 'م', 'مدخل النساء', 'درج ومصعد إلى مصلاهن في الميزانين'] };
   const seg = (x, z, ax, az, bx, bz) => { const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
-  const where = (x, z) => { if (x > -13.8 && x < 13.75 && z > -10.55 && z < 3.14) { if (Math.hypot(x, z) < 3.2) return 'dome'; if (z < -6.2) return 'mezz'; if (z > 0.2 && Math.abs(x) > 4.5) return 'ceil'; if (z > -2.2) return 'cap'; return 'area'; }
+  const where = (x, y, z) => { if (z < -10.6 && z > -19.4) { if (x > .8 && x < 6.45 && z > -17.9) return 'wudm'; if (x > 6.55 && x < 9.9 && z > -16.1 && y < 4.3) return 'wudw'; if (x > 6.3 && x < 12.9) return 'wom'; }
+    if (x > -13.8 && x < 13.75 && z > -10.55 && z < 3.14) { if (Math.hypot(x, z) < 3.2) return 'dome'; if (z < -6.2) return 'mezz'; if (z > 0.2 && Math.abs(x) > 4.5) return 'ceil'; if (z > -2.2) return 'cap'; return 'area'; }
     if (Math.hypot(x + 9.7, z - 8.3) < 16) return 'min'; if (Math.hypot(x - 16.5, z + 6.7) < 5 || Math.hypot(x + 16.5, z + 6.7) < 5 || Math.hypot(x + 1.45, z + 13) < 4) return 'door';
     if (seg(x, z, -22, -13.3, 8.9, -23.5) < 9) return 'house'; if (x > 30 || (z > 22 && x > -28) || (x < -14 && z < -22)) return 'park'; return 'land'; };
   let cur = null, shown = null, since = 0, raf = 0;
   const count = (to, dec) => { cancelAnimationFrame(raf); const t0 = performance.now(), still = matchMedia('(prefers-reduced-motion:reduce)').matches; const step = (t) => { const k = still ? 1 : Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); N.textContent = (to * e).toFixed(dec); if (k < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
-  const tick = (t) => { requestAnimationFrame(tick); const c = window.__cam; if (!c || !window.__ready) return; const k = where(c.position.x, c.position.z);
+  const tick = (t) => { requestAnimationFrame(tick); const c = window.__cam; if (!c || !window.__ready) return; const k = where(c.position.x, c.position.y, c.position.z);
     if (k !== cur) { cur = k; since = t; el.classList.remove('on'); }
     if (cur && shown !== cur && t - since > 650) { const f = F[cur]; shown = cur; U.textContent = f[2]; L.textContent = f[3]; S.textContent = f[4]; count(f[0], f[1]); el.classList.add('on'); }
     else if (cur && shown === cur && t - since > 650) el.classList.add('on');

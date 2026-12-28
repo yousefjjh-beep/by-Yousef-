@@ -10,7 +10,7 @@ export const SPEC = {
   dome: { x: 0, z: 0, r: 3.45, top: 8.6 },                           // dome over the bay in front of the mihrab; top = height above floorY
   // four 0.8 m square columns carrying the dome; the +Z pair stands against the qibla wall (reads as pilasters either side of the mihrab)
   columns: [ { x: -3.25, z: -5.59 }, { x: 3.25, z: -5.59 }, { x: -3.25, z: 3.25 }, { x: 3.25, z: 3.25 } ], columnSize: 0.8,
-  // MEZZANINE over the back third of the hall (client, 17 Nov; refs/mezzanine_site.jpg): no stair, entered from behind at its own level.
+  // MEZZANINE over the back third of the hall (client, 17 Nov; refs/mezzanine_site.jpg): entered from behind at its own level, from the stair and lift in the service block.
   // heights are metres ABOVE the hall floor. The two free columns moved back to carry its front edge (column front face flush with the fascia).
   mezzanine: { zBack: -10.55, zFront: -5.99, soffit: 3.2, floor: 3.55, parapetTop: 4.65 },
   wainscotH: 1.0,
@@ -19,6 +19,9 @@ export const SPEC = {
     west: { x: -14.05, z0: -7.7, z1: -5.7 },    // side entrance, same
     back: { z: -10.9, x0: -2.7, x1: -0.2 },     // glazed back entrance (the photo's portal with palm-frond glass doors)
   },
+  // SERVICE BLOCK behind the hall (28 Dec): men's ablution on the back court, women's entrance on the ramped platform, stair + lift to the mezzanine
+  serviceBlock: { men: { door: { z0: -15.55, z1: -14.1 } }, women: { door: { x0: 6.85, x1: 8.35 }, wash: { x0: 6.95, x1: 7.85 }, stairDoor: { z0: -17.4, z1: -16.5 }, lift: { x0: 8.4, x1: 9.77, z0: -16.0, z1: -14.55, dx0: 8.62, dx1: 9.52 },
+    stair: { x0: 10.1, x1: 12.5, z0: -16.5, z1: -13.7 }, mezzDoor: { x0: 7.3, x1: 8.7 } } },
   exitDoors: [],   // no doors in the qibla wall
   // END-WALL WINDOWS: exactly the openings of the SketchUp model (absolute y). No other windows on the end walls.
   endWindows: {

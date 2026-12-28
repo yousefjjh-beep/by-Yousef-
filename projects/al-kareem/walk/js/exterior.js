@@ -402,7 +402,7 @@ export async function build(ctx) {
   aoBase(14.22, 3.7, 14.22, -10.9, 1.0); aoBase(13.62, -10.9, 13.62, -16.4, 0.6, .7, .9);
   aoBase(-14.2, 3.72, -7.6, 3.72, 0.5); aoBase(6.7, 3.72, 14.2, 3.72, 0.8); aoBase(-7.1, 6.02, 6.2, 6.02, 0.5); aoBase(6.22, 6.0, 6.22, 3.7, 0.8, .9, .8); aoBase(-7.12, 3.7, -7.12, 6.0, 0.5, .9, .8);
   aoBase(-11.4, 10.12, -7.9, 10.12, 0.55); aoBase(-7.88, 10.1, -7.88, 6.6, 0.55); aoBase(-7.9, 6.58, -11.4, 6.58, 0.55); aoBase(-11.42, 6.6, -11.42, 10.1, 0.55);
-  aoBase(-14.32, -10.9, -14.32, 3.7, 0.6); aoBase(-11.6, 13.52, -3.5, 13.52, 0.5, .7, .9);
+  aoBase(-14.32, -10.9, -14.32, 3.7, 0.6);
   aoUnder(14.22, 3.7, 14.22, -10.9, 9.7, .55); aoUnder(-14.2, 3.72, 14.2, 3.72, 9.7, .55); aoUnder(-7.1, 6.02, 6.2, 6.02, 4.9, .4); aoUnder(6.7, 3.72, 14.2, 3.72, 4.9, .35);
   for (const P of [island, island2]) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; const cw = (P[1][0] - P[0][0]) * (P[2][1] - P[1][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[1][0]) > 0; const [s, e] = cw ? [b, a] : [a, b]; aoBase(s[0], s[1], e[0], e[1], PY, 0.18, 0.7); }
 
@@ -588,12 +588,10 @@ export async function build(ctx) {
   { const sh = SPEC.shell, EN = SPEC.entrances;                 // shell open only at the three doorways
     ctx.addCollider(sh.x1 - .1, sh.z0, sh.x1 + .25, EN.east.z0); ctx.addCollider(sh.x1 - .1, EN.east.z1, sh.x1 + .25, sh.z1 + .1);
     ctx.addCollider(sh.x0 - .25, sh.z0, sh.x0 + .1, EN.west.z0); ctx.addCollider(sh.x0 - .25, EN.west.z1, sh.x0 + .1, sh.z1 + .1);
-    ctx.addCollider(sh.x0, sh.z0 - .15, EN.back.x0, sh.z0 + .1); ctx.addCollider(EN.back.x1, sh.z0 - .15, sh.x1, sh.z0 + .1);
+    ctx.addCollider(sh.x0, sh.z0 - .15, EN.back.x0, sh.z0 + .1, -9, 4.3); ctx.addCollider(EN.back.x1, sh.z0 - .15, sh.x1, sh.z0 + .1, -9, 4.3);
     ctx.addCollider(sh.x0, sh.z1 - .1, sh.x1, sh.z1 + .15); }
   ctx.addCollider(-7.6, 3.6, 6.7, 6.05);          // projecting south volume
   ctx.addCollider(-11.5, 6.5, -7.8, 10.2);        // minaret
-  ctx.addCollider(-11.7, 8.5, -3.4, 13.6);        // wc kiosk
   if (q.has('time')) { let n = 0; scene.traverse(o => { if (!o.isMesh || o.userData.zone) return; const g = o.geometry; const t = (g.index ? g.index.count : g.attributes.position.count) / 3; n += t * (o.isInstancedMesh ? o.count : 1); }); console.log('TIME added_tris ' + Math.round(n)); }
   tick('end'); let fc = 0; ctx.onFrame(() => { if (fc++ < 4) tick('frame' + fc); });
-  ctx.addCollider(0.3, -19.5, 13.7, -10.9);       // tower block footprint
 }

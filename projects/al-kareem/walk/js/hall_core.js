@@ -325,9 +325,9 @@ export async function build(ctx) {
   const nicheSides = [{ a: ZC - PW - 3.2, b: ZC - PW - .07, zs: L0, ze: ZC - PW }, { a: ZC + PW + .07, b: ZC + PW + 3.5, zs: ZC + PW, ze: L1 }];   // oak wainscot runs on to the corners
   {
     const outline = [[L0 - .2, 0], [ZC - HOLE, 0], [ZC - HOLE, HOLEH], [ZC + HOLE, HOLEH], [ZC + HOLE, 0], [L1 + .2, 0], [L1 + .2, CH], [L0 - .2, CH]];
-    const geo = wallWithHoles(outline, nicheSides.map((n) => rectPts(n.a, .14, n.b, .9)), WT); geo.rotateY(-Math.PI / 2);
+    const MD = SPEC.serviceBlock.women.mezzDoor, geo = wallWithHoles(outline, [...nicheSides.map((n) => rectPts(n.a, .14, n.b, .9)), rectPts(MD.x0, SPEC.mezzanine.floor, MD.x1, SPEC.mezzanine.floor + 2.27)], WT); geo.rotateY(-Math.PI / 2);
     const w = new THREE.Mesh(geo, mPlaster); w.position.set(XW + WT, F, 0); add(w, true, true);
-    ctx.addCollider(X0 - .4, Z0 - .5, ZC - .9, ZB + .12); ctx.addCollider(ZC + .9, Z0 - .5, X1 + .4, ZB + .12);                 // world coords; 1.8 m doorway left open
+    ctx.addCollider(X0 - .4, Z0 - .5, ZC - .9, ZB + .12); ctx.addCollider(ZC + .9, Z0 - .5, X1 + .4, ZB + .12, -9, 4.3);                 // world coords; 1.8 m doorway left open
 
     // oak portal: outer band + inner step
     { let acc = 0; const tones = [0xffffff, 0xe9e4dc, 0xfaf6ee];                                  // three steps, each set further back
@@ -388,9 +388,6 @@ export async function build(ctx) {
       const k = THREE.MathUtils.clamp((XG - lx - 2.2) / 4, 0, 1); for (const m of veils) m.opacity = m.userData.o * k; });
 
     // plain recessed plaster panel from the portal head to the ceiling, same width as the portal, so the wall reads as one composition
-    // plain closed door at mezzanine level (the mezzanine is entered from behind)
-    { const y0 = MZ.floor, dw = .5, dh = 2.2, xf = XW - .035; bx(xf, XW, y0, y0 + dh, ZC - dw, ZC + dw, mTimber); for (const s of [-1, 1]) bx(xf - .015, XW, y0, y0 + dh + .07, ZC + s * dw, ZC + s * (dw + .07), mOakV); bx(xf - .015, XW, y0 + dh, y0 + dh + .07, ZC - dw, ZC + dw, mOak);
-      const h = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .32, 8), mDark); h.position.set(xf - .04, F + y0 + 1.05, ZC + dw - .1); add(h); }
     // wall sconces
     const mLamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.12, .92, .66) });
     const mGlow = new THREE.MeshBasicMaterial({ map: glowT, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending });
@@ -470,7 +467,7 @@ export async function build(ctx) {
   ctx.addCollider(X0 - .5, Z1, -SPEC.mihrab.width / 2, Z1 + .4); ctx.addCollider(SPEC.mihrab.width / 2, Z1, X1 + .5, Z1 + .4); ctx.addCollider(-SPEC.mihrab.width / 2 - .3, Z1 + SPEC.mihrab.depth, SPEC.mihrab.width / 2 + .3, Z1 + SPEC.mihrab.depth + .3);
   ctx.addCollider(-SPEC.mihrab.width / 2 - .3, Z1, -SPEC.mihrab.width / 2, Z1 + SPEC.mihrab.depth + .3); ctx.addCollider(SPEC.mihrab.width / 2, Z1, SPEC.mihrab.width / 2 + .3, Z1 + SPEC.mihrab.depth + .3);
 
-  // ------------------------------------------------------------------ 7a. mezzanine over the back third (no stair; entered from behind at its own level)
+  // ------------------------------------------------------------------ 7a. mezzanine over the back third (entered from behind at its own level: door, stair and lift are in back.js)
   {
     const ySof = F + MZ.soffit, mSoffit = std({ color: 0xcfcbc3, roughness: 1, emissive: 0xfaf2e8, emissiveIntensity: .12 }), mFascia = std({ map: plasterT, normalMap: plasterN, normalScale: new THREE.Vector2(.2, .2), color: 0xf2eee7, roughness: .93, emissive: 0xf8f3ec, emissiveIntensity: .5 });
     bx(X0, X1, MZ.soffit + .02, MZ.floor - .02, ZB, FZ0, mSoffit, true, false);                                         // structural slab (hidden between soffit and carpet)
