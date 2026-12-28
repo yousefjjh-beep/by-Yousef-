@@ -63,7 +63,7 @@ const dim = (x0, y0, x1, y1, t) => { const a = Math.atan2(y1 - y0, x1 - x0), nx 
 document.fonts.load('500 72px Alexandria').catch(() => 0).finally(() => {
   [['STORE 01', 7.2, 28.5], ['STORE 02', 8.4, 22.6], ['STORE 03', 9.6, 16], ['STORE 04', 10.6, 8], ['STORE 05', 11.8, 2.4], ['STORE 06', 27.2, 4.4]].forEach(l => lab(...l, .8)); lab('LOBBY', 5.9, 2.7, .52); lab('PASSAGE', 18.7, 2.2, .62); lab('ROAD', 26.5, 24.5, .62); lab('WALKWAY', 18.4, 8.2, .5); lab('WALKWAY', -4.05, 20, .5, -1.4);
   dim(-4.73, 35, 10.95, 35, '15.69'); dim(3.3, 26.6, 3.3, 33.6, '7.00'); dim(3.4, 19.4, 3.4, 26.4, '7.00'); dim(4.6, 12.2, 4.6, 19.2, '7.00'); dim(5.8, 5, 5.8, 12, '7.00'); dim(15.86, 5.9, 21.33, 5.9, '5.47'); dim(21.53, 6.1, 29.93, 6.1, '8.40');
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(planL, 3)); const L = new THREE.LineSegments(g, lineMat(true, .8)); L.renderOrder = 4; scene.add(L); dirty = true; ready = true; document.body.classList.add('ready');
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(planL, 3)); const L = new THREE.LineSegments(g, lineMat(true, .8)); L.renderOrder = 4; scene.add(L); if (!film) try { apply(1.5); warmUp(true); shown = -9; } catch (e) { console.warn(e); } dirty = true; ready = true; document.body.classList.add('ready');
 });
 
 // ---------- camera ----------
@@ -140,7 +140,12 @@ function dress(w, eve, lh, shut) { // full materials everywhere, light by the pl
   anim.cab.position.y = anim.cdl.position.y = anim.cdr.position.y = .365 + lh; anim.cdl.position.z = (1 - shut) * .46; anim.cdr.position.z = -(1 - shut) * .46; anim.dl.rotation.y = 1.45; anim.dr.rotation.y = -1.45;
   if (z === 'lobby' || z === 'bar') { lift.position.set(3.4, 2.4 + lh, -2.31); lift.distance = 5; lift.intensity = 5; } else { lift.position.set(25, 6.6, -21); lift.distance = 34; lift.intensity = eve ? 40 : 0; } }
 const walk = freeWalk({ kits: [K, green], dress, camera: cam, onExit: () => { wKey = ''; shown = -9; dirty = true; lenis?.start(); if (location.hash === '#walk') history.replaceState(null, '', location.pathname + location.search); } });
-const enter = i => { const b = el('go'); b.textContent = 'لحظة…'; setTimeout(() => { lenis?.stop(); wKey = ''; walk.start(i); b.textContent = 'تجوّل بنفسك'; }, 40); };
+// draw every object once in a tiny corner so shaders and textures are on the card before he turns around
+function warmUp(all) { const o = []; scene.traverse(m => { if (m.isLight || m === scene) return; o.push([m, m.visible, m.frustumCulled]); if (all) m.visible = true; m.frustumCulled = false; });
+  R.setScissorTest(true); R.setScissor(0, 0, 8, 8); R.setViewport(0, 0, 8, 8); R.render(scene, cam); R.setScissorTest(false); for (const [m, v, f] of o) { m.visible = v; m.frustumCulled = f; }
+  R.setViewport(0, 0, canvas.clientWidth, canvas.clientHeight); const g = R.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); }
+let warmed = false;
+const enter = i => { const b = el('go'); b.textContent = 'لحظة…'; setTimeout(() => { lenis?.stop(); wKey = ''; walk.start(i); if (!warmed && !film) { warmed = true; walk.tick(.001); warmUp(false); walk.wake(); } b.textContent = 'تجوّل بنفسك'; }, 40); };
 el('go').onclick = () => enter(0); if (film) window.viewAt = (x, y, h, a, b, c) => { apply(1.5); cam.fov = 66; cam.near = .3; cam.far = 1700; cam.position.copy(V(x, y, h)); cam.up.set(0, 1, 0); if (h > 100) cam.up.set(0, 0, -1); cam.lookAt(V(a, b, c)); cam.updateProjectionMatrix(); U.uR.value = 3000; R.render(scene, cam); return R.info.render.triangles; }; if (film) window.walkApi = { walk, enter, draw: dt => { const r = walk.tick(dt); R.render(scene, cam); return r; } };
 if (film) { window.shot = p => { if (apply(p)) R.render(scene, cam); return true; }; window.isReady = () => ready && !!anim.leaf; }
 else {
