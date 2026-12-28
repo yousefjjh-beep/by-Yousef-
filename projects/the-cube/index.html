@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>The Cube, العريجاء</title>
+<meta name="claude:search" content="A scroll film of The Cube, a small commercial complex in Al Uraija, Riyadh. It opens on a map of Riyadh, dives to the plot, shows the idea in hand sketches, then the sketch becomes a flat black-ink floor plan, the walls rise out of the drawing, and the camera walks into a cafe, up to its mezzanine, through the passage, up the lift to a bar and out to a roof terrace at sunset. Architectural walkthrough built in three.js from the original drawings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap">
+<style>
+:root{--paper:#fafaf8;--ink:#14161a;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Alexandria,"Segoe UI",Tahoma,sans-serif}
+#stage{position:fixed;inset:0;height:100vh;height:100lvh}
+#c{width:100%;height:100%;display:block}
+#pro{position:absolute;inset:0;width:100%;height:100%;display:block}
+#track{height:5200vh;position:relative}
+.o{position:absolute;pointer-events:none}
+#title{inset-inline-end:auto;right:4vw;bottom:7vh;text-align:right;max-width:min(21rem,40vw)}
+#title h1{font-size:clamp(2.3rem,4.6vw,4.4rem);line-height:1;font-weight:600;margin:0 0 .7rem;letter-spacing:-.03em}
+#title p{margin:0;font-weight:400}#title{text-shadow:0 0 10px var(--paper),0 0 5px var(--paper),0 0 2px var(--paper)}
+#hint{right:4vw;top:5vh;font-size:.95rem}
+.cap{right:4vw;bottom:7vh;max-width:24rem;opacity:0;color:#fff;font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.55;text-shadow:0 1px 18px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5)}
+.cap.dark{color:var(--ink);text-shadow:0 0 14px var(--paper),0 0 6px var(--paper)}
+#load{inset:auto 4vw 3vh auto;font-size:.9rem;transition:opacity .6s}
+.ready #load{opacity:0}
+#end{right:4vw;bottom:7vh;color:#fff;opacity:0;text-shadow:0 1px 24px rgba(0,0,0,.6)}
+#end h2{font-size:clamp(2.3rem,4.6vw,4.4rem);line-height:1;font-weight:600;margin:0 0 .5rem;letter-spacing:-.03em}#end p{margin:0;font-weight:300}
+@media (orientation:portrait){#end{right:6vw;bottom:9vh}#title{right:6vw;bottom:9vh;max-width:88vw}#hint{right:6vw;top:7vh}.cap{right:6vw;left:6vw;bottom:11vh}}
+
+#go,#walk button{font:500 .95rem/1 Alexandria,"Segoe UI",Tahoma,sans-serif;border:0;border-radius:2px;cursor:pointer;touch-action:manipulation}
+#go{position:fixed;z-index:5;left:4vw;top:4.2vh;padding:.95rem 1.15rem;background:var(--ink);color:var(--paper)}
+#go:hover,#walk button:hover{background:#de8455;color:#14161a}
+#go:focus-visible,#walk button:focus-visible{outline:3px solid #de8455;outline-offset:3px}
+#walk{position:fixed;inset:0;z-index:10;display:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#walk:active{cursor:grabbing}
+.walking #walk{display:block}.walking #go,.walking .o{visibility:hidden}.walking #pro{display:none!important}
+#walk button{padding:.8rem 1rem;background:rgba(20,22,26,.82);color:#f4f4f0;white-space:nowrap}
+.bar{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline:14px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.places{display:flex;gap:6px;flex-wrap:wrap}.ctl{display:flex;gap:6px}
+#walk .back{background:#de8455;color:#14161a}#walk .back:hover{color:#fff}#walk .back:hover{background:var(--ink)}
+.lift{position:absolute;left:50%;bottom:16vh;transform:translateX(-50%);font-size:1.1rem!important;padding:1.1rem 1.5rem!important}.lift[hidden]{display:none}
+.how{position:absolute;right:18px;bottom:max(20px,env(safe-area-inset-bottom));max-width:22rem;margin:0;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.8),0 0 3px rgba(0,0,0,.6);pointer-events:none;transition:opacity 1.2s 3s}.seen .how{opacity:0}
+.pad{position:absolute;left:22px;bottom:max(26px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,22,26,.28);display:none}
+.nub{position:absolute;inset:34px;border-radius:50%;background:rgba(255,255,255,.85);pointer-events:none}
+.touch{display:none}@media (pointer:coarse){.pad{display:block}.touch{display:inline}.desk{display:none}}
+@media (max-width:760px){.bar{flex-direction:column-reverse;align-items:stretch}.ctl{justify-content:space-between}.places{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding-bottom:4px}#walk .lift{bottom:30vh}#go{padding:.8rem .95rem;font-size:.88rem;top:6vh}.how{max-width:50vw;font-size:.9rem}#hint{max-width:46vw;text-align:right}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="نموذج ثلاثي الأبعاد لمجمع The Cube"></canvas>
+  <canvas id="pro" aria-label="موقع المشروع في الرياض ثم سكتشات الفكرة"></canvas>
+  <div class="o" id="hint">مرّر للأسفل، وننزل على الموقع</div>
+  <div class="o" id="title"><h1 dir="ltr">The Cube</h1><p>مجمع تجاري في العريجاء، الرياض<br><span id="stage-name"></span></p></div>
+  <div class="o cap dark" data-a="-2.08" data-b="-1.8">العريجاء الغربية، جنوب غرب الرياض.</div>
+  <div class="o cap dark" data-a="-1.79" data-b="-1.61">الأرض على زاوية الدائري الغربي مع طريق ابن حزم.</div>
+  <div class="o cap dark" data-a="-1.58" data-b="-1.465">الفكرة تبدأ من الساحة: السيارة تدخل من جهة، وتطلع من الثانية.</div>
+  <div class="o cap dark" data-a="-1.45" data-b="-1.32">المبنى حرف L يحضن الساحة، وكل محل وجهه عليها.</div>
+  <div class="o cap dark" data-a="-1.31" data-b="-1.21">ممر يقطع الكتلة، ويوصل الساحة بالشارع الخلفي.</div>
+  <div class="o cap dark" data-a="-1.2" data-b="-1.07">وفوق المحلات تراس بحافة منحنية، يطل على الساحة.</div>
+  <div class="o cap dark" data-a="-0.98" data-b="-0.82">المقطع: محل بارتفاع 7.5 م، ميزانين داخله، والتراس فوقه.</div>
+  <div class="o cap dark" data-a="-0.73" data-b="-0.52">الواجهتان الشمالية والشرقية، من مخططات 2019.</div>
+  <div class="o cap dark" data-a="-0.42" data-b="-0.23">المنظور: طوب للمحلات، وخرسانة وخشب للمكعب.</div>
+  <div class="o cap dark" data-a=".2" data-b=".38">سبعة محلات على شكل حرف L، تحضن ساحة تدخلها السيارة وتطلع منها.</div>
+  <div class="o cap" data-a=".52" data-b=".69">ممر مفتوح بعرض 5.47 م يعبر المبنى، وفوقه حافة التراس المنحنية.</div>
+  <div class="o cap" data-a=".88" data-b="1.08">محل 01: فراغ بارتفاع 7.5 م، والميزانين خلفه.</div>
+  <div class="o cap" data-a="1.3" data-b="1.45">الميزانين على ارتفاع 4.30 م، يطل على الفراغ وعلى الساحة.</div>
+  <div class="o cap" data-a="1.67" data-b="1.78">الممر يوصل الساحة بالشارع الخلفي، وفوقه تراس مفتوح.</div>
+  <div class="o cap" data-a="2.12" data-b="2.27">محل 07: 255.75 م²، فيه البار، وبابه على التراس.</div>
+  <div class="o cap" data-a="2.38" data-b="2.52">تراس واحد متصل فوق المحلات الأربعة.</div>
+  <div class="o" id="end"><h2 dir="ltr">The Cube</h2><p>العريجاء، الرياض</p></div>
+  <div class="o" id="load">جاري تجهيز المبنى…</div>
+</div>
+<button id="go" type="button">تجوّل بنفسك</button>
+<div id="walk">
+  <div class="bar"><div class="places"></div><div class="ctl"><button type="button" class="sun">غروب</button><button type="button" class="back">رجوع للفيلم</button></div></div>
+  <button type="button" class="lift" hidden></button>
+  <p class="how"><span class="desk">امشِ بالأسهم أو W A S D، واسحب بالماوس عشان تلتفت. Shift للركض.</span><span class="touch">الدائرة للمشي، واسحب الشاشة عشان تلتفت.</span></p>
+  <div class="pad"><div class="nub"></div></div>
+</div>
+<div id="track"></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
