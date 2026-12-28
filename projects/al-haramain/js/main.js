@@ -519,7 +519,7 @@ function fillFinal(){
 }
 function applyLang(){
   const T = TXT[lang]; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع'; $('#fIdea').textContent = T.idea;
+  $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   $('#exploreBtn').textContent = explore ? T.ui.story : T.ui.explore;
   { const [a, ...rest] = T.credit.split(' · '), c = $('#credit'), m = document.createElement('span'); m.className = 'more'; m.textContent = ' · ' + rest.join(' · '); c.textContent = a; c.append(m); } /* phones show the first part, the map credit */
   $('#fadeT').textContent = T.fade[0]; $('#fadeS').textContent = T.fade[1];

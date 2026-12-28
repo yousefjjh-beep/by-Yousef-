@@ -19,10 +19,10 @@ const STAGES = [
 const UI = {
   en: { name: 'Bayt Safar', sub: 'A court house in Wadi Safar', lang: 'ع', walk: 'Walk the house', day: 'Day', of: 'of 8', hint: 'Scroll to build', note: 'The 320-day programme is illustrative, not a contract schedule.',
     stats: [['320', 'days on site'], ['230 m²', 'indoors, one level'], ['7 × 7 m', 'open court'], ['5.2 m', 'living room ceiling'], ['10 m', 'pool']],
-    w: ['Welcome to Bayt Safar', 'The house is finished. Come in through the front door and walk it room by room, at eye height.', [['Entry hall', '4.6 × 7.0 m'], ['Living room', '11.9 × 4.6 m'], ['Court', '7 × 7 m']], 'Walk the house', 'See the master plan', 'Built by Yousef. A design study; the build stages are a 3D model, not site photographs. The idea is inspired by the work of AIパースおじさん, uncle_render on X.'] },
+    w: ['Welcome to Bayt Safar', 'The house is finished. Come in through the front door and walk it room by room, at eye height.', [['Entry hall', '4.6 × 7.0 m'], ['Living room', '11.9 × 4.6 m'], ['Court', '7 × 7 m']], 'Walk the house', 'See the master plan', 'Built by Yousef. A design study; the build stages are a 3D model, not site photographs.'] },
   ar: { name: 'بيت صفار', sub: 'بيت بفناء في وادي صفار', lang: 'EN', walk: 'تجوّل في البيت', day: 'اليوم', of: 'من ٨', hint: 'مرّر للأسفل ليُبنى البيت', note: 'برنامج الـ٣٢٠ يوماً توضيحي وليس جدولاً تعاقدياً.',
     stats: [['٣٢٠', 'يوماً في الموقع'], ['٢٣٠ م²', 'مساحة داخلية، دور واحد'], ['٧ × ٧ م', 'فناء مفتوح'], ['٥٫٢ م', 'ارتفاع سقف الصالة'], ['١٠ م', 'طول المسبح']],
-    w: ['أهلاً بك في بيت صفار', 'اكتمل البيت. ادخل من الباب الرئيسي وتجوّل فيه غرفة غرفة، على مستوى النظر.', [['بهو المدخل', '٤٫٦ × ٧٫٠ م'], ['الصالة', '١١٫٩ × ٤٫٦ م'], ['الفناء', '٧ × ٧ م']], 'تجوّل في البيت', 'شاهد المخطط العام', 'من أعمال يوسف. دراسة تصميمية؛ مراحل البناء نموذج ثلاثي الأبعاد وليست صوراً من الموقع. الفكرة مستوحاة من أعمال ⁦AIパースおじさん⁩، حساب ⁦uncle_render⁩ على منصة X.'] },
+    w: ['أهلاً بك في بيت صفار', 'اكتمل البيت. ادخل من الباب الرئيسي وتجوّل فيه غرفة غرفة، على مستوى النظر.', [['بهو المدخل', '٤٫٦ × ٧٫٠ م'], ['الصالة', '١١٫٩ × ٤٫٦ م'], ['الفناء', '٧ × ٧ م']], 'تجوّل في البيت', 'شاهد المخطط العام', 'من أعمال يوسف. دراسة تصميمية؛ مراحل البناء نموذج ثلاثي الأبعاد وليست صوراً من الموقع.'] },
 };
 const $ = s => document.querySelector(s);
 let lang = (navigator.language || 'en').startsWith('ar') ? 'ar' : 'en';
