@@ -45,7 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
   </span>
   <span class="sp"></span>
   <button class="pill" id="lang" type="button" aria-label="Switch language">العربية</button>
-  <a class="pill cta" href="#contact" data-s="contact" data-i="nCon" style="display:inline-flex;align-items:center;text-decoration:none">Contact us</a>
+  <a class="pill cta" href="#apartments" data-s="apartments" data-i="nCon" style="display:inline-flex;align-items:center;text-decoration:none">See the homes</a>
 </nav>
 
 <style>
@@ -75,7 +75,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 #panel{position:absolute;z-index:6;top:86px;inset-inline-end:max(16px,3vw);width:min(340px,calc(100% - 32px));max-height:calc(100% - 250px);overflow:auto;border-radius:22px;padding:18px}
 #panel h2{font-size:28px}
 .unit{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;width:100%;text-align:start;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:8px;min-height:56px}
-.unit:disabled{opacity:.55;cursor:default}
+.unit.off{opacity:.55;cursor:default}
 .unit .id{font:600 20px "Cormorant Garamond",serif;grid-row:span 2}
 .unit small{color:var(--mute);font-size:12px}
 .st{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid currentColor;grid-row:span 2}
@@ -121,7 +121,7 @@ section.blk{padding:96px 0;border-top:1px solid var(--line)}
   <p class="intro" data-i="p2a">Pick a level on the building above, or filter the list. Every home faces the court, the wadi or both, and some also face the street or the garden.</p>
   <div class="filters" id="filters" role="group" aria-label="Filter apartments"></div>
   <div class="scroll"><table class="tbl"><thead><tr><th data-i="tU">Unit</th><th data-i="tL">Level</th><th data-i="tT">Type</th><th data-i="tA">Area</th><th data-i="tV">Faces</th><th data-i="tS">Status</th></tr></thead><tbody id="rows"></tbody></table></div>
-  <p class="note" data-i="note">Sample availability, areas and unit mix for this concept. Not a real offer. Prices on request.</p>
+  <p class="note" data-i="note">Sample availability, areas and unit mix for this concept. Not a real offer.</p>
 </div></section>
 
 <style>
@@ -166,27 +166,10 @@ section.blk{padding:96px 0;border-top:1px solid var(--line)}
 </div></section>
 
 <style>
-.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:10px}
-form{display:grid;gap:14px}
-label{display:grid;gap:6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-input,select,textarea{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;letter-spacing:0;text-transform:none;font-size:15px;color:var(--ink)}
-.send{background:var(--sand);color:#14110f;border:0;border-radius:999px;min-height:48px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
-#done{border:1px solid var(--ok);color:var(--ok);border-radius:12px;padding:12px 14px}
 footer{border-top:1px solid var(--line);padding:26px 0 40px;color:var(--mute);font-size:12px}
-@media (max-width:820px){.contact{grid-template-columns:minmax(0,1fr)}section.blk{padding:64px 0}}
+@media (max-width:820px){section.blk{padding:64px 0}}
 </style>
-<section class="blk" id="contact"><div class="wrap contact">
-  <div><p class="eyebrow" data-i="e4">Contact</p><h2 data-i="h2d">Ask about a home.</h2><p class="intro" data-i="p2d">Choose a unit and leave a note. This page is a design concept, so the form does not send anything yet.</p></div>
-  <form id="form" novalidate>
-    <label><span data-i="fN">Name</span><input id="fName" autocomplete="name" required></label>
-    <label><span data-i="fP">Phone</span><input id="fPhone" type="tel" autocomplete="tel" inputmode="tel"></label>
-    <label><span data-i="fU">Unit</span><select id="fUnit"></select></label>
-    <label><span data-i="fM">Message</span><textarea id="fMsg" rows="3"></textarea></label>
-    <button class="send" type="submit" data-i="fS">Send enquiry</button>
-    <div id="done" role="status" hidden></div>
-  </form>
-</div></section>
-<footer><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between"><span>Burj Safar · برج صفار · Built by Yousef</span><span data-i="foot">Concept render generated with AI. Figures are placeholders.</span></div></footer>
+<footer><div class="wrap" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between"><span>Burj Safar · برج صفار · Built by Yousef</span><span data-i="foot">Concept render generated with AI. Figures are placeholders.</span><span data-i="idea">The idea is inspired by the work of Sumit, visualised3sign on X.</span></div></footer>
 
 <script>
 (function(){
@@ -201,10 +184,10 @@ const TYPES={A:['2 bedroom',118,'Court and street'],B:['3 bedroom',164,'Court an
 const STAT={1:'srsa',2:'arss',3:'aars',4:'raas',5:'aara',6:'raar'};
 const UNITS=[]; for(let f=1;f<=6;f++)'ABCD'.split('').forEach((k,i)=>UNITS.push({id:f+k,level:f,type:TYPES[k][0],beds:+TYPES[k][0][0],area:TYPES[k][1]+f*2,faces:TYPES[k][2],st:STAT[f][i]}));
 UNITS.push({id:'PH1',level:7,type:'Penthouse, 4 bedroom',beds:4,area:312,faces:'Roof terrace, wadi',st:'r'},{id:'PH2',level:7,type:'Penthouse, 4 bedroom',beds:4,area:298,faces:'Roof terrace, court',st:'a'});
-const T={en:{tag:'Luxury residences',nHome:'Home',nApt:'Apartments',nAm:'Amenities',nLoc:'Location',nCon:'Contact us',h1:'A court house,<br>eight levels tall.',sub:'Sand render, fluted oak and triangle screens around a reflecting pool in Wadi Safar, Diriyah.',hint:'Drag to turn the building · click a level',av:'Available',rs:'Reserved',sd:'Sold',e1:'Apartments',h2a:'Twenty-six homes: four to a floor, and two penthouses on top.',p2a:'Pick a level on the building above, or filter the list. Every home faces the court, the wadi or both, and some also face the street or the garden.',tU:'Unit',tL:'Level',tT:'Type',tA:'Area',tV:'Faces',tS:'Status',note:'Sample availability, areas and unit mix for this concept. Not a real offer. Prices on request.',e2:'Amenities',h2b:'The house rules still apply.',p2b:'Everything Bayt Safar had at one storey, kept at eight: a court at the centre, shade before glass, and water you can hear from the door.',e3:'Location',h2c:'Wadi Safar, Diriyah.',p2c:'On the west bank of the wadi, between the escarpment and the palm groves. The map is a sketch, not to scale.',e4:'Contact',h2d:'Ask about a home.',p2d:'Choose a unit and leave a note. This page is a design concept, so the form does not send anything yet.',fN:'Name',fP:'Phone',fU:'Unit',fM:'Message',fS:'Send enquiry',foot:'Concept render generated with AI. Figures are placeholders.',
-  level:'Level',ground:'Ground · Lobby and court',pent:'Level 7 · Penthouses',homes:'homes',avail:'available',all:'All',b2:'2 bedroom',b3:'3 bedroom',b4:'Penthouse',enquire:'Enquire',any:'No unit in mind',need:'Please add your name.',ok:'Demo only: nothing was sent. Your note about {u} would go to the sales team here.',gdesc:'Double-height lobby, majlis lounge and the court with its pool and olive tree.',views:['Front','Corner','Oak face','Side'],lang:'العربية'},
- ar:{tag:'مساكن فاخرة',nHome:'الرئيسية',nApt:'الشقق',nAm:'المرافق',nLoc:'الموقع',nCon:'تواصل معنا',h1:'بيت بفناء،<br>بارتفاع ثمانية أدوار.',sub:'لياسة رملية وخشب بلوط مضلّع ومشربيات مثلثة حول بركة عاكسة في وادي صفار بالدرعية.',hint:'اسحب لتدوير المبنى · انقر على دور',av:'متاح',rs:'محجوز',sd:'مباع',e1:'الشقق',h2a:'ستة وعشرون مسكنًا: أربعة في كل دور، ووحدتا بنتهاوس في الأعلى.',p2a:'اختر دورًا من المبنى أعلاه أو صفِّ القائمة. كل مسكن يطل على الفناء أو الوادي أو كليهما، وبعضها يطل أيضًا على الشارع أو الحديقة.',tU:'الوحدة',tL:'الدور',tT:'النوع',tA:'المساحة',tV:'الإطلالة',tS:'الحالة',note:'التوفر والمساحات وتوزيع الوحدات أمثلة لهذا التصور وليست عرضًا حقيقيًا. الأسعار عند الطلب.',e2:'المرافق',h2b:'قواعد البيت باقية.',p2b:'كل ما كان في بيت صفار بدور واحد بقي في ثمانية: فناء في الوسط، وظل قبل الزجاج، وماء تسمعه من الباب.',e3:'الموقع',h2c:'وادي صفار، الدرعية.',p2c:'على الضفة الغربية للوادي بين الجرف وبساتين النخيل. الخريطة رسم تقريبي بلا مقياس.',e4:'تواصل',h2d:'اسأل عن مسكن.',p2d:'اختر وحدة واترك ملاحظة. هذه الصفحة تصور تصميمي، فالنموذج لا يرسل شيئًا بعد.',fN:'الاسم',fP:'الجوال',fU:'الوحدة',fM:'الرسالة',fS:'إرسال الاستفسار',foot:'المنظور مولّد بالذكاء الاصطناعي والأرقام للتوضيح فقط.',
-  level:'الدور',ground:'الأرضي · البهو والفناء',pent:'الدور ٧ · البنتهاوس',homes:'مساكن',avail:'متاح',all:'الكل',b2:'غرفتان',b3:'ثلاث غرف',b4:'بنتهاوس',enquire:'استفسر',any:'بدون وحدة محددة',need:'فضلًا أضف اسمك.',ok:'للعرض فقط: لم يُرسل شيء. ملاحظتك عن {u} كانت ستصل لفريق المبيعات.',gdesc:'بهو بارتفاع مزدوج ومجلس والفناء ببركته وشجرة الزيتون.',views:['الواجهة','الزاوية','واجهة البلوط','الجانب'],lang:'English'}};
+const T={en:{tag:'Luxury residences',nHome:'Home',nApt:'Apartments',nAm:'Amenities',nLoc:'Location',nCon:'See the homes',h1:'A court house,<br>eight levels tall.',sub:'Sand render, fluted oak and triangle screens around a reflecting pool in Wadi Safar, Diriyah.',hint:'Drag to turn the building · click a level',av:'Available',rs:'Reserved',sd:'Sold',e1:'Apartments',h2a:'Twenty-six homes: four to a floor, and two penthouses on top.',p2a:'Pick a level on the building above, or filter the list. Every home faces the court, the wadi or both, and some also face the street or the garden.',tU:'Unit',tL:'Level',tT:'Type',tA:'Area',tV:'Faces',tS:'Status',note:'Sample availability, areas and unit mix for this concept. Not a real offer.',e2:'Amenities',h2b:'The house rules still apply.',p2b:'Everything Bayt Safar had at one storey, kept at eight: a court at the centre, shade before glass, and water you can hear from the door.',e3:'Location',h2c:'Wadi Safar, Diriyah.',p2c:'On the west bank of the wadi, between the escarpment and the palm groves. The map is a sketch, not to scale.',foot:'Concept render generated with AI. Figures are placeholders.',idea:'The idea is inspired by the work of Sumit, visualised3sign on X.',
+  level:'Level',ground:'Ground · Lobby and court',pent:'Level 7 · Penthouses',homes:'homes',avail:'available',all:'All',b2:'2 bedroom',b3:'3 bedroom',b4:'Penthouse',gdesc:'Double-height lobby, majlis lounge and the court with its pool and olive tree.',views:['Front','Corner','Oak face','Side'],lang:'العربية'},
+ ar:{tag:'مساكن فاخرة',nHome:'الرئيسية',nApt:'الشقق',nAm:'المرافق',nLoc:'الموقع',nCon:'شاهد المساكن',h1:'بيت بفناء،<br>بارتفاع ثمانية أدوار.',sub:'لياسة رملية وخشب بلوط مضلّع ومشربيات مثلثة حول بركة عاكسة في وادي صفار بالدرعية.',hint:'اسحب لتدوير المبنى · انقر على دور',av:'متاح',rs:'محجوز',sd:'مباع',e1:'الشقق',h2a:'ستة وعشرون مسكنًا: أربعة في كل دور، ووحدتا بنتهاوس في الأعلى.',p2a:'اختر دورًا من المبنى أعلاه أو صفِّ القائمة. كل مسكن يطل على الفناء أو الوادي أو كليهما، وبعضها يطل أيضًا على الشارع أو الحديقة.',tU:'الوحدة',tL:'الدور',tT:'النوع',tA:'المساحة',tV:'الإطلالة',tS:'الحالة',note:'التوفر والمساحات وتوزيع الوحدات أمثلة لهذا التصور وليست عرضًا حقيقيًا.',e2:'المرافق',h2b:'قواعد البيت باقية.',p2b:'كل ما كان في بيت صفار بدور واحد بقي في ثمانية: فناء في الوسط، وظل قبل الزجاج، وماء تسمعه من الباب.',e3:'الموقع',h2c:'وادي صفار، الدرعية.',p2c:'على الضفة الغربية للوادي بين الجرف وبساتين النخيل. الخريطة رسم تقريبي بلا مقياس.',foot:'المنظور مولّد بالذكاء الاصطناعي والأرقام للتوضيح فقط.',idea:'الفكرة مستوحاة من أعمال <bdi>Sumit</bdi>، حساب <bdi>visualised3sign</bdi> على منصة X.',
+  level:'الدور',ground:'الأرضي · البهو والفناء',pent:'الدور ٧ · البنتهاوس',homes:'مساكن',avail:'متاح',all:'الكل',b2:'غرفتان',b3:'ثلاث غرف',b4:'بنتهاوس',gdesc:'بهو بارتفاع مزدوج ومجلس والفناء ببركته وشجرة الزيتون.',views:['الواجهة','الزاوية','واجهة البلوط','الجانب'],lang:'English'}};
 const AM={en:[['Court and reflecting pool','A seven-metre court at the heart of the plan, with one olive tree and still water.'],['Roof terrace','A shaded pergola level above the penthouses, facing the escarpment at sunset.'],['Majlis lounge','A double-height reception room off the lobby for guests and gatherings.'],['Triangle screens','Perforated screens on every bay give privacy and patterned shade without closing the view.'],['Palm drop-off','A paved arrival under date palms, with covered parking below the court.'],['Fluted oak and travertine','The same materials as the house: warm timber above, honed stone at the base.']],
  ar:[['الفناء والبركة العاكسة','فناء بسبعة أمتار في قلب المخطط، فيه زيتونة واحدة وماء ساكن.'],['تراس السطح','دور مظلل ببرجولة فوق البنتهاوس يقابل الجرف عند الغروب.'],['المجلس','قاعة استقبال بارتفاع مزدوج بجوار البهو للضيوف والمناسبات.'],['المشربيات المثلثة','ستائر مخرّمة في كل واجهة تمنح الخصوصية والظل دون حجب الإطلالة.'],['مدخل النخيل','وصول مرصوف تحت النخيل ومواقف مغطاة أسفل الفناء.'],['بلوط مضلّع وترافرتين','مواد البيت نفسها: خشب دافئ في الأعلى وحجر مصقول في القاعدة.']]};
 const PL={en:[['Burj Safar','The site, on the west bank'],['At-Turaif','The mud-brick district of old Diriyah'],['Bujairi Terrace','Dining and walks across the wadi'],['Tuwaiq escarpment','The limestone edge behind the site'],['Riyadh','The city, to the south-east']],
@@ -234,7 +217,7 @@ function tipHTML(f){ if(f===0) return '<b>'+t('ground')+'</b>'; const us=of(f),a
 function pick(f){ sel=f; tip.hidden=true; tint(); drawPanel(); }
 function drawPanel(){ if(sel===null){panel.hidden=true;return;} panel.hidden=false; const us=of(sel);
   panel.innerHTML='<button class="x" type="button" aria-label="Close">✕</button><p class="eyebrow" style="margin:0 0 4px">'+(sel?cnt(us.filter(u=>u.st==='a').length,'avail'):(lang==='ar'?'برج صفار':'Burj Safar'))+'</p><h2>'+fName(sel)+'</h2>'+(sel?'':'<p style="color:var(--mute);margin:10px 0 0">'+t('gdesc')+'</p>');
-  us.forEach(u=>{const b=document.createElement('button');b.type='button';b.className='unit';b.disabled=u.st==='s';b.innerHTML='<span class="id">'+u.id+'</span><span>'+typeName(u)+'</span><span class="st '+u.st+'">'+stName(u.st)+'</span><small>'+num(u.area)+' m² · '+(u.st==='s'?stName('s'):t('enquire')+' →')+'</small>';b.addEventListener('click',()=>enquire(u.id));panel.appendChild(b);});
+  us.forEach(u=>{const b=document.createElement('div');b.className='unit'+(u.st==='s'?' off':'');b.innerHTML='<span class="id">'+u.id+'</span><span>'+typeName(u)+'</span><span class="st '+u.st+'">'+stName(u.st)+'</span><small>'+num(u.area)+' m² · '+(lang==='ar'?FACES_AR[u.faces]:u.faces)+'</small>';panel.appendChild(b);});
   panel.querySelector('.x').addEventListener('click',()=>{sel=null;tint();drawPanel();}); }
 
 /* ---- views: zooms into the one render ---- */
@@ -247,16 +230,15 @@ const drop=()=>{ if(!drag)return; drag=null; if(moved){target=Math.round(pos);dr
 scene.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){target=Math.max(0,Math.min(N-1,Math.round(target)+(e.key==='ArrowRight'?1:-1)));drawViews();} });
 (function loop(){ if(!drag&&pos!==target){ const d=target-pos; pos=Math.abs(d)<.004?target:pos+d*.07; show(); } requestAnimationFrame(loop); })();
 
-/* ---- list, amenities, places, form ---- */
+/* ---- list, amenities, places ---- */
 function drawFilters(){ const box=$('#filters'); box.textContent=''; [['all',t('all')],['a',t('av')],['r',t('rs')],['2',t('b2')],['3',t('b3')],['4',t('b4')]].forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.setAttribute('aria-pressed',filt===k);b.addEventListener('click',()=>{filt=k;drawFilters();drawRows();});box.appendChild(b);}); }
 function drawRows(){ const tb=$('#rows'); tb.textContent=''; UNITS.filter(u=>filt==='all'||u.st===filt||String(u.beds)===filt).forEach(u=>{const r=document.createElement('tr');r.className='row';r.tabIndex=0;
   r.innerHTML='<td>'+u.id+'</td><td>'+num(u.level)+'</td><td>'+typeName(u)+'</td><td>'+num(u.area)+' m²</td><td>'+(lang==='ar'?FACES_AR[u.faces]:u.faces)+'</td><td><span class="st '+u.st+'">'+stName(u.st)+'</span></td>';
   const go=()=>{ target=1; drawViews(); pick(u.level); $('#home').scrollIntoView({behavior:'smooth'}); }; r.addEventListener('click',go); r.addEventListener('keydown',e=>{if(e.key==='Enter')go();}); tb.appendChild(r);}); }
 function drawStatic(){ $('#cards').innerHTML=AM[lang].map((a,i)=>'<div class="card"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">'+ICON[i]+'</svg><h3>'+a[0]+'</h3><p>'+a[1]+'</p></div>').join('');
-  $('#places').innerHTML=PL[lang].map((p,i)=>'<li><b>'+num(i+1)+'</b><span>'+p[0]+'<small>'+p[1]+'</small></span></li>').join('');
-  const s=$('#fUnit'),v=s.value; s.innerHTML='<option value="">'+t('any')+'</option>'+UNITS.filter(u=>u.st!=='s').map(u=>'<option>'+u.id+'</option>').join(''); s.value=v; }
-function enquire(id){ $('#fUnit').value=id; $('#contact').scrollIntoView({behavior:'smooth'}); setTimeout(()=>$('#fName').focus({preventScroll:true}),600); }
-$('#form').addEventListener('submit',e=>{e.preventDefault();const d=$('#done');d.hidden=false; if(!$('#fName').value.trim()){d.textContent=t('need');$('#fName').focus();return;} d.textContent=t('ok').replace('{u}',$('#fUnit').value||(lang==='ar'?'برج صفار':'Burj Safar'));});
+  $('#places').innerHTML=PL[lang].map((p,i)=>'<li><b>'+num(i+1)+'</b><span>'+p[0]+'<small>'+p[1]+'</small></span></li>').join(''); }
+
+
 
 /* ---- language and nav ---- */
 function apply(){ document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr'; $$('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i)); $('#lang').textContent=t('lang'); $('#brand').textContent=lang==='ar'?'برج صفار':'Burj Safar'; tint(); drawPanel(); drawViews(); show(); drawFilters(); drawRows(); drawStatic(); }

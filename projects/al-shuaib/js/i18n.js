@@ -15,13 +15,13 @@
     'Three houses': 'ثلاثة بيوت', 'Two more sheets under this one.': 'لوحتان أخريان تحت هذه اللوحة.', 'Bayt Mustaqil and Bayt Mustatil, drawn and built the same way.': 'بيت المستقل وبيت المستطيل، رُسما وبُنيا بالطريقة نفسها.',
     'Al Shuaib': 'الشعيب', 'Sheet': 'اللوحة', 'Drawing': 'الرسمة', 'Scale': 'المقياس', 'Progress': 'التقدّم',
     'One sheet each.': 'لكل بيت لوحة.', 'Choose yours.': 'اختر بيتك.', 'Choose your house': 'اختر بيتك', 'Three houses,': 'ثلاثة بيوت،', 'one language.': 'بلغة واحدة.',
-    'Sand render, oak and travertine in all three. Pick the one that fits how you live, then ask us about it. All three are priced at SAR 20,000 per m².': 'لياسة رملية وبلوط وترافرتين في البيوت الثلاثة. اختر ما يناسب طريقة عيشك ثم اسألنا عنه. سعر المتر المربع في البيوت الثلاثة 20,000 ريال.',
+    'Sand render, oak and travertine in all three. Pick the one that fits how you live. All three are priced at SAR 20,000 per m².': 'لياسة رملية وبلوط وترافرتين في البيوت الثلاثة. اختر ما يناسب طريقة عيشك. سعر المتر المربع في البيوت الثلاثة 20,000 ريال.',
     'Bayt Safar': 'بيت صفار', 'Bayt Mustaqil': 'بيت المستقل', 'Bayt Mustatil': 'بيت المستطيل', 'One level around a court': 'دور واحد حول فناء', 'Two floors and a roof': 'دوران وسطح', 'One long room': 'غرفة واحدة طويلة',
     'Every room looks into a 7 × 7 m court. Tall living room, dining open to a 10 m pool.': 'كل الغرف تطل على فناء 7 × 7 م. مجلس عالٍ، وغرفة طعام مفتوحة على مسبح بطول 10 م.',
     'A 9 × 9 m footprint on two floors, with a roof terrace under a pergola and a plunge pool beside it.': 'مسطح 9 × 9 م على دورين، مع جلسة سطح تحت مظلة خشبية ومسبح صغير بجانبه.',
     'One long room, 20 × 7 m, glazed along its whole south side to a pergola, a 15 m pool and palms.': 'غرفة واحدة طويلة 20 × 7 م، زجاج على طول جهتها الجنوبية يطل على مظلة خشبية ومسبح بطول 15 م ونخيل.',
     'Area': 'المساحة', 'Levels': 'الأدوار', 'Bedrooms': 'غرف النوم', 'Price': 'السعر', '230 m²': '230 م²', '160 m²': '160 م²', '140 m²': '140 م²', '2 + roof': '2 + سطح',
-    'SAR 4,600,000': '4,600,000 ريال', 'SAR 3,200,000': '3,200,000 ريال', 'SAR 2,800,000': '2,800,000 ريال', 'Ask on WhatsApp': 'اسأل عبر واتساب', 'Walk it': 'تجوّل فيه', 'See it': 'شاهده',
+    'SAR 4,600,000': '4,600,000 ريال', 'SAR 3,200,000': '3,200,000 ريال', 'SAR 2,800,000': '2,800,000 ريال', 'Walk it': 'تجوّل فيه', 'See it': 'شاهده',
     'A · Bayt Safar': 'أ · بيت صفار', 'B · Bayt Mustaqil': 'ب · بيت المستقل', 'C · Bayt Mustatil': 'ج · بيت المستطيل', 'A': 'أ', 'B': 'ب', 'C': 'ج',
     'One level around a court,': 'دور واحد حول فناء،', 'closed to the street.': 'مغلق على الشارع.',
     'Bayt Safar is a court house in the Wadi Safar manner: thick sand-rendered walls, one oak door, and rooms that take their light from a court open to the sky.': 'بيت صفار بيت فناء على طريقة وادي صفار: جدران سميكة بلياسة رملية، باب بلوط واحد، وغرف تأخذ ضوءها من فناء مفتوح على السماء.',
@@ -48,7 +48,7 @@
     'by Yousef': 'تصميم يوسف', 'Note: these prices are not real. They are shown for illustration only.': 'ملاحظة: هذه الأسعار ليست حقيقية، وهي معروضة للتوضيح فقط.', 'The idea for this project is inspired by the work of Samnang Aing,': 'فكرة هذا المشروع مستوحاة من أعمال Samnang Aing، حساب', 'on X.': 'على منصة X.', 'The prices on this page are not real.': 'الأسعار في هذه الصفحة ليست حقيقية.', 'Now walk it,': 'والآن تجوّل فيه،', 'room by room.': 'غرفة غرفة.', 'Walk the house': 'تجوّل في البيت', 'Back to the sheet': 'عودة إلى اللوحة', 'Riyadh · 2026 · Sheet 01 of 01 · 1:100': 'الرياض · 2026 · لوحة 01 من 01 · 1:100',
     'BAYT SAFAR': 'بيت صفار', 'BAYT MUSTAQIL': 'بيت المستقل', 'BAYT MUSTATIL': 'بيت المستطيل', 'COURT': 'الفناء', 'PLAN': 'المسقط', 'ELEVATION': 'الواجهة', 'SECTION': 'المقطع', 'SWEEP': 'المواد', 'TREES': 'الأشجار',
     'M UP': 'م ارتفاعاً', 'M OUT': 'م امتداداً', 'M ACROSS': 'م عرضاً', 'OF': 'من', 'M²': 'م²', 'M': 'م',
-    'WhatsApp number coming soon': 'رقم واتساب قريباً', 'Hello, I am interested in ': 'مرحباً، أنا مهتم بـ', 'English': 'English', 'العربية': 'العربية', 'Light': 'فاتح', 'Dark': 'داكن',
+    'English': 'English', 'العربية': 'العربية', 'Light': 'فاتح', 'Dark': 'داكن',
   };
   const nodes = []; let lang = 'en';
   const split = (t) => { const m = t.match(/^(\s*)([\s\S]*?)((?:\s| )*[↗↓↑]?\s*)$/); return [m[1], m[2].replace(/[\s ]+/g, ' '), m[3]]; };
