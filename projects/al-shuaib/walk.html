@@ -24,29 +24,19 @@
   #places::-webkit-scrollbar{display:none}
   #places button,#menuBtn{margin:0;padding:9px 13px;font-size:11px;letter-spacing:.12em;background:rgba(27,22,18,.55);color:#f4ead8;border:1px solid rgba(244,234,216,.45);white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);flex:none}
   #menuBtn{background:#e8c98f;color:#1b1612;border-color:#e8c98f}
-  #stick{position:fixed;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:rgba(27,22,18,.35);border:1px solid rgba(244,234,216,.5);display:none;touch-action:none;z-index:2}
-  #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(232,201,143,.9)}
-  #tip{position:fixed;right:16px;bottom:26px;max-width:46vw;font:11px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-align:right;text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:.85;display:none;pointer-events:none}
-  body.touch #stick,body.touch #tip{display:block}
-  body.touch #hud{left:auto;right:16px;bottom:auto;top:58px}
-  body.touch #fps{display:none}
   body.touch canvas{touch-action:none}
   .keys .t{display:none} body.touch .keys .d{display:none} body.touch .keys .t{display:inline}
-  #hud{position:fixed;left:22px;bottom:18px;font:12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none}
-  #fps{position:fixed;right:22px;bottom:18px;font:11px ui-monospace,Menlo,Consolas,monospace;opacity:.6;pointer-events:none}
-  #dot{position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:rgba(255,255,255,.6);pointer-events:none;display:none}
   #homeTop{background:#7d5230!important;color:#fff!important;border-color:#7d5230!important}
+  /* everything you press while walking comes from walk-nav (shared by the houses), in this house's colours */
+  .wn{--panel:rgba(27,22,18,.78);--ink:#f4ead8;--muted:#cbbda5;--accent:#e8c98f;--rule:rgba(244,234,216,.24);--bg:#1b1612;--display:'Amiri',Georgia,serif;--body:system-ui,-apple-system,'Segoe UI',sans-serif}
+  #places{right:auto;flex-direction:column;align-items:flex-start;max-width:46vw} #veil{z-index:4}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri&family=IBM+Plex+Sans+Arabic&display=swap">
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"}}</script>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="dot"></div>
 <div id="places"><button id="homeTop" onclick="event.stopPropagation();location.href='index.html'">‹ Home · <span lang="ar" style="letter-spacing:0;font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif">الرئيسية</span></button><button id="menuBtn">Menu</button></div>
-<div id="stick"><div id="knob"></div></div>
-<div id="tip">Left thumb walks · drag to look · tap the floor to go there</div>
-<div id="hud"></div><div id="fps"></div>
 <div id="veil" class="loading">
   <h1>Bayt Safar</h1>
   <h1 class="ar" lang="ar" dir="rtl">بيت صفار</h1>
@@ -54,10 +44,10 @@
   <div class="sub ar" id="statusAr" lang="ar" dir="rtl">بيت بفناء داخلي على طراز وادي صفار · تصميم يوسف</div>
   <div id="go" style="display:none">
     <button id="walk">Walk the house</button><button id="tour" class="ghost">Play the tour</button><button id="planBtn" class="ghost">Master plan</button><button id="homeBtn" class="ghost" onclick="location.href='index.html'">‹ Back to Al Shuaib · <span lang="ar" style="letter-spacing:0;font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif">الرئيسية</span></button>
-    <div class="keys"><span class="d">W A S D or arrows to walk · click, then move the mouse to look (or drag) · Shift to hurry<br>T plays the tour, any walk key takes over · Esc releases the mouse · room names along the top jump you there</span><span class="t">Left thumb on the round pad to walk · drag anywhere to look<br>Tap the floor to walk to that spot · room names along the top jump you there</span></div>
+    <div class="keys"><span class="d">Click the floor to walk there · drag to look around · W A S D also walks<br>The plan jumps to any room · T plays the tour</span><span class="t">Tap the floor to walk there · drag to look around<br>The plan jumps to any room</span></div>
   </div>
 </div>
 <div id="plan"><canvas id="planCv"></canvas><button id="planBack">Back</button></div>
-<script type="module" src="./js/main.js"></script>
+<script type="module" src="./js/main.js?v=3"></script>
 </body>
 </html>

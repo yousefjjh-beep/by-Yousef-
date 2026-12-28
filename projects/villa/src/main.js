@@ -3,8 +3,8 @@ import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { makeCtx, L, SITE } from './lib.js';
 import { PIECES } from './pieces/index.js';
-import { createWalkNav } from '../walk-nav/walk-nav.js';
-import { VILLA } from '../nav/villa.js';
+import { createWalkNav } from '../walk-nav/walk-nav.js?v=4';
+import { VILLA } from '../nav/villa.js?v=4';
 
 const qs = new URLSearchParams(location.search);
 const SHOT = qs.get('shot');            // 'top' | 'eye' | 'cam' (headless screenshot modes)

@@ -57,4 +57,11 @@ export const VILLA = {
   },
   rooms: ROOMS,
   tour: ['Front court', 'Entrance', 'Living area', 'Hallway / mini kitchen', 'Family Dining', 'Main Kitchen', 'Guest Dining', 'Main Saloon', 'Family living', 'Bedroom 1 (master)', 'Basement Living Area', 'Pool court', 'Men Saloon', 'Sunken Patio'].map(by),
+  landings: [ // after a stair button: stair end x, y, z, then where to stand x, z and what to face
+    [13.88, -3.6, 4.88, 14.88, 4.88, 4.19],
+    [41.13, 0, 22.13, 41.63, 23.13, 1.57],
+    [23.88, 0, 4.38, 23.88, 4.38, 2.09],
+    [30.38, 4.2, 3.13, 30.63, 3.13, 2.88],
+    [41.13, 4.2, 22.13, 39.13, 23.13, 1.31],
+  ],
 };

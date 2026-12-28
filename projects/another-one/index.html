@@ -83,13 +83,16 @@
   #loading { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); font-size: 12px; padding: 6px 12px; border-radius: 999px; color: var(--ink-soft); }
   #loading.done { display: none; }
 
-  #joy { position: fixed; bottom: 112px; inset-inline-start: 24px; width: 124px; height: 124px; border-radius: 50%; display: none; touch-action: none; }
-  #joy .knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(217,184,138,0.85); }
-  body.walk.touch #joy { display: block; }
-  #crosshair { position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255,255,255,0.55); display: none; pointer-events: none; }
-  body.walk #crosshair { display: block; }
+  /* walking: everything you press comes from walk-nav (shared by the houses on the site), in this house's colours */
+  .wn { --panel: rgba(22,23,27,.8); --ink: #f1ede6; --muted: #b5ada1; --accent: #d9b88a; --rule: rgba(255,255,255,.16); --bg: #141518; --display: 'IBM Plex Sans Arabic', system-ui, sans-serif; --body: 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+  #tools, .panel, #compare { z-index: 4; }
+  #btn-exit { display: none; }
+  body.walk #btn-exit { display: block; }
+  body.walk #title, body.walk #bottom, body.walk #hint, body.walk #labels, body.walk #btn-lang, body.walk #row-labels, body.wn-planopen #tools, body.wn-planopen .panel, body.wn-planopen #compare { display: none; }
+  body.walk #tools { left: 12px; right: auto; top: 12px; max-width: calc(100vw - 300px); justify-content: flex-start; }
+  body.walk .panel, body.walk #compare { left: 12px; right: auto; }
 
-  body.noui #title, body.noui #tools, body.noui #bottom, body.noui .panel, body.noui #compare, body.noui #hint, body.noui #loading, body.noui #joy, body.noui #crosshair { display: none !important; }
+  body.noui #title, body.noui #tools, body.noui #bottom, body.noui .panel, body.noui #compare, body.noui #hint, body.noui #loading, body.noui .wn { display: none !important; }
   @media (max-width: 700px) {
     #title { top: 10px; inset-inline-start: 10px; padding: 8px 12px; }
     #title h1 { font-size: 14px; }
@@ -103,17 +106,19 @@
     .seg button { padding: 7px 10px; font-size: 12px; }
     #floors button { padding: 5px 9px; font-size: 11px; }
     #hint { bottom: 104px; }
-    #joy { bottom: 104px; }
+    body.walk #btn-compare { display: none; }
+    body.walk #tools { top: 66px; right: 12px; max-width: none; }
+    body.walk .panel { left: 10px; right: 10px; bottom: 134px; }
   }
 </style>
 </head>
 <body>
 <div id="scene"></div>
 <div id="labels"></div>
-<div id="crosshair"></div>
 
 <div id="title" class="glass"><h1 id="t-name"></h1><p id="t-sub"></p></div>
 <div id="tools">
+  <button id="btn-exit" class="glass pill"></button>
   <button id="btn-model" class="glass pill"></button>
   <button id="btn-room" class="glass pill"></button>
   <button id="btn-compare" class="glass pill"></button>
@@ -133,7 +138,7 @@
   </div>
   <label class="toggle"><span data-t="furniture"></span><input id="tg-furn" type="checkbox" checked></label>
   <label class="toggle"><span data-t="walls"></span><input id="tg-walls" type="checkbox" checked></label>
-  <label class="toggle"><span data-t="labels"></span><input id="tg-labels" type="checkbox" checked></label>
+  <label id="row-labels" class="toggle"><span data-t="labels"></span><input id="tg-labels" type="checkbox" checked></label>
 </div>
 
 <div id="panel-room" class="panel glass">
@@ -150,7 +155,6 @@
 
 <div id="compare" class="glass"><div class="img"></div><div class="cap"></div></div>
 <div id="hint" class="glass"></div>
-<div id="joy" class="glass"><div class="knob"></div></div>
 
 <div id="bottom">
   <div id="floors" class="seg glass"></div>
@@ -175,6 +179,9 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createWalkNav } from '../villa/walk-nav/walk-nav.js?v=4';
+import { makeStep } from '../villa/walk-nav/walk-body.js?v=4';
+import { HOUSE } from './nav/another-one.js?v=4';
 
 const P = window.PLAN;
 const H = P.ceiling, FT = P.floorToFloor, T = P.wallT;
@@ -190,8 +197,7 @@ const I18N = {
     compareOn: 'إخفاء المخطط', compareOff: 'المخطط الأصلي', cap: 'المخطط الأصلي', model: 'النموذج', room: 'إضاءة الغرفة',
     hintAerial: 'اسحب للدوران · مرّر للتكبير · اضغط على اسم غرفة للانتقال إليها',
     hintPlan: 'اسحب للتحريك · مرّر للتكبير · اضغط على اسم غرفة',
-    hintWalk: 'W A S D أو الأسهم للمشي · اسحب للنظر · Shift للجري · اضغط اسم غرفة للانتقال',
-    hintWalkTouch: 'العصا للمشي · اسحب الشاشة للنظر · اضغط اسم غرفة للانتقال',
+    exit: 'خروج من التجوّل', no3d: 'ما قدر هذا الجهاز يفتح البيت ثلاثي الأبعاد',
     modelTitle: 'النموذج', time: 'وقت اليوم', warmth: 'دفء الإضاءة', furniture: 'الأثاث', walls: 'الجدران', labels: 'أسماء الغرف',
     roomTitle: 'إضاءة الغرفة', bright: 'ساطع', brightD: 'كل الأضواء', focus: 'تركيز', focusD: 'ضوء على قطعة واحدة',
     cinema: 'سينما', cinemaD: 'خافت مع الشاشة', off: 'إطفاء', offD: 'كل أضواء الغرفة',
@@ -203,8 +209,7 @@ const I18N = {
     compareOn: 'Hide plan', compareOff: 'Original plan', cap: 'Original plan', model: 'Model', room: 'Room lighting',
     hintAerial: 'Drag to orbit · scroll to zoom · click a room name to fly there',
     hintPlan: 'Drag to pan · scroll to zoom · click a room name',
-    hintWalk: 'W A S D or arrows to walk · drag to look · Shift to run · click a room name to go there',
-    hintWalkTouch: 'Stick to walk · drag the screen to look · tap a room name to go there',
+    exit: 'Leave the walk', no3d: 'This device could not open the 3D house',
     modelTitle: 'Model', time: 'Time of day', warmth: 'Light warmth', furniture: 'Furniture', walls: 'Walls', labels: 'Room names',
     roomTitle: 'Room lighting', bright: 'Bright', brightD: 'All lights on', focus: 'Focus', focusD: 'One pool of light',
     cinema: 'Cinema', cinemaD: 'Dim, screen glow', off: 'Lights off', offD: 'Every light in the room',
@@ -232,11 +237,16 @@ if (params.get('ui') === '0') document.body.classList.add('noui');
 
 /* ═════════════ renderer / scene ═════════════ */
 const host = document.getElementById('scene');
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); }
+catch (e) { document.getElementById('loading').textContent = L().no3d; throw e; }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, TOUCH ? 1.5 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // the house stands still: shadows are redrawn only when something changes
+let nav = null;
+const changed = () => { renderer.shadowMap.needsUpdate = true; nav?.redraw(); };
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -841,7 +851,7 @@ for (const [roomId, spec] of Object.entries(window.FURNITURE || {})) {
       obj.position.set(t.x(it.at[0]), it.y || 0, t.z(it.at[1]));
       obj.rotation.y = THREE.MathUtils.degToRad(it.rot || 0);
       obj.name = it.id || name;
-      g.add(obj);
+      g.add(obj); changed();
     };
     if (kind === 'prim') { place(prim(name, it)); tally.built.add(name); }
     else { tally.cc0.add(name); loadJobs.push(loadModel(name).then(place).catch(e => console.warn('model failed', name, e))); }
@@ -889,6 +899,7 @@ function applyLighting() {
   applyRoomLights();
 }
 function applyRoomLights() {
+  changed();
   for (const e of lights) {
     const pr = PRESET[state.presets[e.roomId] || 'normal'];
     const mult = e.role === 'ambient' ? pr.ambient : (pr[e.type] ?? pr.accent);
@@ -954,10 +965,7 @@ function flyToRoom(id, instant) {
     const z = Math.min(ctlP.maxZoom, Math.max(1, Math.min(viewH / (size * 2.2), viewH * aspect / (size * 2.2))));
     startFlight(ortho, ctlP, new THREE.Vector3(c.x, 60, c.z), new THREE.Vector3(c.x, 0, c.z), z);
   } else if (state.view === 'walk') {
-    const f = meta.focus || meta.centre;
-    // stand a step back from the room's focus point, looking at it
-    const sx = (b.x0 + b.x1) / 2, sz = (b.z0 + b.z1) / 2;
-    walk.glide = { t0: performance.now(), from: new THREE.Vector3(walk.x, walk.feet, walk.z), to: new THREE.Vector3(sx, meta.floor.elev, sz), look: f };
+    const r = HOUSE.rooms.find(q => q.id === id); if (r) nav.toRoom(r);
   } else {
     if (state.floor !== meta.floor.id) setFloor(meta.floor.id);
     const d = size * 1.05 + 2;
@@ -981,102 +989,39 @@ function stepFlight(now) {
 }
 
 /* ═════════════ walk-through ═════════════ */
-const walk = { x: 0, z: 0, feet: 0, yaw: 0, pitch: -0.05, glide: null };
-const keys = {};
-const joy = { x: 0, y: 0, id: null };
-const rayH = new THREE.Raycaster(), rayV = new THREE.Raycaster();
-const vTmp = new THREE.Vector3(), dTmp = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
-function blocked(dx, dz) {
-  const len = Math.hypot(dx, dz); if (len < 1e-6) return false;
-  dTmp.set(dx / len, 0, dz / len);
-  for (const hgt of [0.4, 1.45]) {
-    vTmp.set(walk.x, walk.feet + hgt, walk.z);
-    rayH.set(vTmp, dTmp); rayH.far = len + 0.25;
-    if (rayH.intersectObjects(COLL, false).length) return true;
-  }
+const player = { pos: new THREE.Vector3(HOUSE.start.x, 0, HOUSE.start.z), yaw: HOUSE.start.yaw, pitch: 0, vy: 0, eye: EYE };
+const boxOf = m => new THREE.Box3().setFromObject(m);
+scene.updateMatrixWorld(true);
+const solids = COLL.map(boxOf), tops = WALK.filter(m => m !== site).map(boxOf), R = 0.2;
+function blocked(x, z, y) {
+  for (const b of solids) if (b.max.y > y + 0.4 && b.min.y < y + 1.7 && x + R > b.min.x && x - R < b.max.x && z + R > b.min.z && z - R < b.max.z) return true;
   return false;
 }
-function groundAt(x, z, fromY) {
-  vTmp.set(x, fromY, z); rayV.set(vTmp, down); rayV.far = 8;
-  const hit = rayV.intersectObjects(WALK, false)[0];
-  return hit ? hit.point.y : null;
+function ground(x, z, y) {   // the highest surface within a step of the feet (8 cm of slack closes the seam where the upper stair meets the annex)
+  let g = -0.07;
+  for (const b of tops) if (b.max.y <= y + 0.55 && b.max.y > g && x >= b.min.x - 0.08 && x <= b.max.x + 0.08 && z >= b.min.z - 0.08 && z <= b.max.z + 0.08) g = b.max.y;
+  return g;
+}
+function lowHead() {   // the way to the stair runs under its own half landing: duck there
+  const { x, y, z } = player.pos;
+  return tops.some(b => b.min.y > y + 1.2 && b.min.y < y + 1.75 && x > b.min.x - 0.25 && x < b.max.x + 0.25 && z > b.min.z - 0.25 && z < b.max.z + 0.25);
+}
+const feet = makeStep(player, { blocked, ground });
+function step(dt, f, s) {   // walls stop you, and so does the furniture
+  const { x, z } = player.pos, on = (a) => a >= 0 && nav.map.furn[a], here = () => nav.map.nearest(player.pos.x, player.pos.y, player.pos.z, { r: 0.2, tidy: false }), was = on(here());
+  feet(dt, f, s);
+  if ((f || s) && !was && on(here())) {   // slide along its edge, or stop
+    const p = player.pos, nx = p.x, nz = p.z;
+    p.z = z; if (on(here())) { p.x = x; p.z = nz; if (on(here())) p.z = z; }
+  }
 }
 function startWalk() {
-  const id = state.room && roomMeta[state.room] ? state.room : null;
-  if (id) {
-    const m = roomMeta[id], b = m.bounds;
-    walk.x = (b.x0 + b.x1) / 2; walk.z = (b.z0 + b.z1) / 2; walk.feet = m.floor.elev;
-    const f = m.focus || m.centre; walk.yaw = Math.atan2(-(f.x - walk.x), -(f.z - walk.z)) || 0;
-  } else {
-    // just inside the main entrance, looking into the hall
-    const g = P.floors[0], t = tf(g);
-    walk.x = t.x(288); walk.z = t.z(712); walk.feet = 0; walk.yaw = Math.PI / 2;   // facing west, into the house
-  }
-  walk.pitch = -0.05;
-  persp.fov = 70; persp.updateProjectionMatrix();
+  const r = HOUSE.rooms.find(q => q.id === state.room);
+  if (r) nav.place(nav.map.nearest(r.x, HOUSE.levels.find(l => l.id === r.level).y, r.z, { r: 1, tidy: false }), r.yaw);
+  else { player.pos.set(HOUSE.start.x, 0, HOUSE.start.z); player.yaw = HOUSE.start.yaw; player.pitch = 0; }
+  nav.active(true); nav.start();
 }
-function stepWalk(dt, now) {
-  if (walk.glide) {
-    const gl = walk.glide, k = Math.min(1, (now - gl.t0) / 1100), e = ease(k);
-    walk.x = gl.from.x + (gl.to.x - gl.from.x) * e;
-    walk.z = gl.from.z + (gl.to.z - gl.from.z) * e;
-    walk.feet = gl.from.y + (gl.to.y - gl.from.y) * e;
-    const ty = Math.atan2(-(gl.look.x - gl.to.x), -(gl.look.z - gl.to.z));
-    if (isFinite(ty)) { let dy = ty - walk.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); walk.yaw += dy * Math.min(1, dt * 5); }
-    if (k >= 1) walk.glide = null;
-  } else {
-    const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy.y;
-    const side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + joy.x;
-    const speed = (keys.ShiftLeft || keys.ShiftRight ? 3.2 : 1.5) * dt;
-    let mx = (-Math.sin(walk.yaw) * fwd + Math.cos(walk.yaw) * side), mz = (-Math.cos(walk.yaw) * fwd - Math.sin(walk.yaw) * side);
-    const ml = Math.hypot(mx, mz);
-    if (ml > 1) { mx /= ml; mz /= ml; }
-    mx *= speed; mz *= speed;
-    if (mx && !blocked(mx, 0)) walk.x += mx;
-    if (mz && !blocked(0, mz)) walk.z += mz;
-    const gy = groundAt(walk.x, walk.z, walk.feet + 0.6);
-    if (gy !== null) walk.feet += (gy - walk.feet) * Math.min(1, dt * 14);
-  }
-  persp.position.set(walk.x, walk.feet + EYE, walk.z);
-  persp.rotation.set(walk.pitch, walk.yaw, 0, 'YXZ');
-}
-function walkFloorId() { return walk.feet > 5.2 ? 'r' : walk.feet > 1.9 ? 'f' : 'g'; }
-
-addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  keys[e.code] = true;
-  if (state.view === 'walk' && e.code.startsWith('Arrow')) e.preventDefault();
-});
-addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-let look = null;
-renderer.domElement.addEventListener('pointerdown', e => {
-  if (state.view !== 'walk') return;
-  look = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  renderer.domElement.setPointerCapture(e.pointerId);
-});
-renderer.domElement.addEventListener('pointermove', e => {
-  if (!look || e.pointerId !== look.id) return;
-  const k = TOUCH ? 0.006 : 0.0045;
-  walk.yaw -= (e.clientX - look.x) * k;
-  walk.pitch = Math.max(-1.3, Math.min(1.2, walk.pitch - (e.clientY - look.y) * k));
-  look.x = e.clientX; look.y = e.clientY;
-});
-const endLook = e => { if (look && e.pointerId === look.id) look = null; };
-renderer.domElement.addEventListener('pointerup', endLook);
-renderer.domElement.addEventListener('pointercancel', endLook);
-const joyEl = document.getElementById('joy'), knob = joyEl.querySelector('.knob');
-joyEl.addEventListener('pointerdown', e => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); e.stopPropagation(); });
-joyEl.addEventListener('pointermove', e => { if (e.pointerId === joy.id) moveJoy(e); });
-const endJoy = e => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; } };
-joyEl.addEventListener('pointerup', endJoy); joyEl.addEventListener('pointercancel', endJoy);
-function moveJoy(e) {
-  const r = joyEl.getBoundingClientRect(), R = r.width / 2;
-  let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
-  const l = Math.hypot(dx, dy); if (l > R * 0.7) { dx *= R * 0.7 / l; dy *= R * 0.7 / l; }
-  joy.x = dx / (R * 0.7); joy.y = dy / (R * 0.7);
-  knob.style.transform = `translate(${dx}px, ${dy}px)`;
-}
+function walkFloorId() { return player.pos.y > 5.2 ? 'r' : player.pos.y > 1.9 ? 'f' : 'g'; }
 
 /* ═════════════ state / UI ═════════════ */
 const ORDER = P.floors.map(f => f.id);
@@ -1099,6 +1044,7 @@ function applyVisibility() {
     r.el.classList.toggle('sel', r.room.id === state.room);
   }
   document.body.classList.toggle('nolabels', !state.labels);
+  changed();
 }
 function setFloor(id) { state.floor = id; applyVisibility(); renderUI(); }
 function setView(v) {
@@ -1110,7 +1056,7 @@ function setView(v) {
   ctlP.enabled = v === 'plan';
   flight = null;
   if (v === 'walk') startWalk();
-  else if (prev === 'walk') { persp.fov = 38; persp.updateProjectionMatrix(); }
+  else if (prev === 'walk') { nav.active(false); persp.fov = 38; persp.updateProjectionMatrix(); }
   applyVisibility();
   applyLighting();
   if (v === 'plan') resetPlan(); else if (v === 'aerial') resetAerial();
@@ -1135,6 +1081,8 @@ function activeCamera() { return state.view === 'plan' ? ortho : persp; }
 const roomName = id => { const r = roomMeta[id]?.room; return r?.n ? r.n[state.lang === 'ar' ? 0 : 1] : id; };
 function renderUI() {
   const t = L();
+  nav.setLang(state.lang);
+  document.getElementById('btn-exit').textContent = '‹ ' + t.exit;
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   document.getElementById('t-name').textContent = P.name;
@@ -1204,12 +1152,13 @@ function renderUI() {
 let hintTimer;
 function flashHint() {
   const h = document.getElementById('hint'), t = L();
-  h.textContent = state.view === 'plan' ? t.hintPlan : state.view === 'walk' ? (TOUCH ? t.hintWalkTouch : t.hintWalk) : t.hintAerial;
+  h.textContent = state.view === 'plan' ? t.hintPlan : t.hintAerial;
   h.classList.add('show'); clearTimeout(hintTimer);
-  hintTimer = setTimeout(() => h.classList.remove('show'), state.view === 'walk' ? 6000 : 3500);
+  hintTimer = setTimeout(() => h.classList.remove('show'), 3500);
 }
 
 document.querySelectorAll('#views button').forEach(b => b.onclick = () => setView(b.dataset.view));
+document.getElementById('btn-exit').onclick = () => setView('aerial');
 document.getElementById('btn-lang').onclick = () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; renderUI(); };
 document.getElementById('btn-compare').onclick = () => { state.compare = !state.compare; renderUI(); };
 document.getElementById('btn-model').onclick = () => { state.panel = state.panel === 'model' ? null : 'model'; renderUI(); };
@@ -1228,10 +1177,16 @@ addEventListener('resize', () => {
   labelRenderer.setSize(innerWidth, innerHeight);
   persp.aspect = innerWidth / innerHeight; persp.updateProjectionMatrix();
   fitOrtho();
-  renderUI();
+  renderUI(); changed();
 });
 
 /* ═════════════ start ═════════════ */
+const { rooms: walkRooms, start: _s, map: mapUrl, ...house } = HOUSE;
+nav = createWalkNav({ THREE, scene, camera: persp, canvas: renderer.domElement, player, step, fov: 70, ...house, rooms: walkRooms, map: await fetch(mapUrl).then(r => r.json()),
+  onLang: l => { state.lang = l; renderUI(); } });
+nav.active(false); persp.fov = 38; persp.updateProjectionMatrix(); persp.rotation.order = 'YXZ';
+window.__nav = nav;
+window.__walk = { THREE, scene, renderer, camera: persp, player, blocked, ground, step, solids, setView, setFloor, state, draw: () => renderer.render(scene, persp) };
 if (params.get('preset') && state.room) state.presets[state.room] = params.get('preset');
 setView(state.view);
 if (params.get('floor')) setFloor(params.get('floor'));
@@ -1244,23 +1199,25 @@ function onReady() {
     const [x, y, z, tx, ty, tz] = params.get('cam').split(',').map(Number);
     flight = null; persp.position.set(x, y, z); ctlA.target.set(tx, ty, tz); ctlA.update();
   }
-  if (params.get('look')) { const [yaw, pitch] = params.get('look').split(',').map(Number); walk.yaw = yaw; walk.pitch = pitch; }
+  if (params.get('look')) { const [yaw, pitch] = params.get('look').split(',').map(Number); player.yaw = yaw; player.pitch = pitch; }
   applyVisibility();
 }
 
-let last = performance.now(), labelTick = 0;
+let last = performance.now(), floorNow = '', slow = 0, ratio = renderer.getPixelRatio();
 renderer.setAnimationLoop(now => {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const gap = now - last, dt = Math.min(0.05, gap / 1000); last = now;
   if (state.view === 'walk') {
-    stepWalk(dt, now);
-    if (++labelTick % 20 === 0) applyVisibility();   // follow floor changes on the stairs
+    player.eye += ((lowHead() ? 1.3 : EYE) - player.eye) * Math.min(1, dt * 6);
+    if (!nav.update(dt)) { slow = 0; return; }   // nothing moved: keep the last picture
+    if (walkFloorId() !== floorNow) { floorNow = walkFloorId(); if (state.compare) renderUI(); }
+    if (gap < 400) { slow = slow * 0.95 + gap * 0.05; if (slow > 36 && ratio > 0.9) { ratio = Math.max(0.85, ratio * 0.85); renderer.setPixelRatio(ratio); slow = 0; } }   // can't keep up: softer, but smooth
   } else {
     stepFlight(now);
     (state.view === 'plan' ? ctlP : ctlA).update();
   }
   const cam = activeCamera();
   renderer.render(scene, cam);
-  labelRenderer.render(scene, cam);
+  if (state.view !== 'walk') labelRenderer.render(scene, cam);
 });
 </script>
 </body>

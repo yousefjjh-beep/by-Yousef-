@@ -2,7 +2,7 @@
 // Data comes from tools/build-map (one JSON per house). No dependencies.
 export class WalkMap {
   constructor(data, levels) {
-    this.C = data.cell; this.x0 = data.x0; this.z0 = data.z0 || 0; this.levels = levels; // levels: [{ id, y }]
+    this.C = data.cell; this.x0 = data.x0; this.z0 = data.z0 || 0; this.levels = levels; // levels: [{ id, y, band }], band = how far from y still counts as that floor
     let n = 0; for (const r of data.runs) n += r[2];
     this.n = n; this.I = new Int16Array(n); this.K = new Int16Array(n); this.Y = new Float32Array(n); this.comp = new Uint8Array(n); this.room = new Int16Array(n); this.furn = new Uint8Array(n); this.clear = new Uint8Array(n);
     this.cells = new Map(); let a = 0;
@@ -26,14 +26,14 @@ export class WalkMap {
     for (let h = 0; h < q.length; h++) { const a = q[h]; this.around(a, nb); for (const b of nb) if (!this.clear[b]) { this.clear[b] = Math.min(250, this.clear[a] + 1); q.push(b); } }
   }
   levelAt(y) { let best = 0, d = 1e9; this.levels.forEach((l, j) => { const e = Math.abs(l.y - y); if (e < d) { d = e; best = j; } }); return best; }
-  onLevel(y) { const j = this.levelAt(y); return Math.abs(this.levels[j].y - y) < 0.3 ? j : -1; }
+  onLevel(y) { const j = this.levelAt(y); return Math.abs(this.levels[j].y - y) < (this.levels[j].band || 0.3) ? j : -1; }
   findStairs() { // every stair or ramp that joins two floors, with a standing spot at each end
     this.stairs = []; const seen = new Uint8Array(this.n), nb = [];
     for (let s = 0; s < this.n; s++) {
       if (seen[s] || this.onLevel(this.Y[s]) >= 0) continue; const st = [s]; seen[s] = 1; const ends = new Map(); let count = 0;
       while (st.length) { const a = st.pop(); count++; for (const b of this.around(a, nb)) { const l = this.onLevel(this.Y[b]); if (l < 0) { if (!seen[b]) { seen[b] = 1; st.push(b); } } else { if (!ends.has(l)) ends.set(l, []); ends.get(l).push(b); } } }
       if (ends.size > 1 && count > 12) { const e = []; for (const [l, list] of ends) { // the roomiest spot about a metre past the last step
-          let best = list[0], bs = -1; for (const a of list) for (const b of this.within(a, 1.1)) { if (Math.abs(this.Y[b] - this.levels[l].y) > 0.1 || this.furn[b]) continue; const sc = Math.min(3, this.clear[b]) + 1.5 * Math.hypot(this.x(b) - this.x(a), this.z(b) - this.z(a)); if (sc > bs) { bs = sc; best = b; } }
+          let best = list[0], bs = -1; for (const a of list) for (const b of this.within(a, 1.1)) { if (Math.abs(this.Y[b] - (this.levels[l].band ? this.Y[a] : this.levels[l].y)) > 0.1 || this.furn[b]) continue; const sc = Math.min(3, this.clear[b]) + 1.5 * Math.hypot(this.x(b) - this.x(a), this.z(b) - this.z(a)); if (sc > bs) { bs = sc; best = b; } }
           e.push({ level: l, node: best, foot: list[list.length >> 1] }); } this.stairs.push(e); }
     }
   }

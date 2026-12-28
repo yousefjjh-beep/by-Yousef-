@@ -1,7 +1,7 @@
 // walk-nav.js: one way to move through every house on the site.
 // Tap or click a spot and glide there, drag to look, a plan to jump from, stairs as buttons, a tour that can be taken over at any moment.
 // Each house gives it a camera, a scene, a walk map, plan pictures, room names and its own keyboard step.
-import { WalkMap } from './walk-map.js';
+import { WalkMap } from './walk-map.js?v=4';
 
 const TXT = {
   en: { plan: 'Plan', tour: 'Tour', stop: 'Pause', go: 'Continue', end: 'End tour', next: 'Next', help: 'How to move', close: 'Close', up: 'Up to', down: 'Down to', tapPlan: 'Tap a room, or any spot on the plan', you: 'You are here', walk: 'Hold to walk', lang: 'ع',
@@ -18,7 +18,7 @@ const CSS = `
 .wn{--p:var(--panel,rgba(27,25,22,.84));--i:var(--ink,#f3ede3);--m:var(--muted,#c4b8a6);--a:var(--accent,#d9a46c);--r:var(--rule,rgba(243,237,227,.18));--d:var(--display,Georgia,serif);--b:var(--body,system-ui,sans-serif);--ar:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;position:fixed;inset:0;z-index:3;pointer-events:none;color:var(--i);font:14px/1.4 var(--b);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .wn *{box-sizing:border-box}.wn [hidden]{display:none!important}
 .wn[lang=ar]{font-family:var(--ar)}.wn[lang=ar] .wn-t{font-family:var(--ar);letter-spacing:0}
-.wn button{pointer-events:auto;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--r);background:var(--p);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.wn button{margin:0;padding:0;letter-spacing:normal;text-transform:none;pointer-events:auto;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:1px solid var(--r);background:var(--p);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .wn button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .wn-t{font-family:var(--d);letter-spacing:.03em}
 .wn-top{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:8px;direction:ltr}
@@ -37,11 +37,11 @@ const CSS = `
 .wn-hint em::before{content:'';position:absolute;left:50%;top:5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:2px solid var(--a);animation:wn-drag 1.8s ease-in-out infinite}.wn-hint.tap em::before{animation:wn-tap 1.4s ease-out infinite}
 @keyframes wn-drag{0%,100%{transform:translateX(-34px)}50%{transform:translateX(34px)}}@keyframes wn-tap{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .wn-tourbar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;align-items:center;background:var(--p);border:1px solid var(--r);border-radius:26px;padding:3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.wn-tourbar button{border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;white-space:nowrap}.wn-tourbar button:first-child{color:var(--a)}.wn-tourbar span{font-variant-numeric:tabular-nums;color:var(--m);min-width:44px;text-align:center;direction:ltr}
+.wn-tourbar button{border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;min-width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;white-space:nowrap}.wn-tourbar button:first-child{color:var(--a)}.wn-tourbar span{font-variant-numeric:tabular-nums;color:var(--m);min-width:44px;text-align:center;direction:ltr;white-space:nowrap}
 .wn-veil{position:absolute;inset:0;background:var(--bg,#1b1916);opacity:0;transition:opacity .24s}
-.wn-sheet{position:absolute;inset:0;background:var(--bg,#1b1916);pointer-events:auto;display:grid;grid-template-rows:auto minmax(0,1fr);transition:opacity .28s}.wn-sheet.off{opacity:0;pointer-events:none}
+.wn-sheet{position:absolute;inset:0;background:var(--bg,#1b1916);pointer-events:auto;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);transition:opacity .28s}.wn-sheet.off{opacity:0;pointer-events:none}
 .wn-head{display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px))}
-.wn-fl{display:flex;flex:1;gap:6px;overflow-x:auto}.wn-fl button{height:44px;border-radius:22px;padding:0 16px;white-space:nowrap;flex:none}.wn-fl button[aria-pressed=true]{background:var(--a);color:#1b1916;border-color:var(--a)}
+.wn-fl{display:flex;flex:1;min-width:0;scrollbar-width:none;gap:6px;overflow-x:auto}.wn-fl button{height:44px;border-radius:22px;padding:0 16px;white-space:nowrap;flex:none}.wn-fl button[aria-pressed=true]{background:var(--a);color:#1b1916;border-color:var(--a)}
 .wn-head>button{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
 .wn-body{display:grid;min-height:0;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
 .wn-stage{display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;padding:0 12px 6px;overflow:hidden}
@@ -59,8 +59,8 @@ const CSS = `
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createWalkNav(o) {
-  const { THREE, scene, camera: cam, canvas: el, player, step, levels, rooms, plans, tour: stops = [], seeThrough = 0.5 } = o;
-  const map = new WalkMap(o.map, levels), calm = matchMedia('(prefers-reduced-motion:reduce)'); const FOV = cam.fov;
+  const { THREE, scene, camera: cam, canvas: el, player, step, levels, rooms, plans, tour: stops = [], film = null, onLang = null, seeThrough = 0.5, landings = [] } = o; let off = false; // film: { len, cam(u) } = the house's own filmed tour, in place of stops
+  const map = new WalkMap(o.map, levels), calm = matchMedia('(prefers-reduced-motion:reduce)'); const FOV = o.fov || cam.fov;
   let lang = 'en'; try { lang = localStorage.getItem('walk-lang') || ''; } catch (e) {} if (!TXT[lang]) lang = /^ar/i.test(navigator.language || '') ? 'ar' : 'en';
   const N = (x) => (x && (x[lang] || x.en)) || '', T = () => TXT[lang];
 
@@ -136,9 +136,9 @@ export function createWalkNav(o) {
   const pts = new Map(); let down = null, pinch = 0; const fov = () => cam.fov * Math.PI / 180; const locked = () => document.pointerLockElement === el;
   el.style.touchAction = 'none'; el.addEventListener('contextmenu', (e) => e.preventDefault());
   const turn = (dx, dy, k) => { player.yaw += dx * k; player.pitch = clamp(player.pitch + dy * k, -1.35, 1.35); dirty = true; if (trip) trip.steer = false; };
-  el.addEventListener('pointerdown', (e) => { if (planOpen || locked()) return; $('.wn-help').hidden = true; if (e.pointerType === 'touch') setTouch(); if (e.button > 0) return; el.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); spinY = spinP = 0;
+  el.addEventListener('pointerdown', (e) => { if (off || planOpen || locked()) return; $('.wn-help').hidden = true; if (e.pointerType === 'touch') setTouch(); if (e.button > 0) return; el.setPointerCapture?.(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); spinY = spinP = 0;
     if (pts.size === 1) down = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), far: false, lt: performance.now() }; else { if (down) down.far = true; const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y) * cam.fov; } });
-  el.addEventListener('pointermove', (e) => {
+  el.addEventListener('pointermove', (e) => { if (off) return;
     if (locked()) { player.yaw -= e.movementX * 0.0024; player.pitch = clamp(player.pitch - e.movementY * 0.0024, -1.35, 1.35); if (trip) trip.steer = false; dirty = true; return; }
     const p = pts.get(e.pointerId); if (!p) { if (e.pointerType === 'mouse' && !planOpen) hoverAt = [e.clientX, e.clientY]; return; }
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -147,10 +147,10 @@ export function createWalkNav(o) {
     if (down.far) { const k = 2 * Math.tan(fov() / 2) / innerHeight * (e.pointerType === 'mouse' ? 1.15 : 1.35), now = performance.now(), s = Math.max(8, now - down.lt) / 1000; down.lt = now; turn(dx, dy, k); spinY = spinY * 0.6 + (dx * k / s) * 0.4; spinP = spinP * 0.6 + (dy * k / s) * 0.4; learn('look', Math.abs(dx) + Math.abs(dy)); } });
   const lift = (e) => { if (!pts.delete(e.pointerId)) return; if (!down || down.id !== e.pointerId) return; const d = down; down = null; const now = performance.now(); if (now - d.lt > 90 || !d.far) spinY = spinP = 0; if (e.type === 'pointerup' && !d.far && now - d.t < 450) goTo(aim(e.clientX, e.clientY)); };
   el.addEventListener('pointerup', lift); el.addEventListener('pointercancel', lift); el.addEventListener('pointerleave', () => { hoverAt = null; hover.visible = false; dirty = true; });
-  el.addEventListener('dblclick', (e) => { if (ui.classList.contains('touch')) return; stop(); try { const p = el.requestPointerLock?.(); p?.catch?.(() => {}); } catch (x) {} });
-  el.addEventListener('wheel', (e) => { e.preventDefault(); if (planOpen) return; if (tour) pause(); stop(); wheel = clamp(wheel - Math.sign(e.deltaY) * Math.min(1, Math.abs(e.deltaY) / 100), -3, 3); learn('walk'); }, { passive: false });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { /* first in line, so Esc closes what is open here before the site around it reacts */ if (planOpen) { showPlan(false); e.preventDefault(); } else if (!$('.wn-help').hidden) { $('.wn-help').hidden = true; e.preventDefault(); } else if (tour) { endTour(); e.preventDefault(); } } }, true);
-  addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return;
+  el.addEventListener('dblclick', (e) => { if (off || ui.classList.contains('touch')) return; stop(); try { const p = el.requestPointerLock?.(); p?.catch?.(() => {}); } catch (x) {} });
+  el.addEventListener('wheel', (e) => { if (off) return; e.preventDefault(); if (planOpen) return; if (tour) pause(); stop(); wheel = clamp(wheel - Math.sign(e.deltaY) * Math.min(1, Math.abs(e.deltaY) / 100), -3, 3); learn('walk'); }, { passive: false });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !off) { /* first in line, so Esc closes what is open here before the site around it reacts */ if (planOpen) { showPlan(false); e.preventDefault(); } else if (!$('.wn-help').hidden) { $('.wn-help').hidden = true; e.preventDefault(); } else if (tour) { endTour(); e.preventDefault(); } } }, true);
+  addEventListener('keydown', (e) => { if (off || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName || '')) return;
     if (e.code === 'KeyP') return showPlan(!planOpen); if (planOpen) return; if (e.code === 'KeyT') return tour ? (tour.on ? pause() : resume()) : startTour(); keys[e.code] = true; if (/^(Key[WASD]|Arrow)/.test(e.code)) { if (/^Arrow/.test(e.code)) e.preventDefault(); if (tour) pause(); if (!/ArrowLeft|ArrowRight/.test(e.code)) learn('walk'); } });
   addEventListener('keyup', (e) => { keys[e.code] = false; }); addEventListener('blur', () => { for (const k in keys) keys[k] = false; drive.id = null; drive.x = drive.y = 0; });
   // the walk button: hold it to walk, slide to steer
@@ -165,17 +165,19 @@ export function createWalkNav(o) {
   function learn(what, px = 999) { if (what === 'look') { dragged += px; if (dragged < 60 || looked) return; looked = true; if (hintStep === 'look') showHint(walked ? null : 'walk'); } else { if (walked) return; walked = true; if (hintStep) showHint(null); try { localStorage.setItem('walk-known', '1'); } catch (e) {} } }
 
   // ---------------------------------------------------------------- where am I, stairs nearby
+  // where a stair button leaves you: past the stair, facing the open side. landings: [stair end x, y, z, stand x, z, yaw]
+  const land = (e) => { const l = landings.find((q) => Math.hypot(q[0] - map.x(e.node), q[2] - map.z(e.node)) < 0.6 && Math.abs(q[1] - map.Y[e.node]) < 0.5), a = l ? map.nearest(l[3], l[1], l[4], { r: 0.6, tidy: false }) : -1; return a >= 0 && map.comp[a] === map.comp[e.node] ? { node: a, yaw: l[5] } : { node: e.node, yaw: map.openYaw(e.node) }; };
   const roomAt = (a) => { const j = map.room[a]; return j >= 0 ? rooms[j] : null; };
   function locate(force) {
     const a = nodeHere(); if (a < 0) return; if (a === here && !force) return; here = a; const r = roomAt(a), lv = map.levelAt(map.Y[a]);
     if (r !== roomNow || force || lv !== locate.lv) { roomNow = r; locate.lv = lv; $('.wn-where b').textContent = r ? N(r.name) : N(levels[lv].name); $('.wn-where small').textContent = r ? N(levels[lv].name) : ''; }
-    const on = map.onLevel(map.Y[a]); const found = []; if (on >= 0 && !tour) for (const s of map.stairs) { const e = s.find((q) => q.level === on); if (!e || map.comp[e.node] !== map.comp[a]) continue; const d = Math.hypot(map.x(e.foot) - map.x(a), map.z(e.foot) - map.z(a)); if (d < 4.2 && map.straight(a, e.foot, 1) | (d < 1.6)) for (const t of s) if (t.level !== on) found.push([d, t]); }
-    found.sort((p, q) => p[0] - q[0]); const uniq = [...new Map(found.map((f) => [f[1].level, f])).values()].slice(0, 2); const key = lang + uniq.map((f) => f[1].node).join(); if (key !== chipsKey) { chipsKey = key; const box = $('.wn-lifts'); box.textContent = ''; for (const [, t] of uniq) { const b = document.createElement('button'), up = levels[t.level].y > levels[on].y; b.innerHTML = svg(up ? 'up' : 'down'); b.append(`${up ? T().up : T().down} ${N(levels[t.level].name)}`); b.onclick = () => { learn('walk'); glide(t.node, { quick: true }); }; box.appendChild(b); } }
+    const on = map.onLevel(map.Y[a]); const found = []; if (on >= 0 && !tour) for (const s of map.stairs) { const e = s.find((q) => q.level === on); if (!e || map.comp[e.node] !== map.comp[a]) continue; const d = Math.hypot(map.x(e.foot) - map.x(a), map.z(e.foot) - map.z(a)); const p = (e.land ||= land(e)).node, off = Math.hypot(map.x(p) - map.x(a), map.z(p) - map.z(a)); if (off < 1 || (d < 4.2 && map.straight(a, e.foot, 1) | (d < 1.6))) for (const t of s) if (t.level !== on) found.push([d, t]); }
+    found.sort((p, q) => p[0] - q[0]); const uniq = [...new Map(found.map((f) => [f[1].level, f])).values()].slice(0, 2); const key = lang + uniq.map((f) => f[1].node).join(); if (key !== chipsKey) { chipsKey = key; const box = $('.wn-lifts'); box.textContent = ''; for (const [, t] of uniq) { const b = document.createElement('button'), up = levels[t.level].y > levels[on].y; b.innerHTML = svg(up ? 'up' : 'down'); b.append(`${up ? T().up : T().down} ${N(levels[t.level].name)}`); b.onclick = () => { learn('walk'); const l = t.land ||= land(t); glide(l.node, { quick: true, yaw: l.yaw }); }; box.appendChild(b); } }
   }
 
   // ---------------------------------------------------------------- plan
   const pics = {}; const pic = (id) => (pics[id] ||= Object.assign(new Image(), { src: plans[id].src, onload: () => { dirty = true; drawMini(); } }));
-  function drawMini() { const lv = levels[map.levelAt(player.pos.y)], p = plans[lv.id], im = pic(lv.id), w = mini.clientWidth, d = Math.min(2, devicePixelRatio); if (!w) return; if (mini.width !== Math.round(w * d)) mini.width = mini.height = Math.round(w * d); const g = mini.getContext('2d'), S = w / (w > 150 ? 21 : 15); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); const X = (x) => w / 2 + (x - player.pos.x) * S, Z = (z) => w * 0.47 + (z - player.pos.z) * S;
+  function drawMini() { const lv = levels[map.levelAt(player.pos.y)], p = plans[lv.id], im = pic(lv.id), w = mini.clientWidth, d = Math.min(2, devicePixelRatio); if (!w) return; if (mini.width !== Math.round(w * d)) mini.width = mini.height = Math.round(w * d); const g = mini.getContext('2d'), S = w / (w > 150 ? 21 : 15); g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = p.bg || '#fff'; g.fillRect(0, 0, w, w); const X = (x) => w / 2 + (x - player.pos.x) * S, Z = (z) => w * 0.47 + (z - player.pos.z) * S;
     if (im.complete && im.naturalWidth) g.drawImage(im, X(p.box[0]), Z(p.box[1]), (p.box[2] - p.box[0]) * S, (p.box[3] - p.box[1]) * S);
     if (trip) { g.strokeStyle = '#b34400'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(w / 2, w * 0.47); for (let i = 0; i < trip.pts.length; i++) if (trip.cum[i] > trip.s) g.lineTo(X(trip.pts[i][0]), Z(trip.pts[i][2])); g.stroke(); g.setLineDash([]); }
     g.save(); g.translate(w / 2, w * 0.47); g.rotate(-player.yaw); g.fillStyle = 'rgba(179,68,0,.4)'; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 25, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55); g.fill(); g.restore(); g.fillStyle = '#b34400'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(w / 2, w * 0.47, 6, 0, 7); g.fill(); g.stroke(); }
@@ -187,7 +189,7 @@ export function createWalkNav(o) {
     const mine = map.levelAt(player.pos.y) === planLevel; me.style.display = mine ? '' : 'none'; me.style.left = (player.pos.x - x0) / (x1 - x0) * 100 + '%'; me.style.top = (player.pos.z - z0) / (z1 - z0) * 100 + '%'; me.style.transform = `rotate(${-player.yaw}rad)`; fitPlan();
   }
   function fitPlan() { const p = plans[levels[planLevel].id], a = (p.box[2] - p.box[0]) / (p.box[3] - p.box[1]), wide = innerWidth >= 760 || innerHeight <= 480; const W = (wide ? innerWidth - (innerWidth >= 760 ? 300 : 260) : innerWidth) - 24, H = wide ? innerHeight - 78 : innerHeight * 0.56; const w = Math.min(W, H * a); paper.style.width = w + 'px'; paper.style.height = w / a + 'px'; }
-  function showPlan(v, level) { if (v === planOpen && !v) return; planOpen = v; sheet.classList.toggle('off', !v); sheet.inert = !v; paper.style.transition = 'none'; paper.style.transform = ''; if (v) { stop(); if (tour) pause(); $('.wn-help').hidden = true; if (locked()) document.exitPointerLock?.(); planLevel = level ?? map.levelAt(player.pos.y); fillPlan(); hover.visible = false; for (const k in keys) keys[k] = false; A('closeplan').focus({ preventScroll: true }); } else A('plan').focus({ preventScroll: true }); dirty = true; }
+  function showPlan(v, level) { if (v === planOpen && !v) return; planOpen = v; document.body.classList.toggle('wn-planopen', v); sheet.classList.toggle('off', !v); sheet.inert = !v; paper.style.transition = 'none'; paper.style.transform = ''; if (v) { stop(); if (tour) pause(); $('.wn-help').hidden = true; if (locked()) document.exitPointerLock?.(); planLevel = level ?? map.levelAt(player.pos.y); fillPlan(); hover.visible = false; for (const k in keys) keys[k] = false; A('closeplan').focus({ preventScroll: true }); } else A('plan').focus({ preventScroll: true }); dirty = true; }
   // from the plan into the room: the paper rushes up to the spot, then the room opens
   function dropIn(x, z, node, yaw) { const [x0, z0, x1, z1] = plans[levels[planLevel].id].box; learn('look'); learn('walk'); const land = () => dive(node, { yaw, zoomed: true }); if (calm.matches) { showPlan(false); return land(); } paper.style.transformOrigin = `${(x - x0) / (x1 - x0) * 100}% ${(z - z0) / (z1 - z0) * 100}%`; paper.style.transition = 'transform .5s cubic-bezier(.6,0,.9,.4)'; paper.style.transform = 'scale(5)'; setTimeout(() => { veil.style.opacity = 1; land(); showPlan(false); }, 400); }
   const roomNode = (r) => map.nearest(r.x, levels.find((l) => l.id === r.level).y + (r.dy || 0), r.z, { r: 2, tidy: false });
@@ -195,22 +197,27 @@ export function createWalkNav(o) {
   paper.addEventListener('click', (e) => { const q = paper.getBoundingClientRect(), [x0, z0, x1, z1] = plans[levels[planLevel].id].box, S = q.width / (x1 - x0), x = x0 + (e.clientX - q.left) / S, z = z0 + (e.clientY - q.top) / S; let best = null, bd = 22; for (const d of dots) { const l = Math.hypot(d.x - x, d.z - z) * S; if (l < bd) { bd = l; best = d; } } if (best) return enter(best.r); const y = levels[planLevel].y, a = map.nearest(x, y, z, { r: 1.8, down: 2, up: 1 }); if (a >= 0) dropIn(x, z, a, null); });
 
   // ---------------------------------------------------------------- tour
-  const tourUI = () => { $('.wn-tourbar').hidden = !tour; A('tour').hidden = !!tour; ui.classList.toggle('touring', !!tour); if (tour) { A('toggle').innerHTML = svg(tour.on ? 'pause' : 'play') + (tour.on ? '' : `<span style="color:inherit;min-width:0">${T().go}</span>`); A('toggle').setAttribute('aria-label', tour.on ? T().stop : T().go); $('.wn-tourbar>span').textContent = `${tour.i + 1} / ${stops.length}`; } chipsKey = '?'; locate(true); };
-  function startTour() { learn('look'); learn('walk'); tour = { i: 0, on: true, wait: 0 }; tourUI(); visit(); }
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, clockText = () => `${mmss(tour.t)} / ${mmss(film.len)}`;
+  const tourUI = () => { $('.wn-tourbar').hidden = !tour; A('tour').hidden = !!tour; ui.classList.toggle('touring', !!tour); if (tour) { A('toggle').innerHTML = svg(tour.on ? 'pause' : 'play') + (tour.on ? '' : `<span style="color:inherit;min-width:0">${T().go}</span>`); A('toggle').setAttribute('aria-label', tour.on ? T().stop : T().go); $('.wn-tourbar>span').textContent = film ? clockText() : `${tour.i + 1} / ${stops.length}`; A('next').hidden = !!film; } chipsKey = '?'; locate(true); };
+  function startTour() { learn('look'); learn('walk'); stop(); tour = { i: 0, on: true, wait: 0, t: 0 }; tourUI(); if (film) hover.visible = false; else visit(); }
   function visit() { const r = stops[tour.i], t = tour, node = roomNode(r); t.wait = -1; tourUI(); const done = () => { if (tour === t && t.on) { t.wait = 0; t.yaw0 = player.yaw; } }; const a = nodeHere(); if (a >= 0 && map.comp[a] === map.comp[node]) glide(node, { yaw: r.yaw, done, quick: true }); else dive(node, { yaw: r.yaw, done }); }
-  function pause() { if (!tour || !tour.on) return; tour.on = false; stop(); tourUI(); } function resume() { tour.on = true; visit(); tourUI(); } function endTour() { tour = null; stop(); tourUI(); }
+  // stepping out of the film: stand on the floor under the camera, looking where it looked
+  function stepOut() { const p = cam.position, d = cam.getWorldDirection(new THREE.Vector3()); let a = map.nearest(p.x, p.y - player.eye, p.z, { r: 1.5, down: 1.2, up: 0.6 }); if (a < 0) return dive(first, { yaw: yaw0 }); place(a, Math.atan2(-d.x, -d.z)); player.pitch = clamp(Math.asin(clamp(d.y, -1, 1)), -0.5, 0.5); cam.fov = FOV; cam.updateProjectionMatrix(); }
+  function pause() { if (!tour || !tour.on) return; tour.on = false; if (film) stepOut(); stop(); tourUI(); } function resume() { tour.on = true; if (!film) visit(); else stop(); tourUI(); } function endTour() { if (film && tour?.on) stepOut(); tour = null; stop(); tourUI(); }
+  function toRoom(r) { if (tour) pause(); const node = roomNode(r), a = nodeHere(); if (a >= 0 && map.comp[a] === map.comp[node]) glide(node, { yaw: r.yaw, quick: true }); else dive(node, { yaw: r.yaw }); }
   const nextStop = () => { if (tour.i + 1 >= stops.length) return endTour(); tour.i++; tour.on = true; visit(); };
 
   // ---------------------------------------------------------------- words
   function words() { ui.lang = lang; const t = T(); A('tour').innerHTML = svg('play', 20) + t.tour; A('lang').textContent = t.lang; A('lang').setAttribute('aria-label', lang === 'ar' ? 'English' : 'العربية'); A('help').setAttribute('aria-label', t.help); $('.wn-map span').textContent = t.plan; A('plan').setAttribute('aria-label', t.plan); A('closeplan').setAttribute('aria-label', t.close); A('next').setAttribute('aria-label', t.next); A('end').setAttribute('aria-label', t.end); pad.setAttribute('aria-label', t.walk); sheet.setAttribute('aria-label', t.plan); $('.wn-list p').textContent = t.tapPlan; for (const q of [sheet, $('.wn-help'), $('.wn-lifts'), $('.wn-tourbar'), $('.wn-where')]) q.dir = lang === 'ar' ? 'rtl' : 'ltr';
     $('.wn-help').innerHTML = `<h2 class="wn-t">${t.help}</h2><dl>${[...t.keys, ...(ui.classList.contains('touch') ? [] : t.desk)].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`; const f = $('.wn-fl'); f.textContent = ''; levels.forEach((l, j) => { const b = document.createElement('button'); b.textContent = N(l.name); b.onclick = () => { planLevel = j; fillPlan(); }; f.appendChild(b); }); if (planOpen) fillPlan(); chipsKey = '?'; tourUI(); }
-  ui.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; if (a === 'plan') showPlan(true); else if (a === 'closeplan') showPlan(false); else if (a === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('walk-lang', lang); } catch (x) {} words(); } else if (a === 'help') { words(); $('.wn-help').hidden = !$('.wn-help').hidden; } else if (a === 'tour') startTour(); else if (a === 'toggle') tour.on ? pause() : resume(); else if (a === 'next') nextStop(); else if (a === 'end') endTour(); if (a !== 'plan') b.blur(); });
+  ui.addEventListener('click', (e) => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; if (a === 'plan') showPlan(true); else if (a === 'closeplan') showPlan(false); else if (a === 'lang') { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('walk-lang', lang); } catch (x) {} words(); onLang?.(lang); } else if (a === 'help') { words(); $('.wn-help').hidden = !$('.wn-help').hidden; } else if (a === 'tour') startTour(); else if (a === 'toggle') tour.on ? pause() : resume(); else if (a === 'next') nextStop(); else if (a === 'end') endTour(); if (a !== 'plan') b.blur(); });
   addEventListener('resize', () => { dirty = true; if (planOpen) fitPlan(); });
 
   // ---------------------------------------------------------------- every frame; returns true when the picture changed
   const seen = [0, 0, 0, 0, 0, 0]; let miniT = 0, invite = -1, inviteT = 0, clock = 0;
   function update(dt) {
-    clock += dt; if (planOpen) return false;
+    clock += dt; if (off || planOpen) return false;
+    if (film && tour?.on) { const s0 = Math.floor(tour.t); tour.t += dt; if (tour.t >= film.len) { tour = null; tourUI(); dive(first, { yaw: yaw0 }); return true; } else { film.cam(tour.t / film.len); if (Math.floor(tour.t) !== s0) $('.wn-tourbar>span').textContent = clockText(); player.pos.set(cam.position.x, player.pos.y, cam.position.z); if ((miniT -= dt) <= 0) { miniT = 0.1; const p = cam.position, a = map.nearest(p.x, p.y - player.eye, p.z, { r: 1, down: 1, up: 0.6, tidy: false }); if (a >= 0) { player.pos.y = map.Y[a]; locate(); } drawMini(); } return true; } }
     if (tour && tour.on && tour.wait >= 0 && !trip && !busy) { tour.wait += dt; player.yaw = tour.yaw0 + Math.sin(Math.min(1, tour.wait / 4.6) * Math.PI * 2) * (calm.matches ? 0 : 0.38); if (tour.wait > 4.8) nextStop(); }
     if (busy) { /* behind the veil */ } else if (trip) travel(dt); else {
       if (wheel) { const w = Math.abs(wheel) < 0.02 ? wheel : wheel * Math.min(1, dt * 5); wheel -= w; vf += (w / dt * 0.55 - vf) * 0.5; if (Math.abs(wheel) < 0.02) wheel = 0; }
@@ -227,8 +234,8 @@ export function createWalkNav(o) {
     const now = [cam.position.x, cam.position.y, cam.position.z, player.yaw, player.pitch, cam.fov]; const change = now.some((v, i) => Math.abs(v - seen[i]) > 1e-4); if (change) { now.forEach((v, i) => (seen[i] = v)); locate(); miniT -= dt; if (miniT <= 0) { miniT = 0.05; drawMini(); } still = false; } else if (!still) { still = true; drawMini(); }
     const r = change || dirty; dirty = false; return r;
   }
-  let still = false;
+  let still = false; const first = map.nearest(player.pos.x, player.pos.y, player.pos.z, { r: 6, down: 2, up: 1, tidy: false }), yaw0 = player.yaw; // where the visit begins
   words(); levels.forEach((l) => pic(l.id)); let known = false; try { known = !!localStorage.getItem('walk-known'); } catch (e) {}
-  const api = { update, map, glide, dive, place, enter, showPlan, startTour, pause, resume, endTour, goTo, aim, stop, get trip() { return trip; }, get tour() { return tour; }, get room() { return roomNow; }, get busy() { return busy; }, setTargets: (t) => { targets = t; }, redraw: () => { dirty = true; }, start() { locate(true); drawMini(); if (!known) showHint('look'); }, ui };
+  const api = { update, map, glide, dive, place, enter, showPlan, startTour, pause, resume, endTour, goTo, toRoom, aim, stop, get trip() { return trip; }, get tour() { return tour; }, get room() { return roomNow; }, get busy() { return busy; }, setTargets: (t) => { targets = t; }, redraw: () => { dirty = true; }, get lang() { return lang; }, setLang(l) { if (TXT[l] && l !== lang) { lang = l; words(); } }, active(v) { off = !v; ui.hidden = off; if (off) { if (planOpen) showPlan(false); if (tour) endTour(); stop(); hover.visible = goal.visible = false; for (const k in keys) keys[k] = false; if (locked()) document.exitPointerLock?.(); } else { cam.fov = FOV; cam.updateProjectionMatrix(); dirty = true; locate(true); } }, start() { locate(true); drawMini(); if (!known) showHint('look'); }, ui };
   return api;
 }
