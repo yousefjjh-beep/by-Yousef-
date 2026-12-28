@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1a2230">
-<title>الحرمين الشريفين · Al-Haramain — Makkah and Madinah, built from one map</title>
+<title>الحرمان الشريفان · Al-Haramain — Makkah and Madinah, built from one map</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
@@ -40,7 +40,7 @@
   /* bottom strip */
   #foot{position:fixed;left:14px;right:14px;bottom:12px;height:30px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 14px;z-index:4;opacity:0;font:500 9.5px var(--fc);letter-spacing:.2em;color:var(--dim)}
   html[dir=rtl] #foot{font:400 10.5px var(--fa);letter-spacing:0}
-  #foot b{font-weight:600;color:var(--txt);white-space:pre} #credit{text-align:end;letter-spacing:.06em;font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  #foot b{font-weight:600;color:var(--txt);white-space:pre} #credit{text-align:end;letter-spacing:.06em;font-size:9px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:inherit;text-decoration:none;position:relative;z-index:1}
   #bar{position:absolute;left:0;right:0;bottom:0;height:9px;cursor:pointer} #bar::before{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;background:rgba(255,255,255,.12);border-radius:2px}
   #bar i{position:absolute;inset-inline-start:12px;bottom:3px;height:2px;background:var(--gold);border-radius:2px;max-width:calc(100% - 24px)}
   /* controls */
@@ -85,7 +85,7 @@
     #ctl{top:auto;bottom:52px;inset-inline-end:10px;flex-direction:column} #ctl button{height:32px;padding:0 9px}
     #cap{bottom:52px;padding:10px 16px;max-width:calc(100vw - 90px);left:calc(50% - 26px)} #capT{font-size:14px;letter-spacing:.24em} #capS{font-size:9.5px;letter-spacing:.12em}
     html[dir=rtl] #cap{left:calc(50% + 26px)}
-    #foot{left:10px;right:10px;bottom:8px} #credit{display:none}
+    #foot{left:10px;right:10px;bottom:8px} #foot b{font-size:9px;letter-spacing:.08em} #credit .more{display:none} #credit{letter-spacing:0;white-space:normal;line-height:1.25}
     #fGrid{grid-template-columns:repeat(3,1fr)} #fTot{font-size:26px}
   }
 </style>
@@ -93,9 +93,9 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="loader"><span style="font:400 30px 'Amiri',serif">الحرمين الشريفين</span><b>AL-HARAMAIN</b><div class="track"><span id="loadP"></span></div><span id="loadT"></span></div>
+<div id="loader"><span style="font:400 30px 'Amiri',serif">الحرمان الشريفان</span><b>AL-HARAMAIN</b><div class="track"><span id="loadP"></span></div><span id="loadT"></span></div>
 
-<div id="intro"><h1>الحرمين الشريفين</h1><i></i><p id="introS">THE TWO HOLY MOSQUES · MAKKAH · AL-MADINAH</p></div>
+<div id="intro"><h1>الحرمان الشريفان</h1><i></i><p id="introS">THE TWO HOLY MOSQUES · MAKKAH · AL-MADINAH</p></div>
 
 <section id="panel" class="card" aria-live="polite">
   <header><span id="pCity">MAKKAH</span><small id="pRegion">SAUDI ARABIA</small></header>
@@ -114,7 +114,7 @@
   <button id="langBtn" type="button" aria-label="Language">ع</button>
 </div>
 
-<div id="foot" class="card"><b>MAKKAH  /  SA</b><span id="credit"></span><div id="bar"><i></i></div></div>
+<div id="foot" class="card"><b>MAKKAH  /  SA</b><a id="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"></a><div id="bar"><i></i></div></div>
 
 <div id="fade"></div>
 <canvas id="geo" aria-hidden="true"></canvas>
@@ -122,5 +122,9 @@
 <div id="final" class="card"><span id="fTot">0</span><span id="fTotL"></span><div id="fGrid"></div></div>
 
 <script type="module" src="js/main.js"></script>
+<script>
+/* links to other sites: inside the Built by Yousef frame, ask the site to open them */
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://"]'); if (!a || window.parent === window) return; e.preventDefault(); window.parent.postMessage({ open: a.href }, '*'); });
+</script>
 </body>
 </html>

@@ -227,7 +227,7 @@ async function buildMakkah(){
     b.rotation.z = (i % 2 ? 1 : -1) * (.05 + i * .035); b.rotation.y = i * 1.05; beams.add(b);
   }
   G.add(beams);
-  const ct = { buildings: city.items.length + haram.length + 2 + meta.parts.length, floors: city.floors + 4 * 3 + partItems.length, panels: keep.length };
+  const ct = { buildings: city.items.length, floors: city.floors + 4 * 3 + partItems.length, panels: keep.length };
   CITY.makkah = { meta, G, ground, cityMesh, haramMesh, partMesh, kaaba, tawaf, pilgrims, minarets, mU, clocks, beams, mataf, tc: [tc[0], tg, tc[1]], counts: ct,
     nCity: city.items.length, delays: city.items.map(i => i.delay).sort((a, b) => a - b), nParts: partItems.length + keep.length, partDelays: [...partItems.map(i => i.delay), ...keep.map(p => p.t)].sort((a, b) => a - b) };
   return CITY.makkah;
@@ -295,7 +295,7 @@ async function buildMadinah(){
   }
   spots.sort((a, b) => Math.hypot(a[0] - mc[0], a[1] - mc[1]) - Math.hypot(b[0] - mc[0], b[1] - mc[1]));
   const umb = buildUmbrellas(spots.slice(0, 250), ground); G.add(umb.group);
-  const ct = { buildings: city.items.length + mItems.length + 3, floors: city.floors + 3 * 3 };
+  const ct = { buildings: city.items.length, floors: city.floors + 3 * 3 };
   CITY.madinah = { meta, G, ground, cityMesh, mosqueMesh, oldMesh, oldMinarets, mUo, oc, minarets, mU, dU, green, white, umb, mc: [mc[0], g0, mc[1]], counts: ct,
     nCity: city.items.length, delays: city.items.map(i => i.delay).sort((a, b) => a - b) };
   return CITY.madinah;
@@ -521,7 +521,7 @@ function applyLang(){
   const T = TXT[lang]; document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   $('#langBtn').textContent = lang === 'ar' ? 'EN' : 'ع';
   $('#exploreBtn').textContent = explore ? T.ui.story : T.ui.explore;
-  $('#credit').textContent = T.credit;
+  { const [a, ...rest] = T.credit.split(' · '), c = $('#credit'), m = document.createElement('span'); m.className = 'more'; m.textContent = ' · ' + rest.join(' · '); c.textContent = a; c.append(m); } /* phones show the first part, the map credit */
   $('#fadeT').textContent = T.fade[0]; $('#fadeS').textContent = T.fade[1];
   $('#loadT').textContent = T.loading; $('#introS').textContent = T.intro; $('#hint span').textContent = T.ui.hint;
   hudKey = ''; if(CITY.madinah) fillFinal(); hud();

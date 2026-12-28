@@ -64,7 +64,9 @@ async function buildAll() {
 // Walk controls: WASD / arrows, drag to look (or click for pointer lock), Shift to run.
 // ---------------------------------------------------------------------------
 const cam = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 600);
-const player = { pos: new THREE.Vector3(-2, L.GRADE, 13.6), yaw: -Math.PI / 2, pitch: 0, vy: 0, eye: 1.62 };
+// the walk starts in the street, on the axis of the open gate, looking in
+const START = { x: -5.2, z: 18.45, yaw: -Math.PI / 2 };
+const player = { pos: new THREE.Vector3(START.x, L.GRADE, START.z), yaw: START.yaw, pitch: 0, vy: 0, eye: 1.62 };
 const keys = {}; let dragging = false, lx = 0, ly = 0;
 addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'KeyP') togglePlan(); });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -112,7 +114,7 @@ function step(dt) {
   const g = groundAt(p.x, p.z, p.y);
   if (g !== null && g <= p.y + 0.55 && g >= p.y - 0.05) { p.y = g; player.vy = 0; }
   else { player.vy -= 9.8 * dt; p.y += player.vy * dt; if (g !== null && p.y < g) { p.y = g; player.vy = 0; } }
-  if (p.y < -20) Object.assign(p, { x: -2, y: L.GRADE, z: 13.6 });
+  if (p.y < -20) { p.set(START.x, L.GRADE, START.z); player.vy = 0; };
 }
 
 // ---------------------------------------------------------------------------
@@ -200,7 +202,7 @@ function buildUI() {
   }
   ui.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => { if (planMode && planLevel === b.dataset.plan) togglePlan(); else togglePlan(b.dataset.plan); }));
   const start = document.createElement('button'); start.className = 'room'; start.textContent = 'Front gate (start)';
-  start.onclick = () => { if (planMode) togglePlan(); Object.assign(player, { yaw: -Math.PI / 2, pitch: 0, vy: 0 }); player.pos.set(-2, 0, 13.6); };
+  start.onclick = () => { if (planMode) togglePlan(); Object.assign(player, { yaw: START.yaw, pitch: 0, vy: 0 }); player.pos.set(START.x, L.GRADE, START.z); };
   ui.prepend(start);
 }
 
@@ -215,7 +217,6 @@ async function main() {
   renderer.setAnimationLoop((t) => {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (!planMode) { step(dt); updateCam(); renderer.render(scene, cam); } else renderer.render(scene, ortho);
-    const hud = document.getElementById('pos'); if (hud) hud.textContent = `x ${player.pos.x.toFixed(1)}  z ${player.pos.z.toFixed(1)}  y ${player.pos.y.toFixed(1)}`;
   });
   window.__ready = true;
 }

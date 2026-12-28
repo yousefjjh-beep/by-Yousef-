@@ -26,7 +26,7 @@
     'One level around a court,': 'دور واحد حول فناء،', 'closed to the street.': 'مغلق على الشارع.',
     'Bayt Safar is a court house in the Wadi Safar manner: thick sand-rendered walls, one oak door, and rooms that take their light from a court open to the sky.': 'بيت صفار بيت فناء على طريقة وادي صفار: جدران سميكة بلياسة رملية، باب بلوط واحد، وغرف تأخذ ضوءها من فناء مفتوح على السماء.',
     'The living room rises above the rest to catch the late sun. Dining opens east to the pool. Everything on this page is the same 3D model you just watched come off the sheet.': 'المجلس يعلو بقية البيت ليلتقط شمس آخر النهار. غرفة الطعام تنفتح شرقاً على المسبح. كل ما في هذه الصفحة هو المجسم نفسه الذي رأيته يخرج من اللوحة.',
-    'On one level': 'على دور واحد', '7 × 7 m': '7 × 7 م', '6.30 m': '6.30 م', 'Living room height': 'ارتفاع المجلس', '10 m': '10 م', 'Pool under a pergola': 'مسبح تحت مظلة خشبية',
+    'On one level': 'على دور واحد', '7 × 7 m': '7 × 7 م', '6.30 m': '6.30 م', 'Living room roof line': 'أعلى سقف المجلس من الخارج', '10 m': '10 م', 'Pool under a pergola': 'مسبح تحت مظلة خشبية',
     'The rooms': 'الغرف', 'Rendered from the model': 'صور من المجسم', 'Five stops on': 'خمس محطات في', 'the walk.': 'الجولة.',
     'One oak door in a quiet wall, date palms either side.': 'باب بلوط واحد في جدار هادئ، ونخلتان على جانبيه.', 'Living room': 'المجلس', 'The tall room. Low seating, oak, and light from high up.': 'الغرفة العالية. جلسة منخفضة، بلوط، وضوء من الأعلى.',
     'Court': 'الفناء', 'A still pool, an olive in gravel, the stair to the roof.': 'حوض ماء ساكن، زيتونة في الحصى، ودرج إلى السطح.', 'Dining': 'الطعام', 'Ten at the table, facing the water.': 'عشرة على المائدة، قبالة الماء.',

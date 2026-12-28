@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="author" content="Yousef Jubarh Al-Harbi">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Saudi Arabia 2030: The Development Explosion</title>
+<title>Saudi Vision 2030: The Development Explosion</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500&family=Noto+Kufi+Arabic:wght@700&display=swap">
 <style>
 :root{--night:#050B09;--sand:#F2E6CF;--gold:#E6B450;--em:#2BD68F;--panel:rgba(5,14,11,.94)}
@@ -210,6 +210,9 @@ function lab(c,L,t,G,u,v,big,small,d,o={}){d+=.8;const x=gx(G,u);let y=gy(G,v)+(
   if(big)y=txt(c,big,x,y,L.U*(o.s||(L.portrait?1.9:2.3)),{f:DISP,w:800,c:o.c||GOLD,t,d,al:o.al,max:o.max,lh:1.15});
   if(small)txt(c,small,x,y+L.U*.15,L.U*(L.portrait?1.12:1.18),{f:MONO,w:500,t,d:d+.1,a:.82,al:o.al,max:o.max||G.W*(L.portrait?.34:.24),lh:1.35})}
 
+/* first free y for a block of height h that would otherwise touch the golden line */
+const clear=(L,G,y,h)=>{const ly=gy(G,.5);return y+h>ly-L.U*1.2&&y<ly+L.U*1.4?ly+L.U*1.4:y};
+
 /* ---------- scenes ---------- */
 const S=[
 {title:'A line in the sand',bg:0,dim:.1,tr:0,
@@ -219,15 +222,17 @@ const S=[
   let y=L.y+L.H*(L.portrait?.04:.02);
   y=txt(c,'SAUDI VISION 2030 · THE DEVELOPMENT EXPLOSION',L.x,y,L.U*1.25,{f:MONO,w:500,c:GOLD,t,d:.2,ls:.16,max:L.W})+L.U*1.2;
   y=txt(c,'رؤية ٢٠٣٠',L.x,y,L.U*(L.portrait?2.4:2.8),{f:ARAB,w:700,c:EM,t,d:.4})+L.U*.7;
-  y=txt(c,'Start with a line in the sand.',L.x,y,L.U*(L.portrait?5:7.2),{f:DISP,w:800,t,d:1.4,max:L.W*(L.portrait?1:.8),lh:1.02});
-  y=txt(c,'Everything in this talk is this one line.',L.x,y+L.U*1.1,L.U*(L.portrait?1.7:2),{t,d:2.6,a:.86,max:L.W})+L.U*1.6;
-  const bx=L.portrait?L.x:L.x+L.W,al=L.portrait?'left':'right';if(!L.portrait)y=L.y+L.U*17;
+  let ts=L.portrait?5:7.2;const T0='Start with a line in the sand.',tm=L.W*(L.portrait?1:.8); /* a short screen gets a smaller title, so it ends above the line */
+  for(;ts>3;ts-=.2){c.font='800 '+L.U*ts+'px '+DISP;if(y+wrap(c,T0,tm).length*L.U*ts*1.02<gy(G,.5)-L.U*.4)break}
+  y=txt(c,T0,L.x,y,L.U*ts,{f:DISP,w:800,t,d:1.4,max:L.W*(L.portrait?1:.8),lh:1.02});
+  y=txt(c,'Everything in this talk is this one line.',L.x,clear(L,G,y+L.U*1.1,L.U*(L.portrait?2.2:2.6)),L.U*(L.portrait?1.7:2),{t,d:2.6,a:.86,max:L.W})+L.U*1.6;
+  const bx=L.portrait?L.x:L.x+L.W,al=L.portrait?'left':'right';if(!L.portrait)y=L.y+L.U*17;y=clear(L,G,y,L.U*4.2);
   y=txt(c,'BY YOUSEF JUBARH AL-HARBI',bx,y,L.U*1.2,{f:MONO,w:500,c:GOLD,t,d:3,ls:.16,max:L.W,al});
   txt(c,'م. يوسف جبارهـ الحربي',bx,y+L.U*.2,L.U*(L.portrait?1.7:1.9),{f:ARAB,w:700,t,d:3.15,a:.92,al});
   txt(c,L.portrait?'TAP TO BEGIN  →':'PRESS →  ·  A TO AUTOPLAY  ·  M FOR SOUND',L.x,L.y+L.H,L.U*1.1,{f:MONO,w:500,c:GOLD,t,d:3.4,ls:.14,bottom:true,a:.8+.2*Math.sin(t*3),max:L.W});
  }},
 {title:'The deadline',bg:1,dim:.45,tr:2,
- notes:'Vision 2030 launched in April 2016. Phase two closed with the 2024 report; the third and final phase runs 2026 to 2030. Eleven of the fifteen years are behind us.',src:'Vision 2030 annual reports for 2024 and 2025.',
+ notes:'Vision 2030 launched in April 2016. Phase two ran to the end of 2025; the third and final phase runs 2026 to 2030. Eleven of the fifteen years are behind us.',src:'Vision 2030 annual reports for 2024 and 2025.',
  draw(c,L,t,G){
   cap(c,L,t,'01 · The deadline','In 2016 it was drawn as a deadline.','Fifteen years to rebuild an economy. Eleven are gone.');
   lab(c,L,t,G,0,.5,null,'2016',.5,{dy:-3.4});lab(c,L,t,G,1,.5,null,'2030',.5,{dy:-3.4,al:'right'});
@@ -245,9 +250,9 @@ const S=[
   foot(c,L,t,'Source: PIF Annual Report 2025 and PIF press release, August 2026.');
  }},
 {title:'The target',bg:4,dim:.7,tr:0,
- notes:'The 2016 goal was 100 million visitors by 2030. 2025 was the third straight year above it, so it first fell in 2023. The goal has been raised to 150 million. More than half of inbound visitors now come for non-religious reasons.',src:'OECD Tourism Trends and Policies 2026; Gulf News; Arab News.',
+ notes:'The 2016 goal was 100 million visitors by 2030. 2025 was the third straight year above it, so the goal was first passed in 2023. The goal has been raised to 150 million. More than half of inbound visitors now come for non-religious reasons.',src:'OECD Tourism Trends and Policies 2026; Gulf News; Arab News.',
  draw(c,L,t,G){
-  cap(c,L,t,'03 · The target','It stepped over its own target.','The 2030 goal of 100 million visitors fell in 2023. So the goal was raised.');
+  cap(c,L,t,'03 · The target','It stepped over its own target.','The 2030 goal of 100 million visitors was passed in 2023. So the goal was raised.');
   lab(c,L,t,G,.01,.5,'100M','2030 goal, set in 2016',.9,{dy:1});
   lab(c,L,t,G,.34,.613,'122.6M','visitors in 2025',1.15,{dy:1,c:EM});
   lab(c,L,t,G,.67,.75,'150M','the new 2030 goal',1.4,{dy:1});
@@ -264,16 +269,16 @@ const S=[
   foot(c,L,t,'Sources: Vision 2030 Annual Report 2025, via Arab News; Zawya.');
  }},
 {title:'The skyline',bg:2,dim:.55,tr:1,
- notes:'This is the detonation. The line stands up and the city rises behind it. Riyadh has about 7.5 million people and is being planned for 15 to 20 million. By the end of 2024, 674 of 1,502 Vision initiatives were complete and 93% of indicators were on or near target.',src:'Parsons; PIF; Vision 2030 Annual Report 2024.',
+ notes:'This is the detonation. The line stands up and the city rises behind it. Riyadh had about 7 million people at the 2022 census. The aim set in 2021, 15 to 20 million by 2030, has since been reported as lowered. By the end of 2025, 935 of 1,290 Vision initiatives were complete and 93% of indicators had met, passed or come close to their yearly targets.',src:'General Authority for Statistics, 2022 census; AGBI, July 2024; Vision 2030 Annual Report 2025, via Asharq Al-Awsat.',
  draw(c,L,t,G){
-  cap(c,L,t,'05 · The skyline','It stood up.','Riyadh: about 7.5 million people today, planned for 15 million and more.');
-  lab(c,L,t,G,0,0,'674 of 1,502','Vision initiatives complete by end-2024',1.6,{dy:1.3,max:G.W*.46});
-  lab(c,L,t,G,1,0,'93%','of indicators on or near target',1.85,{dy:1.3,al:'right',max:G.W*.46});
+  cap(c,L,t,'05 · The skyline','It stood up.','Riyadh: about 7 million people at the 2022 census, and still growing.');
+  lab(c,L,t,G,0,0,'935 of 1,290','Vision initiatives complete by end-2025',1.6,{dy:1.3,max:G.W*.46});
+  lab(c,L,t,G,1,0,'93%','of indicators on or near target, 2025',1.85,{dy:1.3,al:'right',max:G.W*.46});
  }},
 {title:'The metro',bg:5,dim:.72,tr:2,
  notes:'Six Riyadh Metro lines are running. The 2027 budget commits to the first phase of a seventh: 66 kilometres and 19 stations, plus an extension to Diriyah. Count the stations on the line: there are nineteen.',src:'AGBI, November 2026.',
  draw(c,L,t,G){
-  cap(c,L,t,'06 · The metro','It went underground.','Six lines are running. The seventh, 66 km long, starts in 2027.');
+  cap(c,L,t,'06 · The metro','It went underground.','Six lines are running. Work on the seventh, 66 km long, is due to start in 2027.');
   lab(c,L,t,G,.5,.5,'19 stations','count them',1.9,{dy:1.4});
   foot(c,L,t,'Source: AGBI, November 2026.');
  }},
@@ -312,17 +317,17 @@ const S=[
   foot(c,L,t,'Sources: Ventures Onsite; MEED; Gulf News.');
  }},
 {title:'The circuit',bg:9,dim:.6,tr:4,
- notes:'Humain, the PIF-backed AI company, plans 250 megawatts online by the end of 2026, 1.7 gigawatts in 2027, about 3 by 2030 and 6 by 2034. These are company targets, not delivered capacity.',src:'Enterprise, September 2026; The National, October 2026.',
+ notes:'Humain, the PIF-backed AI company, plans 250 megawatts as a first step, with its first campus now due in early 2027, then 1.7 gigawatts in 2027, about 3 by 2030 and 6 by 2034. These are company targets, not delivered capacity.',src:'Enterprise, September 2026; The National, October 2026; Arab News, December 2026.',
  draw(c,L,t,G){
-  cap(c,L,t,'11 · The circuit','It learned to compute.','Humain’s data-centre targets: a quarter of a gigawatt this year, six by 2034.',{acc:EM});
-  [[.0,.04,'0.25 GW','2026'],[.18,.255,'1.7 GW','2027'],[.41,.45,'~3 GW','2030'],[.81,.9,'6 GW','2034']].forEach((p,i)=>lab(c,L,t,G,p[0],p[1],p[2],p[3],.9+i*.2,{dy:i==0?-5.2:(i==3?1:-5.2),c:EM,max:G.W*.3}));
-  foot(c,L,t,'Sources: Enterprise, Sept 2026; The National, Oct 2026. Company targets.');
+  cap(c,L,t,'11 · The circuit','It learned to compute.','Humain’s data-centre targets: a quarter of a gigawatt first, six by 2034.',{acc:EM});
+  [[.0,.04,'0.25 GW','first step'],[.18,.255,'1.7 GW','2027'],[.41,.45,'~3 GW','2030'],[.81,.9,'6 GW','2034']].forEach((p,i)=>lab(c,L,t,G,p[0],p[1],p[2],p[3],.9+i*.2,{dy:i==0?(L.portrait?1:-5.2):(i==3?1:-5.2),s:L.portrait?1.5:i==0?1.9:2.3,c:EM,max:G.W*.3}));
+  foot(c,L,t,'Sources: Enterprise, Sept 2026; The National, Oct 2026; Arab News, Dec 2026. Company targets.');
  }},
 {title:'The calendar',bg:11,dim:.55,tr:2,
- notes:'The line is a deadline again, and every year on it is taken. 2027: metro line seven, with stadiums, rail and housing leading the construction budget. 2028: the Humain and DataVolt data centre on the Red Sea. 2029: King Salman International Stadium. 2030: Expo opens.',src:'AGBI, November 2026; Reuters via Zawya; Gulf News.',
+ notes:'The line is a deadline again, and every year on it is taken. 2027: work starts on metro line seven, with stadiums, rail and housing leading the construction budget. 2028: the Humain and DataVolt data centre on the Red Sea. 2029: King Salman International Stadium. 2030: Expo opens.',src:'AGBI, November 2026; Reuters via Zawya; Gulf News.',
  draw(c,L,t,G){
-  cap(c,L,t,'12 · The calendar','It is a deadline again.','Every year left on it already has an opening date.');
-  [['2027','Metro line seven starts'],['2028','Red Sea AI data centre due'],['2029','92,760-seat stadium planned'],['2030','Expo opens in October']].forEach((m,i)=>{const u=.125+i*.25;
+  cap(c,L,t,'12 · The calendar','It is a deadline again.','Every year left on it already has a date.');
+  [['2027','Work starts on metro line seven'],['2028','Red Sea AI data centre due'],['2029','92,760-seat stadium planned'],['2030','Expo opens in October']].forEach((m,i)=>{const u=.125+i*.25;
     lab(c,L,t,G,u,.5,m[0],null,.6+i*.3,{dy:-5,al:'center',s:L.portrait?2.4:3.2});
     lab(c,L,t,G,u,.5,null,m[1],.75+i*.3,{dy:2,al:'center',max:G.W*.22})});
   foot(c,L,t,'Sources: AGBI, Nov 2026; Reuters via Zawya; Gulf News.');
@@ -359,7 +364,7 @@ const S=[
 
 /* ---------- DOM ---------- */
 const $=id=>document.getElementById(id),cv=$('gl'),bar=$('bar'),notesEl=$('notes'),indexEl=$('index');
-function fallback(){cv.hidden=true;bar.hidden=true;const f=$('fb');f.hidden=false;f.innerHTML='<h1>Saudi Arabia 2030: The Development Explosion</h1><p>This presentation needs WebGL 2, which this browser did not provide. The script for each scene follows.</p>'+S.map((s,i)=>'<h2>'+(i+1)+'. '+s.title+'</h2><p>'+s.notes+'</p>'+(s.src?'<p><small>'+s.src+'</small></p>':'')).join('')}
+function fallback(){cv.hidden=true;bar.hidden=true;const f=$('fb');f.hidden=false;f.innerHTML='<h1>Saudi Vision 2030: The Development Explosion</h1><p>This presentation needs WebGL 2, which this browser did not provide. The script for each scene follows.</p>'+S.map((s,i)=>'<h2>'+(i+1)+'. '+s.title+'</h2><p>'+s.notes+'</p>'+(s.src?'<p><small>'+s.src+'</small></p>':'')).join('')}
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
 if(!gl){fallback();return}
 

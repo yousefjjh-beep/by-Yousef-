@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Al-Masjid al-Haram, an Evolving Sanctuary · Built by Yousef</title>
-<meta name="claude:search" content="A short Blender film of Al-Masjid al-Haram growing around the Kaaba across ten eras, from the first enclosure to the Saudi expansions. Play the 32-second film and tap an era to jump to it; each era has a caption in Arabic and English. Styled as an architect's drawing sheet on warm paper.">
+<meta name="claude:search" content="A short Blender film of Al-Masjid al-Haram growing around the Kaaba across ten eras to the present, from the first enclosure to the Saudi expansions. Play the 32-second film and tap an era to jump to it; each era has a caption in Arabic and English. Styled as an architect's drawing sheet on warm paper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -85,7 +85,7 @@ h1 span{color:var(--amber)}
     <p class="kicker">History · A study in four stages · Blender</p>
     <h1>Al-Masjid al-Haram, <span>an Evolving Sanctuary</span></h1>
     <p class="arTitle ar">المسجد الحرام عبر العصور</p>
-    <p class="meta"><span>Created 15.12.2026</span><span>Makkah</span><span>Film · 0:32 · 4 stages · 10 eras</span></p>
+    <p class="meta"><span>Created 15.12.2026</span><span>Makkah</span><span>Film · 0:32 · 10 eras and today</span></p>
     <p class="lede">The growth of the Holy Mosque around the Kaaba, from an inked line on parchment to the sanctuary of today. Each enclosure rises as white massing and warms into stone: Umar’s low wall, Uthman’s colonnades, the Umayyad and Abbasid arcades, the Ottoman domes, then the Saudi expansions. Tap an era to jump to it.</p>
     <p class="lede ar">نموّ المسجد الحرام حول الكعبة، من خطّ بالحبر على رقّ إلى الحرم كما هو اليوم. كل توسعة تظهر كتلةً بيضاء ثم تكتسي بالحجر: جدار عمر، وأروقة عثمان، وأروقة الأمويين والعباسيين، والقباب العثمانية، ثم التوسعات السعودية. اضغط على أي عصر للانتقال إليه.</p>
 
@@ -95,11 +95,13 @@ h1 span{color:var(--amber)}
     <p class="care">No prophet, companion or sacred figure is shown. In the early stages the tawaf is suggested by small points of light; worshippers appear only in the modern stage, small and from a distance. No calligraphy is drawn and the kiswa band is plain.
       <span class="ar">لا تظهر في الفيلم أي شخصية لنبيّ أو صحابي. في المراحل الأولى يُشار إلى الطواف بنقاط ضوء صغيرة، ولا يظهر المصلّون إلا في المرحلة الحديثة، صغاراً ومن بعيد. لا خطوط عربية مرسومة، وحزام الكسوة سادة.</span></p>
 
-    <a class="more" href="https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw#al-masjid-al-haram" target="_blank" rel="noopener">See also · the living miniature ↗</a>
+    <a class="more" id="more" href="../al-masjid-al-haram/index.html">See also · the living miniature →</a>
   </section>
 </div>
 
 <script>
+/* inside the site, the site itself switches to the other project */
+document.getElementById('more').addEventListener('click', e => { if (window.parent !== window) { e.preventDefault(); window.parent.postMessage({ go: 'al-masjid-al-haram' }, '*'); } });
 const STAGES = [
   [0, 6, 'Foundations', 'الأسس'],
   [6, 12, 'Early sanctuary', 'الحرم الأول'],
@@ -113,8 +115,8 @@ const ERAS = [
   [9.1, '02', 'c. 684 CE', 'Abd Allah ibn al-Zubayr enlarges the precinct again. The centre around the Kaaba stays open.', 'عبد الله بن الزبير يوسّع الحرم مرة أخرى، ويبقى ما حول الكعبة مكشوفاً.'],
   [12.0, '03', 'Umayyad era · c. 692–715 CE', 'Higher walls, teak roofs and marble columns with restrained ornament on the arches. Forms are approximate.', 'العصر الأموي: جدران أعلى وسقوف من خشب الساج وأعمدة رخامية بزخرفة خفيفة على العقود. الأشكال تقريبية.'],
   [14.9, '03', 'Abbasid era · 754–785 CE', 'Al-Mansur extends the north and west sides; al-Mahdi orders the colonnades around the Kaaba and adds minarets.', 'العصر العباسي: المنصور يوسّع الجهتين الشمالية والغربية، والمهدي يأمر بالأروقة حول الكعبة ويضيف المآذن.'],
-  [17.3, '03', 'Ottoman era · 1570s–1630s', 'A domed arcade associated with Mimar Sinan; careful repairs follow the flood of 1630. Dome count and spacing approximate.', 'العصر العثماني: رواق بالقباب يُنسب إلى المعمار سنان، تتبعه ترميمات دقيقة بعد سيل عام ١٦٣٠م. عدد القباب وتباعدها تقريبي.'],
-  [20.1, '04', 'Early Saudi era · 1920s–1970s', "Electric lighting, then the first expansion: two-storey halls around the Ottoman arcade and the Mas'a between Safa and Marwa.", 'العهد السعودي الأول: الإنارة الكهربائية، ثم التوسعة الأولى بأروقة من طابقين حول الرواق العثماني، والمسعى بين الصفا والمروة.'],
+  [17.3, '03', 'Ottoman era · 1570s–1630s', 'A domed arcade associated with Mimar Sinan. After walls of the Kaaba collapsed in the flood of 1630, the Kaaba was rebuilt under Sultan Murad IV (completed 1631). Dome count and spacing approximate.', 'العصر العثماني: رواق بالقباب يُنسب إلى المعمار سنان. وبعد أن انهارت جدران من الكعبة في سيل ١٠٣٩هـ (١٦٣٠م) أُعيد بناؤها في عهد السلطان مراد الرابع، واكتمل البناء سنة ١٠٤٠هـ (١٦٣١م). عدد القباب وتباعدها تقريبي.'],
+  [20.1, '04', 'Early Saudi era · 1920s–1970s', "Electric lighting, then the first expansion: two-storey halls around the Ottoman arcade and the Mas'a between Safa and Marwa.", 'بدايات العهد السعودي: الإنارة الكهربائية، ثم التوسعة الأولى بأروقة من طابقين حول الرواق العثماني، والمسعى بين الصفا والمروة.'],
   [22.6, '04', 'King Fahd expansion · from 1988', 'Multi-level halls, three domes, King Fahd Gate and two minarets, with escalators, cooling and pale marble courtyards.', 'توسعة الملك فهد: أروقة متعددة الطوابق وثلاث قباب وباب الملك فهد ومئذنتان، مع سلالم كهربائية وتبريد وساحات من الرخام الفاتح.'],
   [25.1, '04', 'King Abdullah expansion · begun 2011', 'Vast northern halls and plazas, inaugurated in 2015 under King Salman. The clock tower complex to the south (2012) is not part of the mosque.', 'توسعة الملك عبدالله: أروقة وساحات شمالية واسعة افتُتحت عام ٢٠١٥ في عهد الملك سلمان. مجمّع الساعة جنوباً (٢٠١٢) ليس جزءاً من المسجد.'],
   [28.3, '04', 'Al-Masjid al-Haram · today', 'A living sanctuary, grown outward over centuries around the Kaaba at its centre.', 'المسجد الحرام اليوم: حرم حيّ نما عبر القرون حول الكعبة في قلبه.'],

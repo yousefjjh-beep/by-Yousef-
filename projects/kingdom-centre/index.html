@@ -58,7 +58,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   <div id="row">
     <button id="replay">↻ Replay</button>
     <button id="skip">Skip ▸</button>
-    <div id="facts">302.3 m · 41 floors · 65 m sky bridge<br>Streets © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · heights generated</div>
+    <div id="facts">302.3 m · 41 floors · sky bridge<br>Streets © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · heights generated</div>
   </div>
 </div>
 <style>
@@ -321,10 +321,10 @@ function hud(t,mode){
   prog.style.width=(clamp(t/END,0,1)*100)+'%';
   if(mode==='free')setCap('','Yours to fly — drag to orbit, pinch or scroll to zoom.');
   else if(t<T_POD)setCap('01','Riyadh rises on its real street layout — '+nf.format(NB)+' buildings, each on its own beat.');
-  else if(t<T_TOWER)setCap('02','The podium goes down first, between King Fahd Road and Olaya Street.');
+  else if(t<T_TOWER)setCap('02','The podium is laid first, between King Fahd Road and Olaya Street.');
   else if(bl<L0)setCap('03','The tower climbs — an ellipse 76.7 m by 37.8 m, its broad faces looking north and south.');
   else if(t<T_BRIDGE)setCap('04','Above the last occupied floor the inverted arch opens, and the tower keeps rising.');
-  else if(t<T_LIGHT)setCap('05','The 65 m sky bridge is lowered in to close the arch.');
+  else if(t<T_LIGHT)setCap('05','The sky bridge is lowered in to close the arch.');
   else if(t<T_RIDE)setCap('06','Lights on — the sweep of the arch starts to glow.');
   else if(t<T_RIDE+19.6)setCap('07','Up the south face, through the arch, to the sky bridge.');
   else setCap('07','The observation deck at 290.4 m — Al Faisaliah straight ahead, 2.6 km south.');
@@ -392,6 +392,10 @@ canvas.addEventListener('wheel',function(e){if(mode!=='free')return;e.preventDef
 window.__kc={stop:function(){running=false},at:function(tt,free){resetAll();t=tt;mode=free?'free':'cine';frame(0);},END:END,T_RIDE:T_RIDE,T_LIGHT:T_LIGHT};
 requestAnimationFrame(function(now){lastNow=now;requestAnimationFrame(loop);});
 })();
+</script>
+<script>
+/* links to other sites: inside the Built by Yousef frame, ask the site to open them */
+document.addEventListener('click', e => { const a = e.target.closest('a[href^="https://"]'); if (!a || window.parent === window) return; e.preventDefault(); window.parent.postMessage({ open: a.href }, '*'); });
 </script>
 </body>
 </html>

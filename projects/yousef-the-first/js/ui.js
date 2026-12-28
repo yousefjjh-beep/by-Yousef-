@@ -134,7 +134,7 @@ index.inert = true;
 $('roomsBtn').addEventListener('click', () => index.classList.contains('open') ? closeIndex() : openIndex());
 $('indexClose').addEventListener('click', closeIndex);
 $('roomsBtn2')?.addEventListener('click', () => openFile(ROOMS[0]));
-addEventListener('keydown', e => { if (e.key === 'Escape') { closeFile(); closeIndex(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { if (fileOpen || index.classList.contains('open')) e.preventDefault(); closeFile(); closeIndex(); } });
 
 // ---------------- scale ruler and room count ----------------
 const ruler = $('ruler'), now = $('rulerNow'), count = $('count');

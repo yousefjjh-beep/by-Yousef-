@@ -127,7 +127,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(52px,6.2vw
 .sec-h b{color:var(--ink);font-weight:500}
 
 .projects{display:grid;gap:0;border-top:1px solid var(--ink)}
-.proj{display:grid;grid-template-columns:64px 240px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--ink);align-items:start}
+.proj{scroll-margin-top:16px;display:grid;grid-template-columns:64px 240px minmax(0,1fr);gap:22px;padding:22px 0;border-bottom:1px solid var(--ink);align-items:start}
 .proj .no{font-family:var(--f-head);font-weight:600;font-size:34px;line-height:1;color:var(--ink-3);font-variant-numeric:tabular-nums}
 .proj .thumb{width:100%;max-width:100%;aspect-ratio:3/2;border:1px solid var(--rule);background:var(--paper-2);display:block}
 .k-s{stroke:var(--ink)} .k-f{fill:var(--ink)} .a-s{stroke:var(--amber)} .a-f{fill:var(--amber)} .wash{fill:var(--amber);fill-opacity:var(--wash)} .dot{fill:var(--dot)} .mass{fill:var(--mass)}
@@ -193,8 +193,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;fo
 #bar{display:flex;align-items:center;gap:10px;min-width:0;padding:calc(6px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 6px max(12px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--ink);background:var(--paper);font-size:10px;letter-spacing:.14em;text-transform:uppercase}
 #bar .home{display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:0;padding:6px 10px 5px;font:inherit;letter-spacing:.14em;cursor:pointer;white-space:nowrap}
 #bar .t{font-family:var(--f-head);font-size:14px;font-weight:600;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#bar .home,#bar .share,#bar .nav{flex:none}
 #bar .sp{flex:1}
-#tabs{display:flex;gap:6px}
+#tabs{position:relative;display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs:empty{display:none}
 #tabs a{text-decoration:none;border:1px solid var(--ink-3);padding:5px 9px 4px;white-space:nowrap}
 #tabs a[aria-current="page"]{border-color:var(--amber);color:var(--amber)}
 #bar .nav{display:flex;gap:6px}
@@ -213,13 +216,20 @@ body.viewing{overflow:hidden}
   .proj .no{font-size:24px}
   .how{grid-template-columns:minmax(0,1fr)}
 }
+@media (min-width:641px) and (max-width:900px){#bar .t{flex:0 1 auto;min-width:9ch}}
 @media (max-width:640px){
   header.top{grid-template-columns:minmax(0,1fr)}
   .side{display:contents}
   .who{order:-1}
   .tblock{min-width:0}
-  #bar .nav, #bar .t{display:none}
-  #tabs a{padding:5px 7px 4px}
+  /* phone: back, title, share, previous and next on one row; the views of the project on a second row that slides */
+  #bar{flex-wrap:wrap;gap:6px 8px}
+  #bar .sp, #bar .home .lbl, #bar .nav .lbl{display:none}
+  #bar .t{flex:1 1 0}
+  #bar .home, #bar .nav a, #bar .share .shareBtn{min-height:40px;min-width:40px;padding:0 10px;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:0}
+  #bar .share .shareBtn b{font-size:11px;letter-spacing:.1em}
+  #tabs{order:1;flex:1 0 100%}
+  #tabs a{flex:none;display:flex;align-items:center;min-height:34px;padding:0 10px}
   .view{min-width:0;flex:1 1 140px}
 }
 @media (prefers-reduced-motion:reduce){ .view, #frameLoad{transition:none} }
@@ -232,7 +242,7 @@ body.viewing{overflow:hidden}
 <main id="home">
   <header class="top">
     <div>
-      <p class="kicker">Architecture · Graphic · Riyadh · drawing register</p>
+      <p class="kicker">Architecture · Cities &amp; Motion · History · Riyadh · drawing register</p>
       <h1 aria-label="Built by Yousef"><span class="logo" aria-hidden="true"><svg class="built" viewBox="0 0 2589 700" style="width:2.589em"><path d="M0 0H424L521 97V293L478 336L552 410V595L447 700H0ZM366 301 407 260V138L367 98H113V301ZM390 602 438 554V442L390 395H113V602ZM672 583V0H788V544L845 600H1051L1108 544V0H1224V583L1107 700H789ZM1379 0H1495V700H1379ZM1650 0H1766V601H2118V700H1650ZM2263 99H2053V0H2589V99H2379V700H2263Z"/></svg><svg class="aib" viewBox="0 0 1762 2240" style="width:1.762em"><rect width="1762" height="2240"/><path class="w" d="M721 280H831L1084 980H966L906 814H645L585 980H467ZM879 717 776 421H774L673 717ZM1179 280H1295V980H1179Z"/><path class="d" d="M280 1260H704L801 1357V1553L758 1596L832 1670V1855L727 1960H280ZM646 1561 687 1520V1398L647 1358H393V1561ZM670 1862 718 1814V1702L670 1655H393V1862ZM1119 1672 872 1260H999L1176 1564H1178L1355 1260H1482L1235 1672V1960H1119Z"/></svg><svg class="me" viewBox="0 0 3794 700"><path d="M247 412 0 0H127L304 304H306L483 0H610L363 412V700H247ZM655 587V113L768 0H1114L1227 113V587L1114 700H768ZM1054 600 1111 544V156L1054 100H828L771 156V544L828 600ZM1367 583V0H1483V544L1540 600H1746L1803 544V0H1919V583L1802 700H1484ZM2054 597V509H2168V562L2206 600H2424L2464 560V431L2425 392H2159L2056 290V103L2159 0H2467L2570 103V192H2456V138L2417 100H2209L2170 138V254L2209 292H2475L2578 395V595L2473 700H2157ZM2708 0H3196V99H2824V299H3167V397H2824V601H3196V700H2708ZM3316 0H3794V99H3432V313H3746V412H3432V700H3316Z"/></svg></span></h1>
       <div class="intro">
         <div>
@@ -257,7 +267,7 @@ body.viewing{overflow:hidden}
       <div><span>Register</span><b id="countT">00 projects</b></div>
       <div><span>Types</span><b id="typesT">00</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
-      <div><span>Updated</span><b>27.12.2026</b></div>
+      <div><span>Updated</span><b>28.12.2026</b></div>
       <div><span>V</span><b id="visitsN">—</b></div>
     </div>
     </div>
@@ -271,21 +281,21 @@ body.viewing{overflow:hidden}
 
   <section class="how" aria-label="How to use these pages">
     <div><b>Open a project</b>Pick a view. It opens full-screen under this sheet bar, and the address keeps its name, so you can send it to someone.</div>
-    <div><b>Inside a project</b>Scroll, drag or press play, depending on the project. Every project explains its own controls on its first screen.</div>
+    <div><b>Inside a project</b>Scroll, drag or press play, depending on the project. Most projects show their controls on the first screen.</div>
     <div><b>Back to the register</b>Use “All projects” in the bar, the browser’s back button, or Esc.</div>
   </section>
 
-  <footer><span>Built by Yousef · Riyadh</span><span>Models rendered with three.js · materials drawn in code</span></footer>
+  <footer><span>Built by Yousef · Riyadh</span><span>Most models run live in three.js · each project notes its exceptions</span></footer>
 </main>
 
 <div id="viewer" hidden>
   <div id="bar">
-    <button class="home" type="button" id="homeBtn">← All projects</button>
+    <button class="home" type="button" id="homeBtn" aria-label="All projects"><span aria-hidden="true">←</span><span class="lbl">All projects</span></button>
     <span class="t" id="barTitle"></span>
     <span class="sp"></span>
     <nav id="tabs" aria-label="Views of this project"></nav>
     <div class="share" id="barShare"></div>
-    <nav class="nav" aria-label="Other projects"><a id="prevP" href="#">‹ Prev</a><a id="nextP" href="#">Next ›</a></nav>
+    <nav class="nav" aria-label="Other projects"><a id="prevP" href="#">‹<span class="lbl"> Prev</span></a><a id="nextP" href="#"><span class="lbl">Next </span>›</a></nav>
   </div>
   <div id="frameWrap">
     <iframe id="frame" title="Project" allow="fullscreen; autoplay" referrerpolicy="no-referrer"></iframe>
@@ -310,9 +320,9 @@ const CATS = [
 ];
 const PROJECTS = [
   {
-    cat:'history', slug:'haram-evolution', created:'15.12.2026', title:'Al-Masjid al-Haram, an Evolving Sanctuary', place:'Makkah', year:'2026', size:'Blender film · 0:32 · 4 stages · 10 eras',
+    cat:'history', slug:'haram-evolution', created:'15.12.2026', title:'Al-Masjid al-Haram, an Evolving Sanctuary', place:'Makkah', year:'2026', size:'Blender film · 0:32 · 10 eras and today',
     desc:'المسجد الحرام عبر العصور. A 32-second film made in Blender, entirely from one script: the growth of the Holy Mosque around the Kaaba, from an inked line on parchment to the sanctuary of today. Umar’s low wall, Uthman’s colonnades, the Umayyad and Abbasid arcades, the Ottoman domes, then the Saudi expansions of King Fahd and King Abdullah, each rising as white massing that warms into stone. No figures appear in the early stages; worshippers appear only in the modern one, small and from a distance. The page plays the film with each era’s caption in Arabic and English; tap an era to jump to it. Footprints from OpenStreetMap and mountains from SRTM elevation data; historic walls, heights and dome counts are approximate.',
-    views:[ { id:'haram-evolution', label:'Film', note:'Ten eras · Arabic and English', file:'projects/haram-evolution/index.html' } ],
+    views:[ { id:'haram-evolution', label:'Film', note:'Ten eras and today · Arabic and English', file:'projects/haram-evolution/index.html' } ],
     noScale:true,
     site:[-60,-40,60,40],
     plan:[[-56,-36,56,-32],[-56,32,56,36],[-56,-32,-52,32],[52,-32,56,32],[-30,-20,30,-17],[-30,17,30,20],[-30,-17,-27,17],[27,-17,30,17],[-3,-3,3,3]],
@@ -337,8 +347,8 @@ const PROJECTS = [
     void:[[1,17.6,29,18]],
   },
   {
-    cat:'graphic', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'45,824 buildings · 2 cities · about 2 min',
-    desc:'الحرمين الشريفين. One map of each holy city, built in front of you. It opens on the map of Arabia and flies down to Makkah: the Kaaba is built first, then Al-Masjid al-Haram, all 26,032 mapped buildings of the city, and the Clock Tower panel by panel to the crescent. The camera climbs to the top, dives back to the Kaaba, makes the seven circuits of the tawaf and stops on the mataf facing the tower at Isha. Then the road journey of 419 km to Madinah: the old mosque and the Green Dome first, the expansions, the city, the opening umbrellas, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
+    cat:'graphic', slug:'al-haramain', created:'13.12.2026', title:'Al-Haramain: Makkah and Madinah', place:'Makkah · Madinah', year:'2026', size:'44,903 mapped buildings · 2 cities · about 2 min',
+    desc:'الحرمان الشريفان. One map of each holy city, built in front of you. It opens on the map of Arabia and flies down to Makkah: the Kaaba is built first, then Al-Masjid al-Haram, the 26,032 buildings mapped in the 6 km square around it, and the Clock Tower panel by panel to the crescent. The camera climbs to the top, dives back to the Kaaba, makes the seven circuits of the tawaf and stops on the mataf facing the tower at Isha. Then the road journey of 419 km to Madinah: the old mosque and the Green Dome first, the expansions, the city, the opening umbrellas, and night. Arabic and English; drag at any moment to explore. Building data from OpenStreetMap via Overture Maps; some details, such as the Haram’s minaret positions and unmapped building heights, are approximate. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
     views:[ { id:'al-haramain', label:'Build film', note:'Makkah · Madinah · Arabic and English', file:'projects/al-haramain/index.html' } ],
     site:[0,0,60,40],
     plan:[[5,5,27,9],[5,31,27,35],[5,9,9,31],[23,9,27,31],[15,18.5,17.5,21],[34,9,57,31]],
@@ -371,8 +381,8 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'graphic', slug:'kingdom-centre', created:'10.12.2026', title:'Kingdom Centre, Piece by Piece', place:'Al-Olaya, Riyadh', year:'2026', size:'302.3 m · 41 floors · 65 m sky bridge',
-    desc:'مركز المملكة. A one-minute film of the tower assembling itself at dusk. Olaya rises on its real street layout, the podium goes down between King Fahd Road and Olaya Street, the elliptical tower climbs level by level, the inverted arch opens and the 65 m sky bridge is lowered in. Then the lights come on and the camera rides up the south face, through the arch, to the observation deck, looking down the corridor to Al Faisaliah. Afterwards drag to orbit and pinch to zoom. The streets are from OpenStreetMap; the tower is stylised and the heights of the ordinary buildings are generated. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
+    cat:'graphic', slug:'kingdom-centre', created:'10.12.2026', title:'Kingdom Centre, Piece by Piece', place:'Al-Olaya, Riyadh', year:'2026', size:'302.3 m · 41 floors · sky bridge',
+    desc:'مركز المملكة. A one-minute film of the tower assembling itself at dusk. Olaya rises on its real street layout, the podium is laid between King Fahd Road and Olaya Street, the elliptical tower climbs level by level, the inverted arch opens and the sky bridge is lowered in. Then the lights come on and the camera rides up the south face, through the arch, to the observation deck, looking down the corridor to Al Faisaliah. Afterwards drag to orbit and pinch to zoom. The streets are from OpenStreetMap; the tower is stylised and the heights of the ordinary buildings are generated. The idea is inspired by the work of Kaiven, @Kaiven_official on X.',
     views:[ { id:'kingdom-centre', label:'Build film', note:'One-minute film · then orbit and zoom', file:'projects/kingdom-centre/index.html' } ],
     site:[-190,-200,190,220],
     plan:[[-150,-25,110,170],[-38,-19,38,19]],
@@ -387,8 +397,8 @@ const PROJECTS = [
     void:[],
   },
   {
-    cat:'graphic', slug:'ruh-airport', created:'10.12.2026', title:'King Khalid International Airport', place:'Riyadh', year:'2026', size:'Island 1,320 × 800 m · 4 terminals · 2 runways',
-    desc:'مطار الملك خالد الدولي. A living miniature of RUH on a floating cutaway island, drawn entirely in code. Aircraft land, taxi to the jet bridges, are refuelled and loaded, push back and take off, while passengers move through a cut-open terminal and bags ride the conveyors in the hall beneath it. The light runs from golden hour through sunset to night and back. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera follows the action. The layout is compressed to fit the island. Hangar 1 holds Airframe 001, which is also listed as its own project: tap the pin on the hangar to go inside.',
+    cat:'graphic', slug:'ruh-airport', created:'10.12.2026', title:'King Khalid International Airport', place:'Riyadh', year:'2026', size:'Island 1,320 × 800 m · 4 of 5 passenger terminals · 2 runways',
+    desc:'مطار الملك خالد الدولي. A living miniature of RUH on a floating cutaway island, drawn entirely in code. Aircraft land, taxi to the jet bridges, are refuelled and loaded, push back and take off, while passengers move through a cut-open terminal and bags ride the conveyors in the hall beneath it. The light runs from golden hour through sunset to night and back. Drag to orbit, scroll or pinch to zoom, or leave it alone and the camera follows the action. The layout is compressed to fit the island, and four of the airport’s five passenger terminals are modelled. Hangar 1 holds Airframe 001, which is also listed as its own project: tap the pin on the hangar to go inside.',
     views:[ { id:'ruh-airport', label:'Living miniature', note:'Orbit and zoom · auto camera · day to night', file:'projects/ruh-airport/index.html' } ],
     site:[-660,-400,660,400],
     plan:[[-560,282,560,328],[-560,-343,560,-297],[-385,-110,-215,-20],[-185,-110,-15,-20],[15,-110,185,-20],[215,-110,385,-20],[470,-215,640,-100]],
@@ -457,7 +467,7 @@ const PROJECTS = [
     void:[[5.7,0,10.1,5.6],[19.8,9.9,28,13],[-5.6,9.9,.9,15.6]],
   },
   {
-    cat:'architecture', slug:'yousef-the-first', study:true, created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
+    cat:'architecture', slug:'yousef-the-first', study:true, created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'360 m² indoors · 612 m² with courts, pool and carport · one level',
     desc:'A courtyard house you enter through its own floor plan: the drawing becomes the house, room by room, from the reflecting pool at the door to the walled spa.',
     views:[ { id:'yousef-the-first', label:'Walkthrough', note:'Seven rooms, one walk', file:'projects/yousef-the-first/index.html' } ],
     site:[0,0,46,21],
@@ -465,7 +475,7 @@ const PROJECTS = [
     void:[[17,1,23,8],[12.5,8,15,14],[22,15,36,19.5],[43.5,1,46,7]],
   },
   {
-    cat:'architecture', slug:'villa', study:true, created:'13.11.2026', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
+    cat:'architecture', slug:'villa', study:true, created:'13.11.2026', title:'Villa Walkthrough', place:'', year:'2026', size:'Plot 49 × 47 m · 3 floors',
     desc:'A three-level villa built to scale from its plans. Walk it freely with the keyboard or by touch, jump between rooms, and switch any floor to its top-down plan.',
     views:[ { id:'villa', label:'Free walk', note:'Basement · ground · first', file:'projects/villa/index.html' } ],
     site:[0,0,49,47],
@@ -505,7 +515,7 @@ const PROJECTS = [
     void:[],
   },
   {
-    cat:'history', slug:'arabia', created:'17.11.2026', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 4 sources',
+    cat:'history', slug:'arabia', created:'17.11.2026', title:'Arabia: The Cradle of the Heavenly Messages', place:'Arabian Peninsula', year:'2026', size:'16 chapters · 3 books compared',
     desc:'الجزيرة العربية مهد الرسالات السماوية. An interactive map of the prophets’ story from Adam to Muhammad ﷺ, set across Arabia. The map flies to each chapter, an animated scene rises from the place itself with a recorded narrator, an era timeline runs below, and a side panel compares the concept with the books of Mansour, Salibi and al-Rubaie.',
     views:[ { id:'arabia', label:'Presentation', note:'Map · scenes · narrator · sources', file:'projects/arabia/index.html' } ],
     site:[0,0,30,26],
@@ -513,8 +523,8 @@ const PROJECTS = [
     void:[[1,6,8,24]],
   },
   {
-    cat:'history', slug:'yemen-exodus', created:'23.12.2026', title:'From Hadramawt to the “Promised Land”', place:'Southern Yemen', year:'2026', size:'115 names · 7 groups',
-    desc:'من حضرموت إلى «أرض الميعاد». An interactive map of Omar Shouter’s study of Torah geography: 115 biblical names with the Yemeni names he matches them to, placed on governorate and district boundaries over shaded relief. An animated journey follows the Exodus stations of Numbers 33, each group opens with its Torah passage, and every place shows how firmly it is located. Arabic and English.',
+    cat:'history', slug:'yemen-exodus', created:'23.12.2026', title:'From Hadramawt to the “Promised Land”', place:'Southern Yemen', year:'2026', size:'115 entries · 7 groups',
+    desc:'من حضرموت إلى «أرض الميعاد». An interactive map of Omar Shouter’s study of Torah geography: 115 entries, each a biblical name with the Yemeni name he matches it to, 102 of them placed on governorate and district boundaries over shaded relief. An animated journey follows the Exodus stations of Numbers 33, each group opens with its Torah passage, and every place shows how firmly it is located. Arabic and English.',
     views:[ { id:'yemen-exodus', label:'Interactive map', note:'Animated route · relief · Arabic and English', file:'projects/yemen-exodus/index.html' } ],
     site:[0,0,30,22],
     plan:[[3,7,12,13],[12,4,26,12],[9,13,17,17]],
@@ -634,7 +644,7 @@ function renderRegister(){
       body.innerHTML = `<h2></h2><p class="meta"><span class="made"></span><span></span><span></span><span></span></p><p class="desc"></p><div class="views"></div>`;
       body.querySelector('h2').textContent = p.title;
       if(p.status === 'prep'){ const bd = document.createElement('span'); bd.className = 'prepBadge'; bd.innerHTML = 'Under preparation <i lang="ar">تحت الإعداد</i>'; body.querySelector('h2').appendChild(bd); }
-      const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[2].textContent = p.size; m[3].remove();
+      const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[1].hidden = !p.place; m[2].textContent = p.size; m[3].remove();
       body.querySelector('.desc').textContent = p.desc;
       if(p.study){ const st = document.createElement('p'); st.className = 'study'; st.innerHTML = 'Design study, carried out with AI <i lang="ar" dir="rtl">دراسة تصميمية، نُفّذت بالذكاء الاصطناعي</i>'; body.querySelector('.meta').after(st); }
       if(p.status === 'prep'){ const sp = document.createElement('span'); sp.className = 'view main-view off'; sp.setAttribute('aria-disabled','true'); sp.innerHTML = '<b></b><small></small>'; sp.querySelector('b').textContent = p.views[0].label + ' · soon'; sp.querySelector('small').textContent = 'Opens when published'; body.querySelector('.views').appendChild(sp); art.append(no, thumb(p), body); list.appendChild(art); return; }
@@ -650,36 +660,65 @@ function renderRegister(){
 }
 
 /* ---------------- routing: #<view id> opens that view in the frame ---------------- */
-const viewer = $('#viewer'), frame = $('#frame'), load = $('#frameLoad');
+const viewer = $('#viewer'), load = $('#frameLoad');
+let frame = $('#frame');
 let current = null, openFile = null; /* openFile: the page now in the frame */
+let left = null; /* where the visitor left the register: scroll position and the project opened from there */
+/* every project gets a new frame. Changing the src of the same frame adds a step to the browser's history, and Back then had to be pressed twice */
+function newFrame(src){
+  const f = frame.cloneNode(false);
+  if(src) f.src = src; else f.removeAttribute('src');
+  f.addEventListener('load', ()=>{
+    if(!current || f !== frame) return;
+    load.classList.add('out');
+    try{ f.contentWindow.addEventListener('keydown', e=>{ /* Esc also works while the project has the focus, unless the project used it itself */
+      if(e.key === 'Escape' && !e.defaultPrevented && f === frame){ if(openPop) closePop(); else goHome(); } }); }catch(e){}
+  });
+  frame.replaceWith(f); frame = f;
+}
+function goHome(){
+  if(!current) return;
+  try{ history.pushState(null, '', location.pathname + location.search); }catch(e){ location.hash = ''; }
+  show('');
+}
+/* back in the register: the same place if this project was opened from there, otherwise the card of the project last seen */
+function returnTo(p){
+  const card = document.getElementById('p-' + p.slug);
+  if(left && (left.slug === p.slug || !card)) scrollTo(0, left.y); else if(card) card.scrollIntoView({ block:'start' });
+  const a = card && card.querySelector('a.view'); if(a) a.focus({ preventScroll:true });
+}
 function show(route){
   const r = ROUTES.get(route);
   if(!r){ // the register
     closePop(); viewer.hidden = true; document.body.classList.remove('viewing'); document.title = 'Built by Yousef';
-    if(current){ frame.src = 'about:blank'; current = openFile = null; }
+    if(current){ const p = ROUTES.get(current).p; current = openFile = null; newFrame(''); returnTo(p); left = null; }
     return;
   }
+  if(!current && !left && started) left = { y:scrollY, slug:r.p.slug };
   viewer.hidden = false; document.body.classList.add('viewing');
   document.title = r.v.label + ' · ' + r.p.title;
   $('#barTitle').textContent = r.p.title;
   const tabs = $('#tabs'); tabs.textContent = '';
   if(r.p.views.length > 1) r.p.views.forEach(v=>{ const a = document.createElement('a'); a.href = '#' + v.id; a.textContent = v.label; if(v.id === route) a.setAttribute('aria-current','page'); tabs.appendChild(a); });
+  const cur = tabs.querySelector('[aria-current]'); if(cur) tabs.scrollLeft = cur.offsetLeft - (tabs.clientWidth - cur.offsetWidth) / 2;
   const bs = $('#barShare'); bs.textContent = ''; bs.appendChild(shareMenu(r.p, [r.v, ...r.p.views.filter(v=>v !== r.v)], true));
   const n = OPEN.length, prev = OPEN[(r.pi - 1 + n) % n], next = OPEN[(r.pi + 1) % n];
-  $('#prevP').href = '#' + prev.views[0].id; $('#prevP').title = prev.title;
-  $('#nextP').href = '#' + next.views[0].id; $('#nextP').title = next.title;
+  $('#prevP').href = '#' + prev.views[0].id; $('#prevP').title = prev.title; $('#prevP').setAttribute('aria-label', 'Previous project: ' + prev.title);
+  $('#nextP').href = '#' + next.views[0].id; $('#nextP').title = next.title; $('#nextP').setAttribute('aria-label', 'Next project: ' + next.title);
   if(current !== route){ current = route;
     /* two views of one page differ only by #part: the page stays open and sends no load event, so no loading line */
     const [file, part] = r.v.file.split('#'), stays = part && file === openFile; openFile = file;
-    if(!stays) load.classList.remove('out');
-    frame.title = r.v.label + ' — ' + r.p.title; frame.src = r.v.file; }
+    let moved = false;
+    if(stays) try{ frame.contentWindow.location.replace(new URL(r.v.file, document.baseURI).href); moved = true; }catch(e){}
+    if(!moved){ load.classList.remove('out'); newFrame(r.v.file); }
+    frame.title = r.v.label + ' — ' + r.p.title; }
   frame.focus({ preventScroll:true });
 }
-frame.addEventListener('load', ()=>{ if(current) load.classList.add('out'); });
+let started = false; /* false while the first address opens: a direct link has no place in the register to go back to */
 const route = ()=> location.hash.replace(/^#/, '');
 addEventListener('hashchange', ()=>show(route()));
-$('#homeBtn').addEventListener('click', ()=>{ location.hash = ''; show(''); });
-addEventListener('keydown', e=>{ if(e.key === 'Escape' && current) { location.hash = ''; show(''); } });
+$('#homeBtn').addEventListener('click', goHome);
+addEventListener('keydown', e=>{ if(e.key === 'Escape') goHome(); });
 /* a project page can ask the site to open another view: parent.postMessage({ go:'<view id>' }, '*') */
 addEventListener('message', e=>{ if(e.source === frame.contentWindow && e.data && typeof e.data.go === 'string' && ROUTES.has(e.data.go)) location.hash = e.data.go; });
 /* links to other sites inside a project page: parent.postMessage({ open:'https://…' }, '*') opens them from the site itself */
@@ -704,7 +743,7 @@ $('#look').addEventListener('click', ()=>{ look = look === 'light' ? 'dark' : 'l
 
 renderFilters();
 renderRegister();
-show(route());
+show(route()); started = true;
 </script>
 <script src="assets/visits.js?v=2"></script>
 
