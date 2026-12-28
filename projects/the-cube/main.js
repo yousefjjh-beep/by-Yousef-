@@ -117,8 +117,9 @@ export function apply(q) {
 const el = id => document.getElementById(id), caps = [...document.querySelectorAll('[data-a]')];
 function words(p) { const o = (e, v) => e.style.opacity = v, start = 1 - sm(-PRE + .1, -PRE + .2, p); o(el('title'), Math.max(start, sm(-.01, .02, p) * (1 - sm(.06, .13, p)))); el('stage-name').textContent = p > -.4 ? 'مسقط الدور الأرضي' : 'مشروع من أوله: الموقع، الفكرة، ثم المبنى'; o(el('hint'), 1 - sm(-PRE + .02, -PRE + .07, p)); o(el('end'), sm(2.86, 2.91, p));
   for (const e of caps) { const a = +e.dataset.a, b = +e.dataset.b; o(e, sm(a, a + .02, p) * (1 - sm(b - .02, b, p))); } }
-function size() { const w = canvas.clientWidth, h = canvas.clientHeight; aspect = w / h; R.setPixelRatio(film ? 1 : Math.min(devicePixelRatio, phone ? 1.5 : 1.75) * quality); R.setSize(w, h, false); cam.aspect = aspect; pro.size(w, h, film ? 1 : Math.min(devicePixelRatio, 2)); dirty = true; }
-let quality = 1; addEventListener('resize', size); size();
+let quality = 1; const ratio = () => film ? 1 : Math.min(devicePixelRatio, phone ? 1.5 : 1.75) * quality; let moving = 1, sharp = true, still = 0;
+function size() { const w = canvas.clientWidth, h = canvas.clientHeight; aspect = w / h; R.setPixelRatio(ratio()); R.setSize(w, h, false); cam.aspect = aspect; pro.size(w, h, film ? 1 : Math.min(devicePixelRatio, 2)); dirty = true; }
+addEventListener('resize', size); size();
 
 let target = -PRE, shown = -9, lenis = null;
 // ---------- dark sheet by default, light on request ----------
@@ -146,6 +147,10 @@ else {
   gsap.registerPlugin(ScrollTrigger); lenis = new Lenis({ lerp: .085 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   const st = { p: 0 }; gsap.to(st, { p: 1, ease: 'none', scrollTrigger: { trigger: '#track', start: 'top top', end: 'bottom bottom', scrub: matchMedia('(prefers-reduced-motion:reduce)').matches ? true : .6 } });
   if (location.hash === '#walk') { const t = setInterval(() => { if (ready) { clearInterval(t); enter(0); } }, 60); }
-  let slow = 0, last = performance.now(); gsap.ticker.add(() => { const n = performance.now(), dt = n - last; last = n; if (walk.on) { if (dirty) { dirty = false; walk.wake(); } if (walk.tick(dt / 1000)) { R.render(scene, cam); if (dt > 45 && dt < 400) { if (++slow > 25 && quality > .55) { quality *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - 1); } return; }
+  let slow = 0, last = performance.now(); gsap.ticker.add(() => { const n = performance.now(), dt = n - last; last = n; if (walk.on) { // lighter picture while moving if the machine needs it, full picture again when he stands still
+      if (dirty) { dirty = false; walk.wake(); } const drew = walk.tick(dt / 1000);
+      if (drew) { R.render(scene, cam); still = 0; if (dt > 27 && dt < 400) { if (++slow > 10 && moving > .5) { moving *= .85; slow = 0; R.setPixelRatio(ratio() * moving); } } else slow = Math.max(0, slow - .5); if (sharp && moving < 1) { sharp = false; R.setPixelRatio(ratio() * moving); } }
+      else if (++still === 14 && !sharp && moving < 1) { sharp = true; R.setPixelRatio(ratio()); R.render(scene, cam); }
+      return; }
     target = -PRE + st.p * (END + PRE); if (Math.abs(target - shown) > .00001 || dirty) { dirty = false; shown = target; const three = apply(shown); if (three) R.render(scene, cam); if (three && ready && dt > 45 && dt < 400) { if (++slow > 25 && quality > .55) { quality *= .8; slow = 0; size(); } } else slow = Math.max(0, slow - 1); } });
 }
