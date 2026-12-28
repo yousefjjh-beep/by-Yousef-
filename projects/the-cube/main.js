@@ -1,4 +1,5 @@
 // Scene, light, camera path and scroll. One number, p (0 to 1), drives everything.
+import { stamp } from './logo.js';
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { U, makeMaterials, patch, lineMat, penMats, pen as PEN, V, Kit, glaze } from './kit.js';
@@ -115,7 +116,9 @@ export function apply(q) {
   return true;
 }
 const el = id => document.getElementById(id), caps = [...document.querySelectorAll('[data-a]')];
-function words(p) { const o = (e, v) => e.style.opacity = v, start = 1 - sm(-PRE + .1, -PRE + .2, p); o(el('title'), Math.max(start, sm(-.01, .02, p) * (1 - sm(.06, .13, p)))); el('stage-name').textContent = p > -.4 ? 'مسقط الدور الأرضي' : 'مشروع من أوله: الموقع، الفكرة، ثم المبنى'; o(el('hint'), 1 - sm(-PRE + .02, -PRE + .07, p)); o(el('end'), sm(2.86, 2.91, p));
+const MK = document.querySelectorAll('.mk'); let drawn = film ? 1 : 0; // the mark draws itself once when the page opens
+if (!film) { const t0 = performance.now() + 500, f = n => { drawn = cl((n - t0) / 2600, 0, 1); stamp(MK[0], drawn, document.documentElement.dataset.look === 'light' ? '#545454' : '#ece7db'); if (drawn < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); if (matchMedia('(prefers-reduced-motion:reduce)').matches) drawn = 1; }
+function words(p) { const o = (e, v) => e.style.opacity = v, start = 1 - sm(-PRE + .1, -PRE + .2, p); o(el('title'), Math.max(start, sm(-.01, .02, p) * (1 - sm(.06, .13, p)))); el('stage-name').textContent = p > -.4 ? 'مسقط الدور الأرضي' : 'مشروع من أوله: الموقع، الفكرة، ثم المبنى'; o(el('hint'), 1 - sm(-PRE + .02, -PRE + .07, p)); o(el('end'), sm(2.86, 2.91, p)); const B = document.documentElement.dataset.look === 'light' ? '#545454' : '#ece7db'; stamp(MK[0], drawn, B); stamp(MK[1], sm(2.80, 2.915, p), '#f4f1ea');
   for (const e of caps) { const a = +e.dataset.a, b = +e.dataset.b; o(e, sm(a, a + .02, p) * (1 - sm(b - .02, b, p))); } }
 let quality = 1; const ratio = () => film ? 1 : Math.min(devicePixelRatio, phone ? 1.5 : 1.75) * quality; let moving = 1, sharp = true, still = 0;
 function size() { const w = canvas.clientWidth, h = canvas.clientHeight; aspect = w / h; R.setPixelRatio(ratio()); R.setSize(w, h, false); cam.aspect = aspect; pro.size(w, h, film ? 1 : Math.min(devicePixelRatio, 2)); dirty = true; }
@@ -156,7 +159,7 @@ else {
   const gl = R.getContext(); let fence = null, sent = 0, held = 0, load = 16, level = 1; let slow = 0, last = performance.now(); gsap.ticker.add(() => { const n = performance.now(), dt = n - last; last = n; if (walk.on) { // never queue a frame before the card finished the last one; lighter picture while moving if it needs it, full picture again when he stands still
       held += Math.min(dt, 100);
       if (fence) { const q = gl.clientWaitSync(fence, 0, 0), ms = n - sent; if (q === gl.TIMEOUT_EXPIRED && ms < 3000) return; gl.deleteSync(fence); fence = null;
-        if (!sharp || moving === 1) { load += (Math.min(ms, 200) - load) * .25; if (load > 30 && moving > .45 && ++slow > 4) { moving = Math.max(.45, moving * .8); slow = 0; load = 20; } } }
+        if (ms < 250 && dt < 250 && (!sharp || moving === 1)) { load += (ms - load) * .15; if (load > 38 && moving > .6 && ++slow > 12) { moving = Math.max(.6, moving * .85); slow = 0; load = 20; } } }
       if (dirty) { dirty = false; walk.wake(); } const drew = walk.tick(held / 1000); held = 0;
       const send = () => { R.render(scene, cam); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); sent = performance.now(); };
       if (drew) { still = 0; if (moving < 1 && (sharp || level !== moving)) { sharp = false; level = moving; R.setPixelRatio(ratio() * moving); } send(); }

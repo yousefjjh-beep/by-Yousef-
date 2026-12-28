@@ -23,6 +23,7 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Al
 #hint{right:4vw;top:5vh;font-size:.95rem}
 .cap{right:4vw;bottom:7vh;max-width:24rem;opacity:0;color:#fff;font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.55;text-shadow:0 1px 18px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5)}
 .cap.dark{color:var(--ink);text-shadow:0 0 14px var(--paper),0 0 6px var(--paper)}
+.mk{display:block;width:clamp(8rem,12.5vw,12rem);aspect-ratio:480/415;margin:0 0 1.1rem auto}#title .mk{background:radial-gradient(closest-side,var(--paper) 62%,transparent);filter:drop-shadow(0 0 7px var(--paper)) drop-shadow(0 0 3px var(--paper))}#end .mk{filter:drop-shadow(0 1px 14px rgba(0,0,0,.55))}
 #load{inset:auto 4vw 3vh auto;font-size:.9rem;transition:opacity .6s}
 .ready #load{opacity:0}
 #end{right:4vw;bottom:7vh;color:#fff;opacity:0;text-shadow:0 1px 24px rgba(0,0,0,.6)}
@@ -56,7 +57,7 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Al
   <canvas id="c" aria-label="نموذج ثلاثي الأبعاد لمجمع The Cube"></canvas>
   <canvas id="pro" aria-label="موقع المشروع في الرياض ثم سكتشات الفكرة"></canvas>
   <div class="o" id="hint">مرّر للأسفل، وننزل على الموقع</div>
-  <div class="o" id="title"><h1 dir="ltr">The Cube</h1><p>مجمع تجاري في العريجاء، الرياض<br><span id="stage-name"></span></p></div>
+  <div class="o" id="title"><canvas class="mk" aria-label="شعار المكتب الهندسي"></canvas><h1 dir="ltr">The Cube</h1><p>مجمع تجاري في العريجاء، الرياض<br><span id="stage-name"></span></p></div>
   <div class="o cap dark" data-a="-2.08" data-b="-1.8">العريجاء الغربية، جنوب غرب الرياض.</div>
   <div class="o cap dark" data-a="-1.79" data-b="-1.61">الأرض على زاوية الدائري الغربي مع طريق ابن حزم.</div>
   <div class="o cap dark" data-a="-1.58" data-b="-1.465">الفكرة تبدأ من الساحة: السيارة تدخل من جهة، وتطلع من الثانية.</div>
@@ -73,7 +74,7 @@ html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Al
   <div class="o cap" data-a="1.67" data-b="1.78">الممر يوصل الساحة بالشارع الخلفي، وفوقه تراس مفتوح.</div>
   <div class="o cap" data-a="2.12" data-b="2.27">محل 07: 255.75 م²، فيه البار، وبابه على التراس.</div>
   <div class="o cap" data-a="2.38" data-b="2.52">تراس واحد متصل فوق المحلات الأربعة.</div>
-  <div class="o" id="end"><h2 dir="ltr">The Cube</h2><p>العريجاء، الرياض</p></div>
+  <div class="o" id="end"><canvas class="mk" aria-label="شعار المكتب الهندسي"></canvas><h2 dir="ltr">The Cube</h2><p>العريجاء، الرياض</p></div>
   <div class="o" id="load">جاري تجهيز المبنى…</div>
 </div>
 <button id="go" type="button">تجوّل بنفسك</button>

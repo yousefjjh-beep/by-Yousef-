@@ -1,5 +1,6 @@
 // The opening: where the plot is in Riyadh, then the idea in sketches, then the sketch becomes the plan sheet.
 // Drawn in 2D on the same paper and in the same metres as the model, so it lands exactly on the plan.
+import { mark, BOX } from './logo.js';
 import { MAP } from './map.js';
 import { KERB } from './data.js';
 
@@ -163,8 +164,6 @@ say('PERSPECTIVE VIEW', PX - 2, PY - 6.6, 2.7, 'per', { al: 'left' });
 
 // ---------- the board: name, key pieces and the line that ties them ----------
 const BX = 148, BY = 0, BR = [-19, -58, 187, 53]; group('board'); {
-  const m = [BX + 2, BY + 22]; // the mark: his L around the court, in black, with an orange square
-  fill([[m[0], m[1] + 14], [m[0] + 4.4, m[1] + 14], [m[0] + 5.6, m[1] + 4.6], [m[0] + 14, m[1] + 4.6], [m[0] + 14.8, m[1]], [m[0] + 1.6, m[1]]], INK, { cost: 5 }); fill([[m[0] + 7.2, m[1] + 6.4], ...Array.from({ length: 12 }, (_, i) => [m[0] + 7.2 + Math.cos(i / 11 * 1.571) * 7, m[1] + 6.4 + Math.sin(i / 11 * 1.571) * 7])], ORG, { cost: 2 }); // the court inside its arc of road
   put([[BX - 1.6, BY + 44], [BX - 1.6, BY - 22]], { w: 2.4, amp: 0, a: 1 }); for (const y of [BY + 14, BY - 14]) { put(Array.from({ length: 22 }, (_, i) => [BX - 1.6 + Math.cos(i * .31) * 1.3, y + Math.sin(i * .31) * 1.3]), { w: 2, amp: 0, step: .3 }); put([[BX - 1.6, y], [BX - 1.6, y]], { m: 1.2, amp: 0, cost: .3 }); }
   // pieces: concrete panel, brick, slats
   const D = (i) => box4(BX + 2 + i * 12, BY - 12, BX + 12 + i * 12, BY - 2); conc(D(0)); panels(D(0), 2, 2, .2); shade([D(0)[0], D(0)[1], [D(0)[1][0], D(0)[1][1] + 5]], .5, .9); ink(D(0), 3.4); brick(D(1), 12, { k: 2.2 }); ink(D(1), 3.4); wood(D(2), 12); ink(D(2), 3.4);
@@ -227,6 +226,7 @@ export function prologue(canvas) {
     if (p < -1.08 - SH) map(p + SH, v);
     set(g, v); const wob = 1 - sm(-.05, -.005, p), notes = 1 - sm(-.055, -.018, p), rest = 1 - sm(-.05, -.015, p), fs = v.f, l = v.x - fs * W / H * .56, rr = v.x + fs * W / H * .56, T = v.y + fs * .56, B = v.y - fs * .56, box = { sec: SR, north: [NX - 8, NY - 8, NX + 66, NY + 24], east: [EX - 10, EY - 8, EX + 64, EY + 24], per: [PX - 8, PY - 10, PX + 88, PY + 48], board: BR };
     for (const [n, a, b] of PLAY) { const D = DIAG.includes(n), t = cl((p - a) / (b - a)); if (t <= 0) continue; const R = D ? [-16, -14, 50, 46] : box[n]; if (R[2] < l || R[0] > rr || R[3] < B || R[1] > T) continue; draw(n, D ? ease(t) : t, v, D ? wob : 1, D ? (n === 'court' && p < -.6 ? 1 - .45 * sm(-1.47, -1.4, p) : 1) : rest, D ? notes : 1);
+      if (n === 'board') { const q = scr(v, BX + .4, BY + 42.6), k = 20 / BOX[1] * H / v.f; g.save(); g.setTransform(dpr * k, 0, 0, dpr * k, q[0] * dpr, q[1] * dpr); mark(g, t / .95, TH.ink === INK ? '#545454' : TH.ink, rest); g.restore(); } // his office's mark
       for (const w of words) if (w.g === n) { const q = scr(v, w.x, w.y), px = w.s * H / v.f; if (px > 5) text(w.t, q[0], q[1], px, sm(.55, .9, t) * rest, { al: w.al || 'center', d: 'ltr', w: w.w || (w.hand ? 500 : 500), bare: !w.hand }); } set(g, v); }
   } };
 }
