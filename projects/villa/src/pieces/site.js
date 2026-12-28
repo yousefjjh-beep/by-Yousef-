@@ -163,6 +163,7 @@ export function build(ctx) {
     [24, 39, 28.3, 40.5],    // men-patio stair opening at grade
     [5, 0.5, 17, 5],         // b_garage car ramp
     [34.5, 0, 49, 15],       // b_wellness pool court
+    [41.8, 21.3, 44.85, 23.72], // service stair to the basement
   ];
   const HOUSE = [
     [7.3, 3.8, 34.5, 14.6], [22, 2.1, 29.5, 3.8], [29.5, 0, 34.5, 3.8], [7.3, 14.6, 17, 20],

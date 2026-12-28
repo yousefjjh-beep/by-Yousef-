@@ -180,7 +180,7 @@ export function build(ctx) {
   rail(29.06, 14.75, 32.1, 14.75);
   rail(27.05, 14.75, 28.9, 14.75); rail(28.9, 14.75, 28.9, 21.5); rail(28.9, 21.5, 33.95, 21.5); rail(33.95, 21.5, 33.95, 23.6); // family void
   // service stair: guard over the lower run (assumed north half), arrival on south half at x 42
-  rail(42.0, 21.4, 42.0, 22.5); rail(42.0, 22.5, 44.1, 22.5);
+  rail(42.0, 22.5, 42.0, 23.6); rail(42.0, 22.5, 44.1, 22.5); // the flight arrives in the north lane, so the guard stands at the south one
 
   // ------------------------------------------------------------------ plan-drawing X over the double-height voids
   // (the architect's "open to below" cross; drawn only in the orthographic plan view, invisible at eye level)

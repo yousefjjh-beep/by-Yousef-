@@ -1,11 +1,12 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Villa Walkthrough</title>
+<meta name="claude:search" content="A 3D villa on three floors that you walk through in the browser: tap or click the floor to glide there, drag to look around, open the numbered plan to jump to any room, use the stair buttons to change floor, or start a guided tour. Arabic and English. Also: house walkthrough, virtual tour, floor plan.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500&family=Karla:wght@400;600&family=Marcellus&display=swap">
 <style>
-  /* Layout: full-bleed 3D canvas; one floating plan-legend panel top-left, like a drawing's title block. Single deliberate dark look. */
+  /* Layout: full-bleed 3D canvas; everything you press comes from walk-nav/ (plan bottom-left, walk button bottom-right, tour on top). Single deliberate dark look. */
   :root {
     --bg: #1b1916;          /* night sky behind the canvas */
     --panel: rgba(27, 25, 22, .84);
@@ -20,38 +21,13 @@
   }
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); font: 13px/1.4 var(--body); }
   canvas { display: block; touch-action: none; }
-  .ui { position: fixed; z-index: 2; }
-  #panel {
-    top: calc(12px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px));
-    width: 236px; max-height: calc(100% - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; backdrop-filter: blur(6px);
-  }
-  #panel h1 { font: 400 17px/1.2 var(--display); letter-spacing: .04em; margin: 0 28px 2px 0; text-wrap: balance; }
-  #panel .sub { color: var(--muted); font-size: 11.5px; margin: 0 0 8px; }
-  #panel.collapsed #rooms, #panel.collapsed #help, #panel.collapsed .sub { display: none; }
-  #toggle { position: absolute; top: 8px; right: 8px; background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 16px; padding: 4px; border-radius: 4px; }
-  .lv { margin: 10px 0 4px; }
-  .lvh { display: flex; justify-content: space-between; align-items: center; color: var(--accent); font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px solid var(--rule); }
-  .lvh button { background: transparent; border: 1px solid var(--accent); color: var(--accent); border-radius: 4px; font: 600 10.5px var(--body); letter-spacing: .06em; padding: 2px 7px; cursor: pointer; }
-  .lvh button.on { background: var(--accent); color: var(--bg); }
-  button.room { display: block; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 0; padding: 4px 6px; border-radius: 4px; cursor: pointer; font: 12.5px var(--body); }
-  button.room:hover { background: rgba(243, 237, 227, .08); }
-  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  #help { color: var(--muted); font-size: 11.5px; margin-top: 10px; border-top: 1px solid var(--rule); padding-top: 8px; }
-  #help kbd { font: 10.5px var(--mono); border: 1px solid var(--rule); border-radius: 3px; padding: 0 3px; color: var(--ink); }
-  #status { top: 50%; left: 50%; transform: translate(-50%, -50%); font: 400 18px var(--display); letter-spacing: .04em; color: var(--ink); text-align: center; }
-  @media (max-width: 600px) { #panel { width: auto; right: max(16px, env(safe-area-inset-right, 0px)); max-height: 45%; } }
+  #name { position: fixed; z-index: 2; margin: 0; top: calc(20px + env(safe-area-inset-top, 0px)); left: max(16px, env(safe-area-inset-left, 0px)); max-width: 46vw; font: 400 18px/1.2 var(--display); letter-spacing: .04em; text-shadow: 0 1px 10px rgba(0,0,0,.6), 0 0 2px rgba(0,0,0,.5); pointer-events: none; }
+  #status { position: fixed; z-index: 4; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 24px; background: var(--bg); text-align: center; font: 400 20px/1.35 var(--display); letter-spacing: .03em; }
+  #status p { margin: 0; } #status p[lang=ar] { font: 500 18px/1.5 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; letter-spacing: 0; }
+  #status u { display: block; width: min(240px, 60vw); height: 3px; margin-top: 14px; border-radius: 2px; background: var(--rule); overflow: hidden; } #status i { display: block; height: 100%; width: 8%; background: var(--accent); transition: width .3s; }
 </style>
-<div id="panel" class="ui">
-  <button id="toggle" aria-label="Collapse panel">☰</button>
-  <h1>Villa Walkthrough</h1>
-  <p class="sub">Basement, ground and first floor, built to scale from the plans (49 × 47 m plot).</p>
-  <div id="rooms"></div>
-  <div id="help">Walk with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys, hold <kbd>Shift</kbd> to run. Drag to look around; double-click to lock the mouse. On a phone, drag the left half to walk and the right half to look. <kbd>P</kbd> or a floor’s “plan” button shows the top-down plan. Pick a room to jump there; stairs connect the floors.</div>
-</div>
-<div id="status" class="ui">Building the house…</div>
-<script>if (innerWidth <= 600) document.getElementById('panel').classList.add('collapsed'); /* phones start with the view, the room list opens from ☰ */
-document.getElementById('toggle').onclick = () => document.getElementById('panel').classList.toggle('collapsed');</script>
-<script type="module" src="./src/main.js"></script>
+<h1 id="name">Villa Walkthrough</h1>
+<div id="status" role="status"><p lang="ar" dir="rtl">نبني البيت…</p><p>Building the house…</p><u><i></i></u></div>
+<script type="module" src="./src/main.js?v=2"></script>
 
 </body></html>

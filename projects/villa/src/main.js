@@ -3,11 +3,13 @@ import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 import { mergeGeometries } from '../vendor/BufferGeometryUtils.js';
 import { makeCtx, L, SITE } from './lib.js';
 import { PIECES } from './pieces/index.js';
+import { createWalkNav } from '../walk-nav/walk-nav.js';
+import { VILLA } from '../nav/villa.js';
 
 const qs = new URLSearchParams(location.search);
 const SHOT = qs.get('shot');            // 'top' | 'eye' | 'cam' (headless screenshot modes)
 const ONLY = qs.get('only');            // comma list of piece ids to build (default: all)
-const status = (t) => { const el = document.getElementById('status'); if (el) el.textContent = t; };
+const status = (t) => { const el = document.getElementById('status'); if (!el) return; if (typeof t === 'number') el.querySelector('i').style.width = Math.round(8 + t * 92) + '%'; else if (t) el.textContent = t; else el.remove(); };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!SHOT });
 renderer.setPixelRatio(SHOT ? 1 : Math.min(devicePixelRatio, 2));
@@ -45,9 +47,11 @@ far.userData.isFarPlane = true; far.userData.siteHole = true;
 const reg = { walk: [far], collide: [], rooms: [], views: {} };
 const groups = {};
 
-async function buildAll() {
+async function buildAll(tell) {
   const list = ONLY ? PIECES.filter((p) => ONLY.split(',').includes(p.id)) : PIECES;
+  let done = 0;
   for (const p of list) {
+    tell?.(done++ / list.length); await new Promise((r) => setTimeout(r));
     const g = new THREE.Group(); g.name = p.id; scene.add(g); groups[p.id] = g;
     try {
       const mod = await import(`./pieces/${p.id}.js?v=${Date.now()}`);
@@ -61,29 +65,12 @@ async function buildAll() {
 }
 
 // ---------------------------------------------------------------------------
-// Walk controls: WASD / arrows, drag to look (or click for pointer lock), Shift to run.
+// The visitor. Moving, looking, the plan and the tour live in walk-nav/ (shared by every house); this file keeps the body: size, walls, stairs.
 // ---------------------------------------------------------------------------
 const cam = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 600);
 // the walk starts in the street, on the axis of the open gate, looking in
 const START = { x: -5.2, z: 18.45, yaw: -Math.PI / 2 };
 const player = { pos: new THREE.Vector3(START.x, L.GRADE, START.z), yaw: START.yaw, pitch: 0, vy: 0, eye: 1.62 };
-const keys = {}; let dragging = false, lx = 0, ly = 0;
-addEventListener('keydown', (e) => { keys[e.code] = true; if (e.code === 'KeyP') togglePlan(); });
-addEventListener('keyup', (e) => { keys[e.code] = false; });
-renderer.domElement.addEventListener('mousedown', (e) => { dragging = true; lx = e.clientX; ly = e.clientY; });
-addEventListener('mouseup', () => { dragging = false; });
-renderer.domElement.addEventListener('dblclick', () => renderer.domElement.requestPointerLock?.());
-addEventListener('mousemove', (e) => {
-  const locked = document.pointerLockElement === renderer.domElement;
-  if (!dragging && !locked) return;
-  const dx = locked ? e.movementX : e.clientX - lx, dy = locked ? e.movementY : e.clientY - ly; lx = e.clientX; ly = e.clientY;
-  player.yaw -= dx * 0.0035; player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - dy * 0.0035));
-});
-// touch: left half = move joystick, right half = look
-const touch = { move: null, look: null };
-renderer.domElement.addEventListener('touchstart', (e) => { for (const t of e.changedTouches) { const s = { id: t.identifier, x: t.clientX, y: t.clientY, cx: t.clientX, cy: t.clientY }; if (t.clientX < innerWidth / 2) touch.move = s; else touch.look = s; } e.preventDefault(); }, { passive: false });
-renderer.domElement.addEventListener('touchmove', (e) => { for (const t of e.changedTouches) { if (touch.move?.id === t.identifier) { touch.move.cx = t.clientX; touch.move.cy = t.clientY; } if (touch.look?.id === t.identifier) { player.yaw -= (t.clientX - touch.look.cx) * 0.005; player.pitch = Math.max(-1.4, Math.min(1.4, player.pitch - (t.clientY - touch.look.cy) * 0.005)); touch.look.cx = t.clientX; touch.look.cy = t.clientY; } } e.preventDefault(); }, { passive: false });
-renderer.domElement.addEventListener('touchend', (e) => { for (const t of e.changedTouches) { if (touch.move?.id === t.identifier) touch.move = null; if (touch.look?.id === t.identifier) touch.look = null; } });
 
 let boxes = [];
 function prepCollision() {
@@ -95,22 +82,29 @@ function groundAt(x, z, footY) {
   const hits = down.intersectObjects(reg.walk, true); return hits.length ? hits[0].point.y : null;
 }
 function blocked(x, z, footY) {
-  const r = 0.22;
+  const r = 0.18;
   for (const b of boxes) {
-    if (b.max.y < footY + 0.45 || b.min.y > footY + 1.75) continue;
+    if (b.max.y < footY + 0.45 || b.min.y > footY + 1.66) continue;
     if (x + r > b.min.x && x - r < b.max.x && z + r > b.min.z && z - r < b.max.z) return true;
   }
   return false;
 }
-function step(dt) {
-  const sp = (keys.ShiftLeft || keys.ShiftRight ? 4.2 : 1.9) * dt;
-  let f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  let s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0);
-  if (keys.ArrowLeft) player.yaw += 1.8 * dt; if (keys.ArrowRight) player.yaw -= 1.8 * dt;
-  if (touch.move) { f -= (touch.move.cy - touch.move.y) / 60; s += (touch.move.cx - touch.move.x) / 60; f = Math.max(-1, Math.min(1, f)); s = Math.max(-1, Math.min(1, s)); }
+// f, s = metres forward and sideways this frame
+function step(dt, f = 0, s = 0) {
   const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), rx = -fz, rz = fx;
-  const dx = (fx * f + rx * s) * sp, dz = (fz * f + rz * s) * sp; const p = player.pos;
-  if (!blocked(p.x + dx, p.z, p.y)) p.x += dx; if (!blocked(p.x, p.z + dz, p.y)) p.z += dz;
+  const dx = fx * f + rx * s, dz = fz * f + rz * s; const p = player.pos, x0 = p.x, z0 = p.z;
+  // (held by something you were placed against, like a sofa: let the first step out)
+  const stuck = blocked(p.x, p.z, p.y);
+  if (stuck || !blocked(p.x + dx, p.z, p.y)) p.x += dx; if (stuck || !blocked(p.x, p.z + dz, p.y)) p.z += dz;
+  // walking into the edge of a doorway: slide along to the opening instead of stopping dead
+  const want = Math.hypot(dx, dz), px = p.x - x0, pz = p.z - z0;
+  if (want > 1e-4 && px * dx + pz * dz < want * want * 0.4) {
+    const ux = dx / want, uz = dz / want;
+    find: for (let o = 0.08; o <= 0.56; o += 0.08) for (const q of [o, -o]) {
+      const sx = -uz * q, sz = ux * q; if (blocked(p.x + sx, p.z + sz, p.y) || blocked(p.x + sx + ux * 0.35, p.z + sz + uz * 0.35, p.y)) continue;
+      const m = Math.min(want * 0.8, Math.abs(q)) * Math.sign(q); if (!blocked(p.x - uz * m, p.z + ux * m, p.y)) { p.x -= uz * m; p.z += ux * m; } break find;
+    }
+  }
   const g = groundAt(p.x, p.z, p.y);
   if (g !== null && g <= p.y + 0.55 && g >= p.y - 0.05) { p.y = g; player.vy = 0; }
   else { player.vy -= 9.8 * dt; p.y += player.vy * dt; if (g !== null && p.y < g) { p.y = g; player.vy = 0; } }
@@ -121,7 +115,6 @@ function step(dt) {
 // Plan (top-down cutaway) mode, used by the UI and by screenshots
 // ---------------------------------------------------------------------------
 const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100);
-let planMode = false; let planLevel = 'G';
 const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
 function framePlan(bbox, level, w = innerWidth, h = innerHeight) {
   const [x0, z0, x1, z1] = bbox; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -171,54 +164,30 @@ function planLighting(on, cx = SITE.w / 2, cz = SITE.d / 2) {
   }
   sun.target.updateMatrixWorld();
 }
-function togglePlan(level) {
-  planMode = level ? true : !planMode; if (level) planLevel = level;
-  if (planMode) framePlan([0, 0, SITE.w, SITE.d], planLevel); else { planLighting(false); scene.traverse((o) => { if (o.isMesh) { o.visible = true; setGrey(o, 0); } }); scene.fog = new THREE.Fog('#cfe0ec', 80, 260); }
-  document.querySelectorAll('[data-plan]').forEach((b) => b.classList.toggle('on', planMode && b.dataset.plan === planLevel));
-}
-
 // ---------------------------------------------------------------------------
-function updateCam() {
-  cam.position.set(player.pos.x, player.pos.y + player.eye, player.pos.z);
-  cam.rotation.set(player.pitch, player.yaw, 0, 'YXZ');
-}
-function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (planMode) framePlan([0, 0, SITE.w, SITE.d], planLevel); }
+function resize() { renderer.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); nav?.redraw(); }
 addEventListener('resize', resize);
-
-function buildUI() {
-  const ui = document.getElementById('rooms'); if (!ui) return;
-  const byLevel = { B: [], G: [], F: [] }; reg.rooms.forEach((r) => (byLevel[r.level] || (byLevel[r.level] = [])).push(r));
-  const names = { B: 'Basement', G: 'Ground', F: 'First' };
-  ui.innerHTML = '';
-  for (const lv of ['G', 'F', 'B']) {
-    const sec = document.createElement('div'); sec.className = 'lv';
-    sec.innerHTML = `<div class="lvh"><span>${names[lv]} floor</span><button data-plan="${lv}" title="Top-down plan view">plan</button></div>`;
-    byLevel[lv].sort((a, b) => a.name.localeCompare(b.name)).forEach((r) => {
-      const b = document.createElement('button'); b.textContent = r.name; b.className = 'room';
-      b.onclick = () => { if (planMode) togglePlan(); player.pos.set(r.x, L[lv] + (r.dy || 0), r.z); player.yaw = r.yaw ?? player.yaw; player.pitch = 0; player.vy = 0; };
-      sec.appendChild(b);
-    });
-    ui.appendChild(sec);
-  }
-  ui.querySelectorAll('[data-plan]').forEach((b) => (b.onclick = () => { if (planMode && planLevel === b.dataset.plan) togglePlan(); else togglePlan(b.dataset.plan); }));
-  const start = document.createElement('button'); start.className = 'room'; start.textContent = 'Front gate (start)';
-  start.onclick = () => { if (planMode) togglePlan(); Object.assign(player, { yaw: START.yaw, pitch: 0, vy: 0 }); player.pos.set(START.x, L.GRADE, START.z); };
-  ui.prepend(start);
-}
+let nav = null;
 
 async function main() {
-  status('Building the house…');
-  await buildAll(); prepCollision();
+  status(0);
+  const walkMap = fetch('./nav/villa.json').then((r) => r.json());
+  await buildAll((k) => status(k)); prepCollision();
   if (SHOT) return shotMode();
   mergeStatic();
-  buildUI(); status('');
-  document.getElementById('help')?.classList.add('show');
-  let last = performance.now();
+  nav = createWalkNav({ THREE, scene, camera: cam, canvas: renderer.domElement, player, step, map: await walkMap, ...VILLA });
+  // the house stands still, so its shadows are drawn once; the picture is drawn again only when something moves
+  renderer.render(scene, cam); renderer.shadowMap.autoUpdate = false;
+  status(''); nav.start();
+  let last = performance.now(), slow = 0, ratio = renderer.getPixelRatio();
   renderer.setAnimationLoop((t) => {
-    const dt = Math.min(0.05, (t - last) / 1000); last = t;
-    if (!planMode) { step(dt); updateCam(); renderer.render(scene, cam); } else renderer.render(scene, ortho);
+    const gap = t - last, dt = Math.min(0.05, gap / 1000); last = t;
+    if (!nav.update(dt)) { slow = 0; return; }
+    renderer.render(scene, cam);
+    // on a phone that can't keep up, draw a little less sharp and stay smooth
+    if (gap < 400) { slow = slow * 0.95 + gap * 0.05; if (slow > 34 && ratio > 1) { ratio = Math.max(1, ratio * 0.8); renderer.setPixelRatio(ratio); slow = 0; nav.redraw(); } }
   });
-  window.__ready = true;
+  window.__ready = true; window.__nav = nav;
 }
 
 // Merge static meshes that share a material (and the same plan-view behaviour) to cut draw calls.
@@ -274,5 +243,5 @@ function shotMode() {
   }
   window.__ready = true;
 }
-window.__house = { scene, reg, PIECES, player, step, keys, renderer, renderOnce: () => { updateCam(); renderer.render(scene, cam); }, cam };
-main().catch((e) => { console.error(e); status('Error: ' + e.message); window.__ready = true; });
+window.__house = { framePlan, ortho, PIECE_L: L, SITE, groups, scene, reg, PIECES, player, step, renderer, cam };
+main().catch((e) => { console.error(e); status('ما قدر هذا الجهاز يفتح البيت ثلاثي الأبعاد. This device could not open the 3D house.'); window.__ready = true; });
