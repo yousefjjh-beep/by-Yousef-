@@ -136,6 +136,10 @@ h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(52px,6.2vw
 .proj .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .study{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--amber)}.study i{font-style:normal;margin-inline-start:.7em;font-family:inherit;unicode-bidi:isolate}
 .proj p.desc{margin:10px 0 0;max-width:62ch;line-height:1.6;color:var(--ink-2)}
+.proj p.desc[lang=ar]{font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;font-size:14px;line-height:1.8}
+.more{max-width:62ch;margin-top:4px;color:var(--ink-2);line-height:1.6}
+.more summary{display:inline-block;padding:10px 0;cursor:pointer;color:var(--amber);list-style:none}.more summary::-webkit-details-marker{display:none}.more summary:hover{text-decoration:underline}
+.more p{margin:0}
 .views{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .view{display:grid;gap:3px;min-width:200px;text-align:left;text-decoration:none;background:var(--paper);border:1px solid var(--ink);padding:9px 12px 8px;box-shadow:3px 3px 0 var(--ink-3);transition:box-shadow .15s, border-color .15s}
 .view:hover{border-color:var(--amber);box-shadow:3px 3px 0 var(--amber)}
@@ -541,6 +545,109 @@ const PROJECTS = [
     void:[[8.2,15,10.8,24.5],[1.2,25,10.8,28]],
   },
 ];
+/* the short text of each card, in English and Arabic; the full `desc` opens under "Full text" */
+const SHORT = {
+ "haram-evolution": {
+  "en": "How the Holy Mosque grew around the Kaaba, in 32 seconds: a low wall, colonnades, Ottoman domes, then the Saudi expansions. Historic walls, heights and dome counts are approximate.",
+  "ar": "المسجد الحرام عبر العصور. كيف كبر المسجد الحرام حول الكعبة في 32 ثانية: جدار قصير، ثم أروقة، ثم قباب عثمانية، ثم التوسعات السعودية. الجدران والارتفاعات وأعداد القباب التاريخية تقريبية."
+ },
+ "al-harith": {
+  "en": "How one man’s name became an Arabic saying for ruthlessness. Eighteen AI-generated scenes, after Hammoud Al-Sahoud’s telling in the Sura podcast.",
+  "ar": "أفتك من الحارث بن ظالم. كيف صار اسم رجل واحد مثلًا عند العرب في الفتك؟ ثمانية عشر مشهدًا مولّدة بالذكاء الاصطناعي، على رواية حمود الصاهود في بودكاست سُرى."
+ },
+ "prophets-timeline": {
+  "en": "The Quranic eras from Adam to the birth of Moses, after Dr. Yousef Abu Awwad’s study. Where his reading differs from most commentators, the page says so. No prophet is depicted, and the film scenes are AI-generated.",
+  "ar": "التحقيب الزمني للأنبياء والرسل. العصور القرآنية من آدم إلى مولد موسى، على دراسة الدكتور يوسف أبو عواد. وحيث تختلف قراءته عن أكثر المفسرين تذكر الصفحة ذلك. لا يُصوَّر أي نبي، ومشاهد الفيلم مولّدة بالذكاء الاصطناعي."
+ },
+ "arabia": {
+  "en": "A map that sets the prophets’ story, from Adam to Muhammad ﷺ, across Arabia. Sixteen animated chapters with a narrator, compared with the books of Mansour, Salibi and al-Rubaie.",
+  "ar": "الجزيرة العربية مهد الرسالات السماوية. خريطة تضع قصة الأنبياء، من آدم إلى محمد ﷺ، في جزيرة العرب. ستة عشر فصلًا متحركًا مع راوٍ، ومقارنة بكتب منصور والصليبي والربيعي."
+ },
+ "yemen-exodus": {
+  "en": "Omar Shouter’s study of Torah geography on a map: each biblical name beside the Yemeni name he matches it to, and an animated journey along the Exodus stations.",
+  "ar": "من حضرموت إلى «أرض الميعاد». دراسة عمر شوتر لجغرافيا التوراة على خريطة: كل اسم توراتي وبجانبه الاسم اليمني الذي يقابله عنده، ورحلة متحركة على محطات الخروج."
+ },
+ "vision-2030": {
+  "en": "A talk told with one golden line that never cuts. It becomes a deadline, a growth curve, the Riyadh skyline, a metro route and a football pitch. Figures are as of November 2026, with sources.",
+  "ar": "رؤية ٢٠٣٠. عرض يُروى بخط ذهبي واحد لا ينقطع. يصير موعدًا ومنحنى نمو وأفق الرياض وخط مترو وملعب كرة. الأرقام حتى نوفمبر 2026 ومعها مصادرها."
+ },
+ "al-haramain": {
+  "en": "Makkah rises around the Kaaba, then the road runs 419 km to Madinah, the Green Dome and the opening umbrellas. Built from map data; some heights and positions are approximate.",
+  "ar": "الحرمان الشريفان. ترتفع مكة حول الكعبة، ثم يمتد الطريق 419 كم إلى المدينة المنورة والقبة الخضراء والمظلات وهي تنفتح. مبنية من بيانات الخرائط، وبعض الارتفاعات والمواضع تقريبية."
+ },
+ "al-masjid-al-haram": {
+  "en": "The Holy Mosque as a small island you can walk into, in afternoon, sunset or night light. Distances were read off the map by eye, and the halls are my own arrangement.",
+  "ar": "المسجد الحرام جزيرة صغيرة تدخلها ماشيًا، في ضوء العصر أو الغروب أو الليل. المسافات مقروءة من الخريطة بالعين، وترتيب القاعات من عندي."
+ },
+ "golden-hour": {
+  "en": "A sunset photograph I took in Laguna Beach in summer 2026, taken apart into four layers. Scroll, and the camera walks between them toward the sun. What the people hide is painted in.",
+  "ar": "صورة غروب التقطتها في لاغونا بيتش صيف 2026، مفككة إلى أربع طبقات. مرّر الصفحة فتمشي الكاميرا بينها نحو الشمس. ما يخفيه الناس مرسوم لا مصوّر."
+ },
+ "kingdom-centre": {
+  "en": "The tower puts itself together at dusk on Olaya’s real streets: level by level, then the arch, then the sky bridge. The tower is stylised, and the heights of ordinary buildings are generated.",
+  "ar": "مركز المملكة. البرج يتركّب وقت الغسق على شوارع العليا الحقيقية: طابقًا طابقًا، ثم القوس، ثم الجسر المعلق. شكل البرج مبسّط، وارتفاعات المباني العادية مولّدة."
+ },
+ "airframe-001": {
+  "en": "A four-engine wide-body drawn at full size on a hangar floor, then built off that drawing. Go in through an engine, climb to the flight deck and take off at dusk. The livery and cabins are original designs.",
+  "ar": "طائرة عريضة بأربعة محركات، مرسومة بحجمها الكامل على أرض الحظيرة ثم تُبنى فوق رسمتها. ادخلها من أحد المحركات واصعد إلى قمرة القيادة وأقلع عند الغسق. طلاؤها ومقصوراتها تصميم أصلي."
+ },
+ "ruh-airport": {
+  "en": "The airport as a small working world: aircraft land, load and take off while bags ride below the terminal, from golden hour to night. The layout is compressed to fit the island.",
+  "ar": "مطار الملك خالد الدولي. عالم صغير يعمل: طائرات تهبط وتُحمَّل وتقلع، والحقائب تسير تحت الصالة، من الساعة الذهبية إلى الليل. المخطط مضغوط ليتسع له المجسّم."
+ },
+ "draft-to-build": {
+  "en": "A real AutoCAD drawing, drafted again line by line, then raised in 3D from the same lines, down to the furniture. The grid and the thicker external walls are added to the drawing.",
+  "ar": "لوحة أوتوكاد حقيقية تُرسم من جديد خطًا خطًا، ثم تقوم بثلاثة أبعاد من الخطوط نفسها حتى الأثاث. شبكة المحاور وزيادة سماكة الجدران الخارجية مضافة إلى الرسم."
+ },
+ "bayt-safar-build": {
+  "en": "The court house builds itself as you scroll, from chalk lines on the plot to the lights at handover. The stages are the 3D model, and the 320-day programme is illustrative.",
+  "ar": "بيت صفار يُبنى. البيت يبني نفسه وأنت تمرّر الصفحة، من خطوط الطباشير على الأرض إلى الأضواء يوم التسليم. المراحل هي المجسّم نفسه، وبرنامج 320 يومًا توضيحي."
+ },
+ "burj-safar": {
+  "en": "Bayt Safar as an apartment building, shown the way a sales site would show it. Turn the building, pick a level, open a home. The renders are AI-generated and every figure is sample data.",
+  "ar": "برج صفار. بيت صفار عمارةً سكنية، معروضة كما يعرضها موقع مبيعات. أدر المبنى واختر دورًا وافتح مسكنًا. المناظير مولّدة بالذكاء الاصطناعي وكل الأرقام أمثلة."
+ },
+ "bayt-safar-tower": {
+  "en": "Bayt Safar stacked ten storeys high and shown mid-construction on a site dashboard. Turn the model, cut the tower open and clear the delayed zone. All figures are sample data.",
+  "ar": "برج بيت صفار. بيت صفار مكررًا في عشرة أدوار وهو قيد الإنشاء، على لوحة متابعة للموقع. أدر المجسّم وافتح البرج دورًا دورًا وعالج المنطقة المتأخرة. كل الأرقام أمثلة."
+ },
+ "al-shuaib": {
+  "en": "Three houses that rise out of their own drawings: a plan, a section and an elevation fold into a corner, and the house appears between them. The prices shown are not real.",
+  "ar": "مشروع الشعيب. ثلاثة بيوت تقوم من رسوماتها: مسقط وقطاع وواجهة تنطوي في زاوية، فيظهر البيت بينها. الأسعار المعروضة غير حقيقية."
+ },
+ "another-one": {
+  "en": "A villa built to scale from its plans, furnished in a warm, dark finish. Fly over it, read each floor as a plan, or walk in and change the light room by room.",
+  "ar": "فيلا من ثلاثة أدوار. مبنية بمقياس مخططاتها، ومفروشة بتشطيب داكن ودافئ. حلّق فوقها، أو اقرأ كل دور مخططًا، أو ادخلها وغيّر الضوء غرفة غرفة."
+ },
+ "al-kareem": {
+  "en": "A mosque built straight from its SketchUp model. Go from the plan to the porch and under the bronze dome to the mihrab, walk it freely, or see its coastal Hijazi edition.",
+  "ar": "مسجد مبني من نموذجه في SketchUp مباشرة. انتقل من المسقط إلى المدخل ثم تحت القبة البرونزية إلى المحراب، أو تجوّل بحرية، أو شاهد نسخته الحجازية الساحلية."
+ },
+ "bayt-safar": {
+  "en": "Sand render, fluted oak and travertine around a court with a reflecting pool and an olive tree. Walk it yourself, or take the tour from the living room up to the roof.",
+  "ar": "بيت صفار. لياسة رملية وبلوط مضلّع وترافرتين حول فناء فيه بركة ماء وزيتونة. تجوّل فيه بنفسك، أو خذ الجولة من غرفة المعيشة إلى السطح."
+ },
+ "villa": {
+  "en": "A villa on three levels, basement, ground and first, built to scale from its plans. Walk it freely, jump between rooms, or turn any floor into its plan.",
+  "ar": "فيلا من ثلاثة مستويات، قبو وأرضي وأول، مبنية بمقياس مخططاتها. تجوّل بحرية، أو انتقل بين الغرف، أو حوّل أي دور إلى مخططه."
+ },
+ "al-shafa-house": {
+  "en": "A two-storey granite house on the mountainside of Jabal Daka. Nine masses come down into place as you scroll, then you walk in through the glass and change the hour and the weather.",
+  "ar": "بيت من الجرانيت بدورين على سفح جبل دكا. تنزل كتله التسع في أماكنها وأنت تمرّر الصفحة، ثم تدخل من الزجاج وتغيّر الساعة والطقس."
+ },
+ "the-simple-house": {
+  "en": "A courtyard house drawn with a Mexican hand: arches, timber beam ends and clay lattice. See it as a white clay model, move the sun, then cut it open floor by floor.",
+  "ar": "بيت بفناء مرسوم بروح مكسيكية: أقواس ونهايات جسور خشبية ومشبّك من الطين. شاهده مجسّمًا أبيض، وحرّك الشمس، ثم افتحه دورًا دورًا."
+ },
+ "yousef-the-first": {
+  "en": "You enter this courtyard house through its own floor plan. The drawing becomes the house, room by room, from the reflecting pool at the door to the walled spa.",
+  "ar": "بيت بأفنية تدخله من مسقطه. تصير الرسمة بيتًا، غرفة بعد غرفة، من بركة الماء عند الباب إلى السبا المسوّر."
+ },
+ "a-house": {
+  "en": "A courtyard house drawn from the client’s ground floor. Walk through every room, see it cut open along a section, or watch it built in order over 26 weeks, an illustrative programme.",
+  "ar": "بيت بفناء مرسوم من مخطط العميل للدور الأرضي. امشِ في كل غرفة، أو شاهده مفتوحًا على قطاع، أو تابعه يُبنى بالترتيب في 26 أسبوعًا، وهو برنامج توضيحي."
+ }
+};
 /* grouped by type; inside a type newest first by creation date (ties keep the order above) */
 const dayOf = p => { const [d,m,y] = (p.created||'01.01.2000').split('.').map(Number); return Date.UTC(y,m-1,d); };
 PROJECTS.sort((a,b)=>CATS.findIndex(c=>c.key===a.cat)-CATS.findIndex(c=>c.key===b.cat) || dayOf(b)-dayOf(a));
@@ -647,7 +754,9 @@ function renderRegister(){
       body.querySelector('h2').textContent = p.title;
       if(p.status === 'prep'){ const bd = document.createElement('span'); bd.className = 'prepBadge'; bd.innerHTML = 'Under preparation <i lang="ar">تحت الإعداد</i>'; body.querySelector('h2').appendChild(bd); }
       const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[1].hidden = !p.place; m[2].textContent = p.size; m[3].remove();
-      body.querySelector('.desc').textContent = p.desc;
+      const sh = SHORT[p.slug], de = body.querySelector('.desc'); de.textContent = sh ? sh.en : p.desc;
+      if(sh){ const ar = document.createElement('p'); ar.className = 'desc'; ar.lang = 'ar'; ar.dir = 'rtl'; ar.textContent = sh.ar; de.after(ar);
+        const mo = document.createElement('details'); mo.className = 'more'; mo.innerHTML = '<summary>Full text +</summary><p></p>'; mo.querySelector('p').textContent = p.desc; ar.after(mo); }
       if(p.study){ const st = document.createElement('p'); st.className = 'study'; st.innerHTML = 'Design study, carried out with AI <i lang="ar" dir="rtl">دراسة تصميمية، نُفّذت بالذكاء الاصطناعي</i>'; body.querySelector('.meta').after(st); }
       if(p.status === 'prep'){ const sp = document.createElement('span'); sp.className = 'view main-view off'; sp.setAttribute('aria-disabled','true'); sp.innerHTML = '<b></b><small></small>'; sp.querySelector('b').textContent = p.views[0].label + ' · soon'; sp.querySelector('small').textContent = 'Opens when published'; body.querySelector('.views').appendChild(sp); art.append(no, thumb(p), body); list.appendChild(art); return; }
       p.views.forEach((v,vi)=>{ const a = document.createElement('a'); a.className = 'view' + (vi===0 ? ' main-view' : ''); a.href = '#' + v.id;
