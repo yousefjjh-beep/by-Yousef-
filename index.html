@@ -134,6 +134,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(52px,6.2vw
 .proj h2{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(22px,2.6vw,32px);line-height:1;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
 .proj .meta .made{color:var(--amber)}
 .proj .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.study{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--amber)}.study i{font-style:normal;margin-inline-start:.7em;font-family:inherit;unicode-bidi:isolate}
 .proj p.desc{margin:10px 0 0;max-width:62ch;line-height:1.6;color:var(--ink-2)}
 .views{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .view{display:grid;gap:3px;min-width:200px;text-align:left;text-decoration:none;background:var(--paper);border:1px solid var(--ink);padding:9px 12px 8px;box-shadow:3px 3px 0 var(--ink-3);transition:box-shadow .15s, border-color .15s}
@@ -353,8 +354,8 @@ const PROJECTS = [
     void:[[-34,-22,34,22]],
   },
   {
-    cat:'graphic', slug:'golden-hour', created:'09.12.2026', title:'Golden Hour, in Layers', place:'Seaside boardwalk', year:'2026', size:'1 photograph · 4 depth layers',
-    desc:'One sunset photograph taken apart. It opens as a flat print on paper; scroll and it separates into four sheets of depth: the planter, the boardwalk with its silhouettes, the headland with the palms, and the sky and sea. The camera drifts along the fence, lines up on the gap between two shoulders and walks through toward the sun and the moving water. The sea and sand hidden behind the people are painted in, not photographed.',
+    cat:'graphic', slug:'golden-hour', created:'09.12.2026', title:'Golden Hour, in Layers', place:'Laguna Beach', year:'2026', size:'1 photograph · 4 depth layers',
+    desc:'A sunset photograph Yousef took in Laguna Beach in summer 2026, taken apart in layers. It opens as a flat print on paper; scroll and it separates into four sheets of depth: the planter, the boardwalk with its silhouettes, the headland with the palms, and the sky and sea. The camera drifts along the fence, lines up on the gap between two shoulders and walks through toward the sun and the moving water. The sea and sand hidden behind the people are painted in, not photographed.',
     views:[ { id:'golden-hour', label:'Layered photo', note:'Scroll · print to parallax · live water', file:'projects/golden-hour/index.html' } ],
     noScale:true,
     site:[0,0,20,15],
@@ -362,7 +363,7 @@ const PROJECTS = [
     void:[[0,9.4,20,9.45],[10,5,20,9.4],[2.3,6.3,3.3,7.3]],
   },
   {
-    cat:'architecture', slug:'bayt-safar-build', created:'09.12.2026', title:'Bayt Safar · Built in 320 Days', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · 8 stages · 320 days',
+    cat:'architecture', slug:'bayt-safar-build', study:true, created:'09.12.2026', title:'Bayt Safar · Built in 320 Days', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · 8 stages · 320 days',
     desc:'بيت صفار يُبنى. Scroll and the court house builds itself in order: the plot set out in chalk, footings and ground slab, the concrete frame inside its scaffold, blockwork, sand render, then finishes, palms and the pool, until the lights come on at handover and the oak front door opens. A day counter and a stage rail follow the scroll. Arabic and English. The stages are the 3D model, not site photographs, and the 320-day programme is illustrative. The idea is inspired by the work of AIパースおじさん, @uncle_render on X.',
     views:[ { id:'bayt-safar-build', label:'Build story', note:'Scroll to build · day counter · Arabic and English', file:'projects/bayt-safar-build/index.html' } ],
     site:[-16,-8,34,26],
@@ -418,15 +419,15 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'architecture', slug:'al-shafa-house', created:'10.11.2026', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
-    desc:'A two-story granite house on the mountainside of Jabal Daka, inspired from AURA, The living sanctuary. Scroll: the plan on the architect’s desk rises into nine masses, they come down into place, the stone prints across them, the mountain arrives, and the camera walks in through the glass. Then change the hour and the weather, or walk the house yourself.',
+    cat:'architecture', slug:'al-shafa-house', study:true, created:'10.11.2026', title:'Al Shafa House', place:'Al Shafa, Taif', year:'2026', size:'580 m² · 2 floors · 2,570 m',
+    desc:'A two-story granite house on the mountainside of Jabal Daka. Scroll: the plan on the architect’s desk rises into nine masses, they come down into place, the stone prints across them, the mountain arrives, and the camera walks in through the glass. Then change the hour and the weather, or walk the house yourself.',
     views:[ { id:'al-shafa-house', label:'Scroll film', note:'Desk plan · nine masses · walk mode', file:'projects/al-shafa-house/index.html' } ],
     site:[-15,-13,20,18],
     plan:[[-13,-1.85,15,9.85],[-10.2,-11,-9,15],[16.7,1,17.5,7],[-9,-4,11,8]],
     void:[[3.5,-8,17,-4.4],[-9,10,15,16]],
   },
   {
-    cat:'architecture', slug:'al-shuaib', created:'25.11.2026', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
+    cat:'architecture', slug:'al-shuaib', study:true, created:'25.11.2026', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
     desc:'مشروع الشعيب. Three houses drawn first, then built. Scroll: a plan, a section and an elevation fold up into a paper corner, the three drawings project the first house between them, the materials sweep across it, and two more houses rise out of their own sheets. Then choose between Bayt Safar, Bayt Mustaqil and Bayt Mustatil, in Arabic or English, dark or light, and walk Bayt Safar room by room. The prices shown are not real. The idea is inspired by the work of Samnang Aing, @SammmAing on X.',
     views:[ { id:'al-shuaib', label:'Scroll story', note:'Three houses · Arabic and English', file:'projects/al-shuaib/index.html' } ],
     site:[-31,-5,28,54],
@@ -434,7 +435,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14],[-14.5,6.7,-12.3,11.3],[3.2,44.4,18.8,47.4]],
   },
   {
-    cat:'architecture', slug:'bayt-safar', created:'13.11.2026', title:'Bayt Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · one level · court 7 × 7 m',
+    cat:'architecture', slug:'bayt-safar', study:true, created:'13.11.2026', title:'Bayt Safar', place:'Wadi Safar, Diriyah', year:'2026', size:'230 m² · one level · court 7 × 7 m',
     desc:'بيت صفار. A court house in the Wadi Safar manner: sand render, fluted oak, travertine and triangle screens around a court with a reflecting pool and an olive tree. Walk it yourself in first person or play the tour through the living room, dining, bedroom and up the court stair to the roof, past date palms to the pool. A hand-sketched master plan shows the whole plot from above.',
     views:[
       { id:'bayt-safar',      label:'Walkthrough', note:'First-person walk · 75 s tour', file:'projects/bayt-safar/index.html' },
@@ -445,18 +446,18 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'architecture', slug:'a-house', created:'30.10.2026', title:'A House Built by Yousef', place:'Riyadh', year:'2026', size:'Plot 36 × 16 m · 2 floors',
+    cat:'architecture', slug:'a-house', study:true, created:'30.10.2026', title:'A House Built by Yousef', place:'Riyadh', year:'2026', size:'Plot 36 × 16 m · 2 floors',
     desc:'A courtyard house drawn from the client’s ground floor. The plan rises into a walk through every room, a section opens through a dolly-zoom lens, and a 26-week programme builds it in order.',
     views:[
       { id:'a-house',       label:'Walkthrough',  note:'Plan, then section A–A', file:'projects/a-house/walk.html' },
-      { id:'a-house-build', label:'Construction', note:'26 weeks to handover',   file:'projects/a-house/build.html' },
+      { id:'a-house-build', label:'Construction', note:'26-week illustrative programme', file:'projects/a-house/build.html' },
     ],
     site:[-6,0,30.2,16.2],
     plan:[[0,1.65,4.45,5.6],[4.45,5.6,11.3,6.8],[6.7,6.8,11.3,14.95],[1,10.3,6.7,14.95],[9.6,0,24.6,5.1],[19.6,5.1,24.5,6.9],[11.3,6.9,14,15],[28.2,8.1,30,14.7]],
     void:[[5.7,0,10.1,5.6],[19.8,9.9,28,13],[-5.6,9.9,.9,15.6]],
   },
   {
-    cat:'architecture', slug:'yousef-the-first', created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
+    cat:'architecture', slug:'yousef-the-first', study:true, created:'31.10.2026', title:'Yousef The First', place:'Riyadh', year:'2026', size:'650 m² · one level',
     desc:'A courtyard house you enter through its own floor plan: the drawing becomes the house, room by room, from the reflecting pool at the door to the walled spa.',
     views:[ { id:'yousef-the-first', label:'Walkthrough', note:'Seven rooms, one walk', file:'projects/yousef-the-first/index.html' } ],
     site:[0,0,46,21],
@@ -464,7 +465,7 @@ const PROJECTS = [
     void:[[17,1,23,8],[12.5,8,15,14],[22,15,36,19.5],[43.5,1,46,7]],
   },
   {
-    cat:'architecture', slug:'villa', created:'13.11.2026', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
+    cat:'architecture', slug:'villa', study:true, created:'13.11.2026', title:'Villa Walkthrough', place:'—', year:'2026', size:'Plot 49 × 47 m · 3 floors',
     desc:'A three-level villa built to scale from its plans. Walk it freely with the keyboard or by touch, jump between rooms, and switch any floor to its top-down plan.',
     views:[ { id:'villa', label:'Free walk', note:'Basement · ground · first', file:'projects/villa/index.html' } ],
     site:[0,0,49,47],
@@ -472,7 +473,7 @@ const PROJECTS = [
     void:[[26,9,38,20],[29,30,39,37]],
   },
   {
-    cat:'architecture', slug:'the-simple-house', created:'02.11.2026', title:'The Simple House', place:'Riyadh', year:'2026', size:'Plot 20 × 25 m · 2 floors',
+    cat:'architecture', slug:'the-simple-house', study:true, created:'02.11.2026', title:'The Simple House', place:'Riyadh', year:'2026', size:'Plot 20 × 25 m · 2 floors',
     desc:'A two-storey courtyard house on a 20 × 25 m plot, drawn with a Mexican hand: arches, timber beam ends and clay lattice. Study it as a white clay model, from the street, the courtyard and the garden, move the sun, then cut it open floor by floor with the furniture sketched in.',
     views:[
       { id:'simple-house',       label:'Clay model',  note:'Street-side aerial · five views', file:'projects/the-simple-house/model.html' },
@@ -484,9 +485,9 @@ const PROJECTS = [
   },
   {
     cat:'architecture', slug:'al-kareem', created:'18.11.2026', title:'Al-Kareem Mosque', place:'Jeddah', year:'2026', size:'Prayer hall 27.6 × 13.7 m · minaret 26.6 m',
-    desc:'A mosque built straight from its SketchUp model. Scroll: the ground plan cut at 1.2 m rises into the building, the camera lands at the corner by the minaret, enters through the limestone porch and the walnut doors, walks under the bronze dome to the mihrab, then rises out over the lit building at dusk. The qibla wall render is also here as a movable picture: drag it and the chandelier, the timber balcony and the stone wall shift in depth.',
+    desc:'A mosque built straight from its SketchUp model. Scroll: the ground plan cut at 1.2 m rises into the building, the camera lands at the corner by the minaret, enters through the limestone porch and the walnut doors, walks under the bronze dome to the mihrab, then rises out over the lit building at dusk. That scroll walk is an earlier study; the adopted size is the Walkthrough’s, a 27.6 × 13.7 m prayer hall and a 26.6 m minaret. The qibla wall render is also here as a movable picture: drag it and the chandelier, the timber balcony and the stone wall shift in depth.',
     views:[
-      { id:'al-kareem',      label:'Scroll walk', note:'Plan · porch · dome · mihrab · dusk', file:'projects/al-kareem/index.html' },
+      { id:'al-kareem',      label:'Scroll walk', note:'Earlier study · plan · porch · dome · dusk', file:'projects/al-kareem/index.html' },
       { id:'al-kareem-walk', label:'Walkthrough', note:'Free walk · outside and inside', file:'projects/al-kareem/walk/index.html' },
       { id:'al-kareem-hijazi', label:'Hijazi edition', note:'Coastal Hijazi style · sketch perspectives', file:'projects/al-kareem/hijazi/index.html' },
       { id:'al-kareem-qibla', label:'Qibla wall', note:'Movable picture · drag · walk in', file:'projects/al-kareem/qibla/index.html' },
@@ -520,7 +521,7 @@ const PROJECTS = [
     void:[[17,13,27,19]],
   },
   {
-    cat:'architecture', slug:'another-one', created:'19.11.2026', title:'Another One by Yousef', place:'Riyadh', year:'2026', size:'Plot 12 × 28.8 m · ground, first and roof annex',
+    cat:'architecture', slug:'another-one', study:true, created:'19.11.2026', title:'Another One by Yousef', place:'Riyadh', year:'2026', size:'Plot 12 × 28.8 m · ground, first and roof annex',
     desc:'فيلا من ثلاثة أدوار. A three-level villa built to scale from its plans, furnished and lit room by room in a warm, dark finish. Fly over it from above, read each floor as a plan, or walk through it at eye height. Tap any room label to fly there, slide the time of day and the light warmth, and set each room to Bright, Focus, Cinema or Lights off. Arabic and English.',
     views:[ { id:'another-one', label:'3D viewer', note:'Aerial · floor plans · walk-through', file:'projects/another-one/index.html' } ],
     site:[0,0,12,28.8],
@@ -635,6 +636,7 @@ function renderRegister(){
       if(p.status === 'prep'){ const bd = document.createElement('span'); bd.className = 'prepBadge'; bd.innerHTML = 'Under preparation <i lang="ar">تحت الإعداد</i>'; body.querySelector('h2').appendChild(bd); }
       const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[2].textContent = p.size; m[3].remove();
       body.querySelector('.desc').textContent = p.desc;
+      if(p.study){ const st = document.createElement('p'); st.className = 'study'; st.innerHTML = 'Design study, carried out with AI <i lang="ar" dir="rtl">دراسة تصميمية، نُفّذت بالذكاء الاصطناعي</i>'; body.querySelector('.meta').after(st); }
       if(p.status === 'prep'){ const sp = document.createElement('span'); sp.className = 'view main-view off'; sp.setAttribute('aria-disabled','true'); sp.innerHTML = '<b></b><small></small>'; sp.querySelector('b').textContent = p.views[0].label + ' · soon'; sp.querySelector('small').textContent = 'Opens when published'; body.querySelector('.views').appendChild(sp); art.append(no, thumb(p), body); list.appendChild(art); return; }
       p.views.forEach((v,vi)=>{ const a = document.createElement('a'); a.className = 'view' + (vi===0 ? ' main-view' : ''); a.href = '#' + v.id;
         a.innerHTML = `<b></b><small></small>`; a.querySelector('b').textContent = v.label + ' →'; a.querySelector('small').textContent = v.note; body.querySelector('.views').appendChild(a); });

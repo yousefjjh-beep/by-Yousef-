@@ -14,12 +14,11 @@ export function buildSheetK({ frame }) {
   const dim = (t, px = 6) => ({ t, font: FONT_MONO, px, weight: 400 });
   const y0 = FLOOR + 0.05;
   const L = (lines, u, v, h, y = y0, ang = 0) => group.add(floorLabel({ lines }, W2(u, v), h * 1.3, y, makeMat, ang));
-  const wid = HALL.u1 - HALL.u0, dep = HALL.v1 - HALL.v0;
-  L([ar('قاعة الصلاة', 26), en('PRAYER HALL', 9, 2.4), dim(`${wid.toFixed(2)} × ${dep.toFixed(2)} m  ·  ${(wid * dep).toFixed(0)} m²`, 7.5)], 37.5, 30.5, 3.0);
-  L([ar('القبة فوق', 11), dim('DOME ABOVE  Ø 6.00', 5.5)], HALL.dome.u, HALL.dome.v + 4.0, 1.3);
+  L([ar('قاعة الصلاة', 26), en('PRAYER HALL', 9, 2.4)], 37.5, 30.5, 3.0);
+  L([ar('القبة فوق', 11), dim('DOME ABOVE', 5.5)], HALL.dome.u, HALL.dome.v + 4.0, 1.3);
   L([ar('المحراب', 12), en('MIHRAB', 5.5)], 34.5, 15.6, 1.4);
   L([ar('المدخل', 12), en('ENTRANCE PORCH', 5.5)], 13.0, 31.6, 1.4);
-  L([ar('المئذنة', 12), en('MINARET', 5.5), dim('H 21.00', 5)], 20.6, 4.2, 1.5);
+  L([ar('المئذنة', 12), en('MINARET', 5.5)], 20.6, 4.2, 1.5);
   L([ar('الرواق', 12), en('STONE ARCADE', 5.5)], 15.0, 11.5, 1.3);
   L([ar('ملحق الخدمات', 12), en('SERVICE BLOCK', 5.5)], 27.5, 8.4, 1.3);
   L([ar('الملحق', 15), en('ANNEX', 7), dim('36.80 × 6.90  ·  H 10.80', 5)], 28.5, 45.0, 2.2);
@@ -40,8 +39,6 @@ export function buildSheetK({ frame }) {
     const mid = A.clone().add(B).multiplyScalar(0.5).addScaledVector(nrm, 0.6);
     group.add(floorLabel({ lines: [dim(text, 7)] }, mid, 0.85, y0, makeMat, ang));
   };
-  dimString(W2(HALL.u0, HALL.v1), W2(HALL.u1, HALL.v1), DV, 9.5, (HALL.u1 - HALL.u0).toFixed(2));
-  dimString(W2(HALL.u1, HALL.v0), W2(HALL.u1, HALL.v1), DU, 7.5, (HALL.v1 - HALL.v0).toFixed(2));
   dimString(W2(PORCH.u0, PORCH.v1), W2(PORCH.u0, PORCH.v0), DU.clone().negate(), 4.5, (PORCH.v1 - PORCH.v0).toFixed(2));
   dimString(W2(DOOR.u, DOOR.v0), W2(DOOR.u, DOOR.v1), DU.clone().negate(), 7.5, (DOOR.v1 - DOOR.v0).toFixed(2));
 
@@ -77,7 +74,7 @@ export function buildSheetK({ frame }) {
   group.add(floorLabel({ lines: [{ t: 'جامع الكريم', font: '"Amiri", serif', px: 30, rtl: true, weight: 700 }, { t: 'AL-KAREEM MOSQUE · JEDDAH', font: FONT_SERIF, px: 12, spacing: 3, weight: 500 }] },
     new THREE.Vector2(tbx0 + tbW / 2, tbz0 + tbH * 0.26), tbH * 0.42, fy + 0.01, makeMat, 0, tbW * 0.9));
   group.add(floorLabel({ lines: [en('GROUND FLOOR PLAN', 6, 1.4), dim('CUT AT +1.20 m', 5.5)], align: 'left' }, new THREE.Vector2(tbx0 + tbW * 0.25, tbz0 + tbH * 0.76), tbH * 0.3, fy + 0.01, makeMat, 0, tbW * 0.45));
-  group.add(floorLabel({ lines: [en('SHEET A-101', 6, 1.4), dim('FROM KAREEN.SKP', 5.5)], align: 'left' }, new THREE.Vector2(tbx0 + tbW * 0.75, tbz0 + tbH * 0.76), tbH * 0.3, fy + 0.01, makeMat, 0, tbW * 0.45));
+  group.add(floorLabel({ lines: [en('SHEET A-101', 6, 1.4), dim('EARLIER STUDY', 5.5)], align: 'left' }, new THREE.Vector2(tbx0 + tbW * 0.75, tbz0 + tbH * 0.76), tbH * 0.3, fy + 0.01, makeMat, 0, tbW * 0.45));
   { const x0 = c.x - w / 2 + 3.5, z0 = c.y + h / 2 - 3.2; for (let i = 0; i <= 10; i++) fr.push(x0 + i, fy, z0, x0 + i, fy, z0 - (i % 5 === 0 ? 0.8 : 0.4)); fr.push(x0, fy, z0, x0 + 10, fy, z0);
     group.add(floorLabel({ lines: [dim('0        5       10 m', 6)] }, new THREE.Vector2(x0 + 5, z0 + 0.8), 0.9, fy, makeMat)); }
   const annoLines = [linesFrom(dimLines), linesFrom(sw), linesFrom(dash), linesFrom(fr), linesFrom(q)];

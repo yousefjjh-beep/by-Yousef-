@@ -86,8 +86,8 @@ body{font-family:var(--f-mono);padding-left:max(16px,env(safe-area-inset-left,0p
 <div class="hud" id="head">
   <p class="kicker">Riyadh · plot 36 × 16 m</p>
   <h1><em class="ln">A House</em> <em class="ln"><span>/</span> Built by Yousef</em></h1>
-  <p class="promise">Your house in <em>6 months.</em></p>
-  <p class="sub">26 weeks, 125 working days, Sunday to Thursday. Scroll, drag the programme or press play to build it.</p>
+  <p class="promise">One house, <em>26 weeks.</em></p>
+  <p class="sub">An illustrative programme for a design study: 125 working days, Sunday to Thursday. Scroll, drag the programme or press play to build it.</p>
 </div>
 
 <div class="hud" id="readout" aria-live="polite">
@@ -102,7 +102,7 @@ body{font-family:var(--f-mono);padding-left:max(16px,env(safe-area-inset-left,0p
   <header>
     <button id="play" type="button"><i></i><span>Play</span></button>
     <span class="t">Programme · A House Built by Yousef</span>
-    <span>Start 01 Nov 2026 · Handover 29 Apr 2027</span>
+    <span>Illustrative · 01 Nov 2026 to 29 Apr 2027</span>
     <span class="sp"></span>
     <span class="k-hint">Scroll or drag to move today · ← → one day</span>
   </header>
@@ -157,7 +157,7 @@ const PHASES = [
   { n:'Limestone and finishes',   s:17, e:23 },
   { n:'Landscape and lighting',   s:21, e:24 },
   { n:'Furniture',                s:24, e:25 },
-  { n:'Handover',                 s:26, e:26 },
+  { n:'Completion',                s:26, e:26 },
 ];
 PHASES.forEach(p => { p.t0 = (p.s-1)*7; p.t1 = (p.e-1)*7 + 5; p.w0 = wdAt(p.t0); p.w1 = wdAt(p.t1); p.wd = Math.round(p.w1 - p.w0); });
 const phaseF = (i, t) => { const p = PHASES[i]; return clamp((wdAt(t) - p.w0)/Math.max(1e-6, p.w1 - p.w0)); };

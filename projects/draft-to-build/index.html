@@ -1368,7 +1368,7 @@ function drawTitleBlock(c, S, a) {
     ['SCALE', '1 : 50  @  A1', 'Units: millimetres'],
     ['STRUCTURE', 'RC columns 400 × 400', 'Grid 1–7 / A–F'],
     ['WALLS', '300 mm block + 150 mm insul.', 'Internal 200 / 100 mm block'],
-    ['SOURCE', '2022altaeef_al7arbi_13.dwg', 'Typical floor extracted'],
+    ['SOURCE', 'AUTOCAD DRAWING', 'Typical floor extracted'],
     ['DATE', '2026-10-20', 'Rev. A — for review'],
   ];
   const lh = 58;
@@ -1889,7 +1889,7 @@ function drawCaptions(c, t3, S) {
   }
   // header
   const ha = lin(1.2, 2.2, t3);
-  if (ha > 0) { c.globalAlpha = ha; c.fillStyle = 'rgba(255,255,255,.88)'; c.font = `600 22px ${FONT_UI}`; c.textAlign = 'left'; c.fillText('TYPICAL FLOOR  ·  BUILD SEQUENCE', 96, 92); c.fillStyle = '#8fa0b2'; c.font = `400 18px ${FONT_MONO}`; c.fillText('from 2022altaeef_al7arbi_13.dwg', 96, 122); }
+  if (ha > 0) { c.globalAlpha = ha; c.fillStyle = 'rgba(255,255,255,.88)'; c.font = `600 22px ${FONT_UI}`; c.textAlign = 'left'; c.fillText('TYPICAL FLOOR  ·  BUILD SEQUENCE', 96, 92); c.fillStyle = '#8fa0b2'; c.font = `400 18px ${FONT_MONO}`; c.fillText('from TYPICAL_FLOOR.dwg', 96, 122); }
   // end card
   const ec = lin(DUR3D, DUR3D + 1.2, t3);
   if (ec > 0) {
