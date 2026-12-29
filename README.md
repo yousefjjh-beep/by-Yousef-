@@ -16,7 +16,7 @@ Building outlines, heights and roads in `projects/al-haramain/data/` come from O
 
 `projects/the-cube/` draws its road map of Riyadh from lines traced from OpenStreetMap (© OpenStreetMap contributors, ODbL); its textures are made in code.
 
-`projects/base-boulevard/` draws its map and streets of Tabuk from OpenStreetMap (© OpenStreetMap contributors, ODbL); its textures are made in code. In the Claude artifact this project and `the-cube` are each one bundled `index.html`, because an artifact holds at most 512 files.
+`projects/base-boulevard/` draws its map and streets of Tabuk from OpenStreetMap (© OpenStreetMap contributors, ODbL); its textures are made in code. In the Claude artifact this project and `the-cube` are each one bundled `index.html`, because an artifact holds at most 512 files. For the same reason the code of `al-shuaib` is bundled there into `js/landing.js`, `js/main.js` and `js/page.js`; the separate source files are kept here, so edit these and bundle again.
 
 `projects/yemen-exodus/` uses administrative boundaries from geoBoundaries (CC BY 4.0), relief derived from the SRTM30+ elevation model via NOAA CoastWatch ERDDAP, and place coordinates checked against OpenStreetMap (ODbL) and GeoNames (CC BY 4.0).
 

@@ -155,6 +155,7 @@ if (film) { window.shot = p => { if (apply(p)) R.render(scene, cam); return true
 else {
   gsap.registerPlugin(ScrollTrigger); lenis = new Lenis({ lerp: .085 }); lenis.on('scroll', ScrollTrigger.update); gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0);
   const st = { p: 0 }; gsap.to(st, { p: 1, ease: 'none', scrollTrigger: { trigger: '#track', start: 'top top', end: 'bottom bottom', scrub: matchMedia('(prefers-reduced-motion:reduce)').matches ? true : .6 } });
+  addEventListener('hashchange', () => { if (location.hash === '#walk' && ready && !walk.on) enter(0); }); // the site switches views by the address alone
   if (location.hash === '#walk') { const t = setInterval(() => { if (ready) { clearInterval(t); enter(0); } }, 60); }
   const gl = R.getContext(); let fence = null, sent = 0, held = 0, load = 16, level = 1; let slow = 0, last = performance.now(); gsap.ticker.add(() => { const n = performance.now(), dt = n - last; last = n; if (walk.on) { // never queue a frame before the card finished the last one; lighter picture while moving if it needs it, full picture again when he stands still
       held += Math.min(dt, 100);
