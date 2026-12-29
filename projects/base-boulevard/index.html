@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>The Base Boulevard, تبوك</title>
+<meta name="claude:search" content="A scroll film of The Base Boulevard, shops and cafes on Amr Ibn Al As Road in Tabuk. It opens on a map of the city, dives to the plot, sketches the three design ideas one after the other, then the chosen idea becomes a floor plan, the building rises out of it in concrete and timber, and the camera crosses the square to the cafe, rides the lift to the terrace and a showroom, passes the roof bar and ends in the garden at dusk. The visitor can also walk freely. Built in three.js from the original drawings.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&display=swap">
+<style>
+:root{--paper:#15171b;--ink:#ece7db;color-scheme:dark}
+:root[data-look=light]{--paper:#fafaf8;--ink:#14161a;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 Alexandria,"Segoe UI",Tahoma,sans-serif}
+#stage{position:fixed;inset:0;height:100vh;height:100lvh}
+#c{width:100%;height:100%;display:block}
+#pro{position:absolute;inset:0;width:100%;height:100%;display:block}
+#track{height:6800vh;position:relative}
+.o{position:absolute;pointer-events:none}
+#title{inset-inline-end:auto;right:4vw;bottom:7vh;text-align:right;max-width:min(21rem,40vw)}
+#title h1{font-size:clamp(2.3rem,4.6vw,4.4rem);line-height:1;font-weight:600;margin:0 0 .7rem;letter-spacing:-.03em}
+#title p{margin:0;font-weight:400}#title{text-shadow:0 0 10px var(--paper),0 0 5px var(--paper),0 0 2px var(--paper)}
+#hint{right:4vw;top:5vh;font-size:.95rem}
+.cap{right:4vw;bottom:7vh;max-width:24rem;opacity:0;color:#fff;font-size:clamp(1.05rem,1.7vw,1.4rem);line-height:1.55;text-shadow:0 1px 18px rgba(0,0,0,.65),0 0 3px rgba(0,0,0,.5)}
+.cap.dark{color:var(--ink);text-shadow:0 0 14px var(--paper),0 0 6px var(--paper)}
+.mk{display:block;width:clamp(8rem,12.5vw,12rem);aspect-ratio:480/415;margin:0 0 1.1rem auto}#title .mk{background:radial-gradient(closest-side,var(--paper) 62%,transparent);filter:drop-shadow(0 0 7px var(--paper)) drop-shadow(0 0 3px var(--paper))}#end .mk{filter:drop-shadow(0 1px 14px rgba(0,0,0,.55))}
+#load{inset:auto 4vw 3vh auto;font-size:.9rem;transition:opacity .6s}
+.ready #load{opacity:0}
+#end{right:4vw;bottom:7vh;color:#fff;opacity:0;text-shadow:0 1px 24px rgba(0,0,0,.6)}
+#end h2{font-size:clamp(2.3rem,4.6vw,4.4rem);line-height:1;font-weight:600;margin:0 0 .5rem;letter-spacing:-.03em}#end p{margin:0;font-weight:300}
+@media (orientation:portrait){#end{right:6vw;bottom:9vh}#title{right:6vw;bottom:9vh;max-width:88vw}#hint{right:6vw;top:7vh}.cap{right:6vw;left:6vw;bottom:11vh}}
+
+#go,#look,#walk button{font:500 .95rem/1 Alexandria,"Segoe UI",Tahoma,sans-serif;border:0;border-radius:2px;cursor:pointer;touch-action:manipulation}
+#go,#look{position:fixed;z-index:5;top:4.2vh;padding:.95rem 1.15rem}
+#go{left:4vw;background:var(--ink);color:var(--paper)}
+#look{left:calc(4vw + 8.6rem);background:var(--paper);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+#go:hover,#look:hover,#walk button:hover{background:#de8455;color:#14161a}
+#go:focus-visible,#look:focus-visible,#walk button:focus-visible{outline:3px solid #de8455;outline-offset:3px}
+#walk{position:fixed;inset:0;z-index:10;display:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#walk:active{cursor:grabbing}
+.walking #walk{display:block}.walking #go,.walking #look,.walking .o{visibility:hidden}.walking #pro{display:none!important}
+#walk button{padding:.8rem 1rem;background:rgba(20,22,26,.82);color:#f4f4f0;white-space:nowrap}
+.bar{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline:14px;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.places{display:flex;gap:6px;flex-wrap:wrap}.ctl{display:flex;gap:6px}
+#walk .back{background:#de8455;color:#14161a}#walk .back:hover{color:#fff}#walk .back:hover{background:var(--ink)}
+.lift{position:absolute;left:50%;bottom:16vh;transform:translateX(-50%);font-size:1.1rem!important;padding:1.1rem 1.5rem!important}.lift[hidden]{display:none}
+.how{position:absolute;right:18px;bottom:max(20px,env(safe-area-inset-bottom));max-width:22rem;margin:0;color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.8),0 0 3px rgba(0,0,0,.6);pointer-events:none;transition:opacity 1.2s 3s}.seen .how{opacity:0}
+.pad{position:absolute;left:22px;bottom:max(26px,env(safe-area-inset-bottom));width:124px;height:124px;border-radius:50%;border:2px solid rgba(255,255,255,.75);background:rgba(20,22,26,.28);display:none}
+.nub{position:absolute;inset:34px;border-radius:50%;background:rgba(255,255,255,.85);pointer-events:none}
+.touch{display:none}@media (pointer:coarse){.pad{display:block}.touch{display:inline}.desk{display:none}}
+@media (max-width:760px){.bar{flex-direction:column-reverse;align-items:stretch}.ctl{justify-content:space-between}.places{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding-bottom:4px}#walk .lift{bottom:30vh}#go,#look{padding:.8rem .95rem;font-size:.88rem;top:5vh}#look{left:calc(4vw + 7.7rem)}#hint{top:12vh}.how{max-width:50vw;font-size:.9rem}#hint{max-width:46vw;text-align:right}}
+#title.mini{bottom:3.2vh}#title.mini .mk{display:none}#title.mini h1{font-size:clamp(1.3rem,2vw,1.9rem);margin:0}#title.mini br{display:none}#title.mini p{font-size:0;line-height:1.4}#title.mini #stage-name{font-size:1rem}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="نموذج ثلاثي الأبعاد لمشروع The Base Boulevard"></canvas>
+  <canvas id="pro" aria-label="موقع المشروع في تبوك ثم سكتشات الأفكار الثلاث"></canvas>
+  <div class="o" id="hint">مرّر للأسفل، وننزل على الموقع</div>
+  <div class="o" id="title"><canvas class="mk" aria-label="شعار المكتب الهندسي"></canvas><h1 dir="ltr">The Base <br>Boulevard</h1><p>محلات ومقاهي في تبوك<br><span id="stage-name"></span></p></div>
+  <div class="o cap dark" data-a="-2.76" data-b="-2.5">شمال غرب تبوك، على طريق عمرو بن العاص.</div>
+  <div class="o cap dark" data-a="-2.5" data-b="-2.29">يقع المشروع في شريط لحديقة عامة ومسارات للمشي، بمساحة 2,300 م².</div>
+  <div class="o cap dark" data-a="-2.26" data-b="-1.6">مباني متقابلة يتخللها ممر المشاة لاستمرار الحركة.</div>
+  <div class="o cap dark" data-a="-1.4" data-b="-1.15">انسيابية أكثر بزوايا أقل حدّة، وتصميم أكثر جرأة، ومسطحات مائية في الواجهة.</div>
+  <div class="o cap dark" data-a="-1.05" data-b="-.75">استمرار انسيابية حركة المشاة، بتناغم بصري مع المباني.</div>
+  <div class="o cap dark" data-a="-.54" data-b="-.12">التصميم النهائي.</div>
+  <div class="o cap" data-a=".54" data-b=".68">ساحة أمامية.</div>
+  <div class="o cap" data-a=".72" data-b=".86">معارض وتراس علوي على امتداد الممر.</div>
+  <div class="o cap" data-a=".93" data-b="1.08">مقهى مفتوح تحت التراس.</div>
+  <div class="o cap" data-a="1.55" data-b="1.72">التراس العلوي، على ارتفاع 4.30&nbsp;م.</div>
+  <div class="o cap" data-a="1.98" data-b="2.1">معرض علوي، يفتح على التراس من جهة وعلى البار من الثانية.</div>
+  <div class="o cap" data-a="2.17" data-b="2.32">بار ومطبخ على السطح.</div>
+  <div class="o cap" data-a="2.54" data-b="2.7">ساحة مظللة، والضوء ينزل من فتحات السقف.</div>
+  <div class="o" id="end"><canvas class="mk" aria-label="شعار المكتب الهندسي"></canvas><h2 dir="ltr">The Base <br>Boulevard</h2><p>طريق عمرو بن العاص، تبوك</p></div>
+  <div class="o" id="load">جاري تجهيز المبنى…</div>
+</div>
+<button id="go" type="button">تجوّل بنفسك</button>
+<button id="look" type="button">ثيم فاتح</button>
+<div id="walk">
+  <div class="bar"><div class="places"></div><div class="ctl"><button type="button" class="sun">غروب</button><button type="button" class="back">رجوع للفيلم</button></div></div>
+  <button type="button" class="lift" hidden></button>
+  <p class="how"><span class="desk">امشِ بالأسهم أو W A S D، واسحب بالماوس عشان تلتفت. Shift للركض.</span><span class="touch">الدائرة للمشي، واسحب الشاشة عشان تلتفت.</span></p>
+  <div class="pad"><div class="nub"></div></div>
+</div>
+<div id="track"></div>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

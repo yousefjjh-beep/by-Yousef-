@@ -271,7 +271,7 @@ body.viewing{overflow:hidden}
       <div><span>Register</span><b id="countT">00 projects</b></div>
       <div><span>Types</span><b id="typesT">00</b></div>
       <div><span>Sheets</span><b id="sheetsT">00</b></div>
-      <div><span>Updated</span><b>28.12.2026</b></div>
+      <div><span>Updated</span><b>29.12.2026</b></div>
       <div><span>V</span><b id="visitsN">—</b></div>
     </div>
     </div>
@@ -318,11 +318,22 @@ body.viewing{overflow:hidden}
    `site` is the plot outline, `void` marks courts and pools.
 ================================================================ */
 const CATS = [
-  { key:'architecture',  code:'A', name:'Architecture',        kind:'Design', note:'Houses, towers, a mosque and a commercial complex, with their walkthroughs and build stories' },
+  { key:'architecture',  code:'A', name:'Architecture',        kind:'Design', note:'Houses, towers, a mosque and two commercial complexes, with their walkthroughs and build stories' },
   { key:'graphic',       code:'G', name:'Cities & Motion',     kind:'Image',  note:'Cities, an airport and a photograph, built and set in motion in code' },
   { key:'history',       code:'T', name:'History',             kind:'Story',  note:'Arab history and its stories, told as films and maps' },
 ];
 const PROJECTS = [
+  {
+    cat:'architecture', slug:'base-boulevard', created:'29.12.2026', title:'The Base Boulevard', place:'Amr Ibn Al As Road, Tabuk', year:'2026', size:'Plot 78.66 × 29.24 m · 13 stores · 2 floors · 8.2 m high',
+    desc:'محلات ومقاهي في تبوك. Shops and cafés on a strip of public garden in Tabuk, designed by Yousef in 2019 and rebuilt from his own final drawing file. Scroll: the map drops to the plot, his three design ideas are drawn one after another in marker and pen, and the third, the chosen one, becomes the floor plan that rises into the building. The camera then crosses the front square to the café, rides the lift to the terrace, passes the upper showroom and the roof bar, and ends in the garden at dusk. Then walk it yourself. The first two ideas are redrawn by eye from his 2018 proposal; furniture, interiors, the showroom and the neighbouring buildings are new proposals or stand-ins. Road map © OpenStreetMap contributors.',
+    views:[
+      { id:'base-boulevard',      label:'Scroll story', note:'Tabuk map · three ideas · building', file:'projects/base-boulevard/index.html' },
+      { id:'base-boulevard-walk', label:'Walkthrough',  note:'Free walk · seven places · day and sunset', file:'projects/base-boulevard/index.html#walk' },
+    ],
+    site:[0,0,78.66,29.24],
+    plan:[[4,1.4,21.5,13],[4,15.5,16,29],[24,9,58.5,29],[61.5,1.4,78.4,13.8],[64.3,21,76.3,29]],
+    void:[[61.5,14,78.4,20.2]],
+  },
   {
     cat:'architecture', slug:'the-cube', created:'28.12.2026', title:'The Cube', place:'Al Uraija, Riyadh', year:'2026', size:'7 stores · 2 floors · 12 m high · 5.47 m passage',
     desc:'مجمع تجاري في العريجاء. A commercial complex Yousef designed about ten years ago, rebuilt from his own 2019 drawing file. Scroll: the road map of Riyadh drops to the plot beside the Western Ring Road, the idea is drawn on one board in marker and pen, the walls rise out of the plan, and the camera goes through the café, the passage and the bar to the roof terrace at dusk. Then walk it yourself, inside and out, and ride the lift. The sketches, the furniture and the interiors are new proposals. Road map © OpenStreetMap contributors.',
@@ -558,6 +569,10 @@ const PROJECTS = [
 ];
 /* the short text of each card, in English and Arabic; the full `desc` opens under "Full text" */
 const SHORT = {
+ "base-boulevard": {
+  "en": "Shops and cafés I designed in 2019 on a strip of public garden in Tabuk. Three design ideas in sketches, then the chosen one rises from its plan, and you can walk it yourself. The interiors and the neighbouring buildings are stand-ins.",
+  "ar": "محلات ومقاهي في تبوك. صممتها عام 2019 على شريط حديقة عامة. ثلاث أفكار تصميمية بالسكتشات، ثم الفكرة المختارة تطلع من مسقطها، وتتجوّل فيها بنفسك. التصميم الداخلي والمباني المجاورة تصوّرية."
+ },
  "the-cube": {
   "en": "A commercial complex I designed about ten years ago, rebuilt from its own drawings. Its place in Riyadh, the idea in sketches, then the building, and you can walk it yourself. The interiors and the neighbouring villas are stand-ins.",
   "ar": "مجمع تجاري في العريجاء. صممته قبل حوالي عشر سنوات، ومبني هنا من مخططاته. مكانه في الرياض، ثم الفكرة بالسكتشات، ثم المبنى، وتتجوّل فيه بنفسك. التصميم الداخلي وبيوت الجيران تصوّرية."
