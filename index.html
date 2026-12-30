@@ -135,7 +135,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(52px,6.2vw
 .proj h2{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(22px,2.6vw,32px);line-height:1;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
 /* Arabic titles in Ruq'ah: on the title's line when there is room, otherwise under it, always from the right */
 .ruq{font-family:var(--f-ruq);font-weight:700;color:var(--amber);letter-spacing:0;text-transform:none}
-.ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 24px}
+.ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 24px}
 .ttl .ruq{margin-left:auto;font-size:clamp(27px,3vw,36px);line-height:1.45;text-align:right;text-wrap:balance}
 .proj .meta .made{color:var(--amber)}
 .proj .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
@@ -457,7 +457,7 @@ const PROJECTS = [
     void:[[5.5,5.5,12.5,12.5],[21.5,4,25.5,14]],
   },
   {
-    cat:'architecture', slug:'bayt-safar-tower', created:'03.12.2026', title:'Bayt Safar Tower', place:'Wadi Safar, Diriyah', year:'2026', size:'10 storeys · plan 18 × 18 m · court 7 × 7 m',
+    cat:'architecture', slug:'bayt-safar-tower', created:'03.12.2026', title:'Project Progress', place:'Wadi Safar, Diriyah', year:'2026', size:'10 storeys · plan 18 × 18 m · court 7 × 7 m',
     desc:'برج بيت صفار. Bayt Safar stacked ten storeys high and shown mid-construction as a live site dashboard. Drag the 3D model to rotate it, tap the crane, the slab pour or the scaffold, pick a level and a zone on the plan, cut the tower open floor by floor, and apply the AI crew suggestion to clear the delayed zone. All figures are sample data. The dashboard idea is inspired by the work of Arafat Hosen, @Uiarafathosen on X.',
     views:[ { id:'bayt-safar-tower', label:'Site twin', note:'3D model · zone map · timeline', file:'projects/bayt-safar-tower/index.html' } ],
     site:[-16,-8,34,26],
@@ -473,7 +473,7 @@ const PROJECTS = [
     void:[[3.5,-8,17,-4.4],[-9,10,15,16]],
   },
   {
-    cat:'architecture', slug:'al-shuaib', study:true, created:'25.11.2026', title:'Al Shuaib Project', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
+    cat:'architecture', slug:'al-shuaib', study:true, created:'25.11.2026', title:'Al Shuaib Complex', place:'Riyadh', year:'2026', size:'3 houses · 140 to 230 m²',
     desc:'مشروع الشعيب. Three houses drawn first, then built. Scroll: a plan, a section and an elevation fold up into a paper corner, the three drawings project the first house between them, the materials sweep across it, and two more houses rise out of their own sheets. Then choose between Bayt Safar, Bayt Mustaqil and Bayt Mustatil, in Arabic or English, dark or light, and walk Bayt Safar room by room. The prices shown are not real. The idea is inspired by the work of Samnang Aing, @SammmAing on X.',
     views:[ { id:'al-shuaib', label:'Scroll story', note:'Three houses · Arabic and English', file:'projects/al-shuaib/index.html' } ],
     site:[-31,-5,28,54],
@@ -581,11 +581,11 @@ const PROJECTS = [
 const SHORT = {
  "base-boulevard": {
   "en": "Shops and cafés I designed in 2019 on a strip of public garden in Tabuk. Three design ideas in sketches, then the chosen one rises from its plan, and you can walk it yourself. The interiors and the neighbouring buildings are stand-ins.",
-  "ar": "صممتها عام 2019 على شريط حديقة عامة. ثلاث أفكار تصميمية بالسكتشات، ثم الفكرة المختارة تطلع من مسقطها، وتتجوّل فيها بنفسك. التصميم الداخلي والمباني المجاورة تصوّرية."
+  "ar": "محلات ومقاهي في تبوك، صممتها عام 2019 على شريط حديقة عامة. ثلاث أفكار تصميمية بالسكتشات، ثم الفكرة المختارة تطلع من مسقطها، وتتجوّل فيها بنفسك. التصميم الداخلي والمباني المجاورة تصوّرية."
  },
  "the-cube": {
   "en": "A commercial complex I designed about ten years ago, rebuilt from its own drawings. Its place in Riyadh, the idea in sketches, then the building, and you can walk it yourself. The interiors and the neighbouring villas are stand-ins.",
-  "ar": "صممته قبل حوالي عشر سنوات، ومبني هنا من مخططاته. مكانه في الرياض، ثم الفكرة بالسكتشات، ثم المبنى، وتتجوّل فيه بنفسك. التصميم الداخلي وبيوت الجيران تصوّرية."
+  "ar": "مجمع تجاري في العريجاء، صممته قبل حوالي عشر سنوات، ومبني هنا من مخططاته. مكانه في الرياض، ثم الفكرة بالسكتشات، ثم المبنى، وتتجوّل فيه بنفسك. التصميم الداخلي وبيوت الجيران تصوّرية."
  },
  "haram-evolution": {
   "en": "How the Holy Mosque grew around the Kaaba, in 32 seconds: a low wall, colonnades, Ottoman domes, then the Saudi expansions. Historic walls, heights and dome counts are approximate.",
@@ -690,8 +690,8 @@ const SHORT = {
 };
 /* the Arabic title of each project, set in Ruq'ah */
 const AR = {
- "base-boulevard": "محلات ومقاهي في تبوك",
- "the-cube": "مجمع تجاري في العريجاء",
+ "base-boulevard": "جادة القاعدة",
+ "the-cube": "المكعب",
  "haram-evolution": "المسجد الحرام عبر العصور",
  "al-harith": "أفتك من الحارث بن ظالم",
  "prophets-timeline": "التحقيب الزمني للأنبياء والرسل",
@@ -706,9 +706,9 @@ const AR = {
  "ruh-airport": "مطار الملك خالد الدولي",
  "draft-to-build": "من الرسم إلى البناء",
  "bayt-safar-build": "بيت صفار يُبنى في ٣٢٠ يومًا",
- "burj-safar": "برج صفار",
- "bayt-safar-tower": "برج بيت صفار",
- "al-shuaib": "مشروع الشعيب",
+ "burj-safar": "برج صفار: مجمع سكني فاخر",
+ "bayt-safar-tower": "لوحة بيانات تفاعلية لمشروع إنشاء",
+ "al-shuaib": "مشروع الشعيب: مجمع سكني",
  "another-one": "فيلا من ثلاثة أدوار",
  "al-kareem": "جامع الكريم",
  "bayt-safar": "بيت صفار",
