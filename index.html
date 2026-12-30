@@ -137,7 +137,7 @@ h1{margin:0;font-family:var(--f-head);font-weight:600;font-size:clamp(52px,6.2vw
 .ruq{font-family:var(--f-ruq);font-weight:700;color:var(--amber);letter-spacing:0;text-transform:none}
 .ttl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 24px}
 .ttl .ruq{margin-left:auto;font-size:clamp(27px,3vw,36px);line-height:1.45;text-align:right;text-wrap:balance}
-.proj .meta .made{color:var(--amber)}
+.proj .meta .made,.proj .meta .pin{color:var(--amber)}.proj .meta .pin{order:-1}.pin i{font:600 12px/1 "IBM Plex Sans Arabic",Tahoma,sans-serif;letter-spacing:0}
 .proj .meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .study{margin:6px 0 0;font-size:12px;line-height:1.6;color:var(--amber)}.study i{font-style:normal;margin-inline-start:.7em;font-family:inherit;unicode-bidi:isolate}
 .proj p.desc{margin:10px 0 0;max-width:62ch;line-height:1.6;color:var(--ink-2)}
@@ -288,7 +288,7 @@ body.viewing{overflow:hidden}
   </header>
 
   <section aria-labelledby="regH">
-    <h2 class="sec-h" id="regH"><b>Projects<span class="ruq" lang="ar" dir="rtl">المشاريع</span></b><span>By type · newest first in each, by creation date</span></h2>
+    <h2 class="sec-h" id="regH"><b>Projects<span class="ruq" lang="ar" dir="rtl">المشاريع</span></b><span>By type · pinned, then newest first</span></h2>
     <div class="filters" id="filters" role="group" aria-label="Show one type of project"></div>
     <div class="projects" id="projects"></div>
   </section>
@@ -328,11 +328,18 @@ body.viewing{overflow:hidden}
    `site` is the plot outline, `void` marks courts and pools.
 ================================================================ */
 const CATS = [
-  { key:'architecture',  code:'A', name:'Architecture', ar:'العمارة', kind:'Design', note:'Houses, towers, a mosque and two commercial complexes, with their walkthroughs and build stories' },
+  { key:'architecture',  code:'A', name:'Architecture', ar:'العمارة', kind:'Design', note:'Houses, towers, a mosque, two commercial complexes and a design tool, with their walkthroughs and build stories' },
   { key:'graphic',       code:'G', name:'Cities & Motion', ar:'المدن والحركة', kind:'Image',  note:'Cities, an airport and a photograph, built and set in motion in code' },
   { key:'history',       code:'T', name:'History', ar:'التاريخ', kind:'Story',  note:'Arab history and its stories, told as films and maps' },
 ];
 const PROJECTS = [
+  {
+    cat:'architecture', slug:'guidelines-generator', pin:true, status:'prep', created:'31.12.2026', title:'Design Guidelines Generator', place:'Saudi Arabia', year:'2026', size:'20 regional styles · 3 characters · 4 schemes for your plot',
+    desc:'مولّد الموجّهات التصميمية. A 3D tool that runs in the browser. Pick a region and a character, traditional, transitional or contemporary, and it builds a house, a street or a quarter you can edit. Give it your plot and it lays out four schemes inside the setbacks, coverage and height you enter. It also builds a covered souq, and shows a street before and after improvement. Take away pictures, an A4 summary sheet or a 3D file for Blender. The styles are my simplified reading of the Saudi architecture guidelines, not an official tool, and the checks are preliminary: the municipality and the engineering office decide.',
+    views:[ { id:'guidelines-generator', label:'3D tool', note:'Houses · my plot · souq · street', file:'projects/guidelines-generator/index.html' } ],
+    noScale:true,
+    site:[0,0,30,20], plan:[[2,5,9,17],[11,3,19,17],[21,5,28,17]], void:[],
+  },
   {
     cat:'architecture', slug:'base-boulevard', created:'29.12.2026', title:'The Base Boulevard', place:'Amr Ibn Al As Road, Tabuk', year:'2026', size:'Plot 78.66 × 29.24 m · 13 stores · 2 floors · 8.2 m high',
     desc:'محلات ومقاهي في تبوك. Shops and cafés on a strip of public garden in Tabuk, designed by Yousef in 2019 and rebuilt from his own final drawing file. Scroll: the map drops to the plot, his three design ideas are drawn one after another in marker and pen, and the third, the chosen one, becomes the floor plan that rises into the building. The camera then crosses the front square to the café, rides the lift to the terrace, passes the upper showroom and the roof bar, and ends in the garden at dusk. Then walk it yourself. The first two ideas are redrawn by eye from his 2018 proposal; furniture, interiors, the showroom and the neighbouring buildings are new proposals or stand-ins. Road map © OpenStreetMap contributors.',
@@ -579,6 +586,10 @@ const PROJECTS = [
 ];
 /* the short text of each card, in English and Arabic; the full `desc` opens under "Full text" */
 const SHORT = {
+ "guidelines-generator": {
+  "en": "Pick a Saudi region and it builds its houses in 3D, or give it your plot and compare four schemes. The styles are my simplified reading of the Saudi architecture guidelines, not an official tool, and the checks are preliminary.",
+  "ar": "اختر منطقة سعودية فيبني لك بيوتها بثلاثة أبعاد، أو أعطه أرضك وقارن بين أربعة بدائل. الطرز قراءتي المبسّطة للموجّهات التصميمية للعمارة السعودية وليست أداة رسمية، والفحص مبدئي."
+ },
  "base-boulevard": {
   "en": "Shops and cafés I designed in 2019 on a strip of public garden in Tabuk. Three design ideas in sketches, then the chosen one rises from its plan, and you can walk it yourself. The interiors and the neighbouring buildings are stand-ins.",
   "ar": "محلات ومقاهي في تبوك، صممتها عام 2019 على شريط حديقة عامة. ثلاث أفكار تصميمية بالسكتشات، ثم الفكرة المختارة تطلع من مسقطها، وتتجوّل فيها بنفسك. التصميم الداخلي والمباني المجاورة تصوّرية."
@@ -690,6 +701,7 @@ const SHORT = {
 };
 /* the Arabic title of each project, set in Ruq'ah */
 const AR = {
+ "guidelines-generator": "مولّد الموجّهات التصميمية",
  "base-boulevard": "جادة القاعدة",
  "the-cube": "المكعب",
  "haram-evolution": "المسجد الحرام عبر العصور",
@@ -721,7 +733,7 @@ const AR = {
 const ruq = t => { const s = document.createElement('span'); s.className = 'ruq'; s.lang = 'ar'; s.dir = 'rtl'; s.textContent = t; return s; };
 /* grouped by type; inside a type newest first by creation date (ties keep the order above) */
 const dayOf = p => { const [d,m,y] = (p.created||'01.01.2000').split('.').map(Number); return Date.UTC(y,m-1,d); };
-PROJECTS.sort((a,b)=>CATS.findIndex(c=>c.key===a.cat)-CATS.findIndex(c=>c.key===b.cat) || dayOf(b)-dayOf(a));
+PROJECTS.sort((a,b)=>CATS.findIndex(c=>c.key===a.cat)-CATS.findIndex(c=>c.key===b.cat) || !!b.pin-!!a.pin || dayOf(b)-dayOf(a)); /* pin:true keeps a project first in its type */
 
 /* ---------------- sharing: the site's public link + #view id ---------------- */
 const SITE_URL = /github\.io$/.test(location.hostname) ? location.origin + location.pathname : 'https://claude.ai/artifact/QSM6nXgxm2BLKVUQiWNRUw';
@@ -824,7 +836,7 @@ function renderRegister(){
       body.innerHTML = `<div class="ttl"><h2></h2></div><p class="meta"><span class="made"></span><span></span><span></span><span></span></p><p class="desc"></p><div class="views"></div>`;
       body.querySelector('h2').textContent = p.title; if(AR[p.slug]) body.querySelector('.ttl').append(ruq(AR[p.slug]));
       if(p.status === 'prep'){ const bd = document.createElement('span'); bd.className = 'prepBadge'; bd.innerHTML = 'Under preparation <i lang="ar">تحت الإعداد</i>'; body.querySelector('h2').appendChild(bd); }
-      const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[1].hidden = !p.place; m[2].textContent = p.size; m[3].remove();
+      const m = body.querySelectorAll('.meta span'); m[0].textContent = 'Created ' + (p.created || p.year); m[1].textContent = p.place; m[1].hidden = !p.place; m[2].textContent = p.size; if(p.pin){ m[3].innerHTML = 'Pinned · <i lang="ar">مثبّت</i>'; m[3].className = 'pin'; } else m[3].remove();
       const sh = SHORT[p.slug], de = body.querySelector('.desc'); de.textContent = sh ? sh.en : p.desc;
       if(sh){ const ar = document.createElement('p'); ar.className = 'desc'; ar.lang = 'ar'; ar.dir = 'rtl'; ar.textContent = sh.ar; de.after(ar);
         const mo = document.createElement('details'); mo.className = 'more'; mo.innerHTML = '<summary>Full text +</summary><p></p>'; mo.querySelector('p').textContent = p.desc; ar.after(mo); }
