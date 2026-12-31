@@ -246,7 +246,7 @@ body.viewing{overflow:hidden}
   .view{min-width:0;flex:1 1 140px}
 }
 /* ---------- the head of the sheet on a computer: logo on the left, the two texts beside it on the lines of Built and Yousef, then one title-block strip the full width of the sheet */
-@media (min-width:1120px){
+@media (min-width:641px){
   header.top{position:relative;grid-template-columns:minmax(0,1fr);gap:34px;border-bottom:0;padding-bottom:0}
   header.top>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(36px,4.6vw,64px);align-items:end}
   header.top .kicker{grid-column:1/-1;margin:0;line-height:26px}
@@ -263,6 +263,24 @@ body.viewing{overflow:hidden}
   header.top .tblock{display:grid;grid-template-columns:repeat(4,auto);min-width:0;border:0;border-left:1px solid var(--ink)}
   header.top .tblock div{flex-direction:column;justify-content:center;gap:5px;padding:0 14px;border-bottom:0;border-right:1px solid var(--rule);white-space:nowrap}
   header.top .tblock div:last-child{border-right:0}
+}
+/* the same head in a narrower window, such as the page beside a chat: tighter type, and the strip on two rows */
+@media (min-width:641px) and (max-width:1119px){
+  header.top{gap:26px}
+  header.top>div:first-child{column-gap:30px}
+  header.top h1+.intro{gap:26px;font-size:12px}
+  header.top .intro .say{font-size:14px;line-height:22px;white-space:normal}
+  header.top .intro [lang=ar]{font-size:14px;line-height:25px}
+  header.top .intro [lang=ar] .say{font-size:22px;line-height:30px}
+  header.top .side{grid-template-columns:minmax(0,1fr)}
+  header.top .who{column-gap:16px;min-height:54px}
+  header.top .who .ar{padding-right:16px}
+  header.top .tblock{border-left:0;border-top:1px solid var(--ink);grid-template-columns:repeat(4,1fr)}
+  header.top .tblock div{padding:10px 14px}
+}
+@media (min-width:641px) and (max-width:919px){
+  header.top>div:first-child{align-items:center}
+  header.top h1+.intro{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:18px}
 }
 /* ---------- cards on a computer: English on the left, Arabic under its own title on the right */
 @media (min-width:1000px){
