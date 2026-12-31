@@ -33,11 +33,11 @@
   --ink-2:rgba(242,239,231,.68); --ink-3:rgba(242,239,231,.36); --rule:rgba(242,239,231,.18);
   --field:#1f1d18;          /* link boxes in the share menu */
   --on-amber:#141310; --ai:#fff; /* inside a filled orange block, in both looks: By is dark, AI is white */
-  --amber-on-ink:#b34400;   /* small amber text on an ink-coloured chip */
+  --amber-text:#ff6e18; --amber-on-ink:#b34400;   /* small amber text on an ink-coloured chip */
   --lift:rgba(242,239,231,.3); /* hard shadow of the share menu */
   --dot:rgba(242,239,231,.16); --mass:rgba(242,239,231,.14); --wash:.2; /* thumbnails */
   --f-head:"Chakra Petch","Rajdhani","Arial Narrow",system-ui,sans-serif;
-  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --f-mono:"IBM Plex Mono","IBM Plex Sans Arabic",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
   --f-ruq:"Aref Ruqaa","IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif; /* Arabic titles, always orange */
   --edge:clamp(14px,2.2vw,28px);
   color-scheme:dark;
@@ -45,7 +45,7 @@
 :root[data-look="light"]{
   --paper:#f2efe7; --paper-2:#e9e5da; --ink:#1d1c19; --amber:#e85d04;
   --ink-2:rgba(29,28,25,.62); --ink-3:rgba(29,28,25,.32); --rule:rgba(29,28,25,.16);
-  --field:#fbf9f4; --amber-on-ink:#e85d04; --lift:#1d1c19;
+  --field:#fbf9f4; --amber-text:#b34400; --amber-on-ink:#e85d04; --lift:#1d1c19;
   --dot:rgba(29,28,25,.18); --mass:rgba(29,28,25,.13); --wash:.16;
   color-scheme:light;
 }
@@ -62,7 +62,6 @@ a{color:inherit}
 /* the plan is dark pencil on clear: turned to light pencil on the dark sheet */
 :root:not([data-look="light"]) #sketch i{filter:invert(1)}
 #sketch i + i{transform:translate(-45.6%,-49.4%) rotate(-.7deg);opacity:.07}
-#sketch b{position:absolute;right:calc(var(--edge) + 30px);bottom:calc(var(--edge) + 6px);font-weight:400;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
 body.viewing #sketch{display:none}
 #home{position:relative;z-index:1}
 .proj{background:color-mix(in srgb, var(--paper) 78%, transparent)}
@@ -246,12 +245,69 @@ body.viewing{overflow:hidden}
   #tabs a{flex:none;display:flex;align-items:center;min-height:34px;padding:0 10px}
   .view{min-width:0;flex:1 1 140px}
 }
+/* ---------- the head of the sheet on a computer: logo on the left, the two texts beside it on the lines of Built and Yousef, then one title-block strip the full width of the sheet */
+@media (min-width:1120px){
+  header.top{position:relative;grid-template-columns:minmax(0,1fr);gap:34px;border-bottom:0;padding-bottom:0}
+  header.top>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:clamp(36px,4.6vw,64px);align-items:end}
+  header.top .kicker{grid-column:1/-1;margin:0;line-height:26px}
+  header.top h1{margin-top:18px}
+  header.top h1+.intro{margin:0;max-width:none;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);gap:clamp(28px,3vw,40px);align-items:start;font-size:12.5px;line-height:1.6}
+  header.top .intro .say{margin-bottom:6px;font-size:clamp(14.5px,1.16vw,16.5px);line-height:30px;white-space:nowrap}
+  header.top .intro [lang=ar]{font-size:15px;line-height:28px}
+  header.top .intro [lang=ar] .say{font-size:26px;line-height:30px;margin-bottom:4px}
+  header.top .side{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:0;border:1px solid var(--ink);background:color-mix(in srgb,var(--paper) 78%,transparent)}
+  header.top .who{position:static;display:grid;grid-template-columns:auto auto 1fr auto;align-items:center;column-gap:22px;padding:0 16px;min-height:62px;text-align:left}
+  header.top .who .ar{font-size:23px;line-height:1.2;white-space:nowrap;padding-right:22px;border-right:1px solid var(--rule)}
+  header.top .who .id{justify-self:end}
+  header.top .look{left:auto;right:0;top:0}
+  header.top .tblock{display:grid;grid-template-columns:repeat(4,auto);min-width:0;border:0;border-left:1px solid var(--ink)}
+  header.top .tblock div{flex-direction:column;justify-content:center;gap:5px;padding:0 14px;border-bottom:0;border-right:1px solid var(--rule);white-space:nowrap}
+  header.top .tblock div:last-child{border-right:0}
+}
+/* ---------- cards on a computer: English on the left, Arabic under its own title on the right */
+@media (min-width:1000px){
+  .proj .body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px}
+  .proj .body>*{grid-column:1/-1;min-width:0}
+  .proj p.desc{grid-column:1;max-width:none}
+  .proj p.desc[lang=ar]{grid-column:2}
+}
+/* the types stay in reach while the list scrolls */
+.filters{position:sticky;top:0;z-index:3;margin:0;padding:12px 0;background:var(--paper)}
+.proj,.cat-h{scroll-margin-top:74px}
+#home{grid-template-columns:minmax(0,1fr)}
+#home>*{min-width:0}
+/* small text: 11px facts, 13px and 15px descriptions; small orange text has its own darker shade on paper */
+.proj .meta,.view small,.cat-h span{font-size:11px;letter-spacing:.06em}
+.proj p.desc,.more{font-size:13px}
+.proj p.desc[lang=ar]{font-size:15px}
+.study{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+.study i{margin:0;font-family:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif;font-size:14px;line-height:1.7}
+.proj .meta .made,.proj .meta .pin,.study,.more summary,.proj .main-view b,.view .go,.who a,.proj .no small,.tblock a,#tabs a[aria-current="page"]{color:var(--amber-text)}
+.cat-h i{color:var(--on-amber)}
+.prepBadge{color:var(--ink);border-color:var(--ink-2);border-radius:0}
+.view.off{opacity:1;box-shadow:none;border-color:var(--ink-3)}
+.proj .view.off b{color:var(--ink-2)}
+@media (max-width:640px){
+  .reg{display:none}
+  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .chip{flex:none;min-height:40px;align-items:center}
+  /* the number sits beside a smaller sketch and the text takes the full width */
+  .proj .body{grid-column:1/-1}
+  .proj .thumb{max-width:228px;justify-self:end;box-sizing:border-box}
+  /* project bar: the name has a row of its own, never cut */
+  #bar .t{order:1;flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;font-size:13px}
+  #bar .t .en,#bar .t .ruq{white-space:normal;overflow:visible}
+  #bar .t .ruq{margin-left:auto;text-align:right}
+  #tabs{order:2}
+  #bar .home{margin-right:auto}
+}
 @media (prefers-reduced-motion:reduce){ .view, #frameLoad{transition:none} }
 </style>
 
 <div class="reg tl"><i></i></div><div class="reg tr"><i></i></div><div class="reg bl"><i></i></div><div class="reg br"><i></i></div>
 
-<div id="sketch" aria-hidden="true"><i></i><i></i><b>Background · Yousef The First, ground floor, traced</b></div>
+<div id="sketch" aria-hidden="true"><i></i><i></i></div>
 
 <main id="home">
   <header class="top">
@@ -299,7 +355,7 @@ body.viewing{overflow:hidden}
     <div><b>Back to the register</b>Use “All projects” in the bar, the browser’s back button, or Esc.</div>
   </section>
 
-  <footer><span>Built by Yousef · Riyadh</span><span>Most models run live in three.js · each project notes its exceptions</span></footer>
+  <footer><span>Built by Yousef · Riyadh</span><span>Background · Yousef The First, ground floor, traced</span><span>Most models run live in three.js · each project notes its exceptions</span></footer>
 </main>
 
 <div id="viewer" hidden>
@@ -317,7 +373,7 @@ body.viewing{overflow:hidden}
   </div>
 </div>
 
-<script src="assets/icons.js"></script>
+<script src="assets/icons.js?v=2"></script>
 <script>
 /* ================================================================
    THE REGISTER — one entry per project. To host a new project:
@@ -813,7 +869,7 @@ function renderFilters(){
   const box = $('#filters'); box.textContent = '';
   const mk = (key,label,n)=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', String(FILTER === key));
     b.innerHTML = '<b></b><small></small>'; b.querySelector('b').textContent = label; b.querySelector('small').textContent = String(n).padStart(2,'0');
-    b.addEventListener('click', ()=>{ FILTER = key; renderFilters(); renderRegister(); }); box.appendChild(b); };
+    b.addEventListener('click', ()=>{ FILTER = key; renderFilters(); renderRegister(); const r = $('#regH').getBoundingClientRect(); if(r.bottom < 0) $('#regH').scrollIntoView({ block:'start' }); [...box.children].find(x=>x.getAttribute('aria-pressed') === 'true').focus({ preventScroll:true }); }); box.appendChild(b); };
   mk('all','All',PROJECTS.length);
   CATS.forEach(c=>mk(c.key, c.name, PROJECTS.filter(p=>p.cat === c.key).length));
 }
