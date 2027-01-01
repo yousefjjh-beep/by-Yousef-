@@ -315,7 +315,7 @@ class Pen{
    this.p.push(e[0]*x+e[4]*y+e[8]*z+e[12],e[1]*x+e[5]*y+e[9]*z+e[13],e[2]*x+e[6]*y+e[10]*z+e[14]);
    const a=n[i]/sx,b=n[i+1]/sy,d=n[i+2]/sz,X=e[0]*a+e[4]*b+e[8]*d,Y=e[1]*a+e[5]*b+e[9]*d,Z=e[2]*a+e[6]*b+e[10]*d,l=Math.hypot(X,Y,Z)||1;
    this.n.push(X/l,Y/l,Z/l);this.c.push(c.r,c.g,c.b);this.t.push(tx)}}
- at(g,x,y,z,col,sc,rx=0,ry=0,rz=0){const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz));m.setPosition(x,y,z);this.add(g,m,col,sc)}
+ at(g,x,y,z,col,sc,rx=0,ry=0,rz=0){const k=this.cut;if(k&&(k[0]&&x===0||k[1]&&x===k[2]||k[3]&&!(x===k[2]/2&&sc&&sc[0]>k[2]*.9)))return;const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(rx,ry,rz));m.setPosition(x,y,z);this.add(g,m,col,sc)}
  box(x,y,z,w,h,d,col,rx,ry,rz){this.at(unit(),x,y,z,col,[w,h,d],rx,ry,rz)}
  cyl(x,y,z,r,h,col,rx,ry,rz){this.at(geo('cyl',()=>new T.CylinderGeometry(1,1,1,9)),x,y,z,col,[r,h,r],rx,ry,rz)}
  tri(a,b,c,col){const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1,k=n.map(x=>x/l);this.add({p:[...a,...b,...c],n:[...k,...k,...k]},null,col)}
@@ -743,7 +743,7 @@ const guideK=(k,p)=>p&&p!='tr'&&!KIT[k].sym;
 function guidePlan(h,m,FH){const L=-h.w/2,R=h.w/2,D=h.d,r=rng(h.seed),gw=between(r,5.9,6.4),sw=between(r,3.1,3.8),fl=r()<.5?-1:1,X=(a,b)=>fl<0?[a,b]:[-b,-a],add=(a,b,z0,z1,f,o)=>{const[x0,x1]=X(a,b);m.push({x0,x1,z0,z1,f,fr:1,...o})};
  add(L,L+gw,-3.4,0,1,{gar:1});add(L,L+gw,-D,-3.4,2,{hid:1});add(L+gw,R-sw,-D,-1.7,2,{main:1,hx:.08});add(R-sw,R,-D+1.2,-3.4,r()<.6?1:2,{side:1})}
 function gate(P,s,x,y,w,h,z){const n=Math.round(w/.3);P.box(x,y+h/2,z-.03,w,h,.05,shade(s.wood,.75));for(let i=0;i<n;i++)P.box(x-w/2+(i+.5)*w/n,y+h/2,z,w/n-.05,h-.1,.04,i%2?s.wood:shade(s.wood,1.12));P.box(x,y+h/2,z+.03,.05,h,.03,BRZ);for(const e of[-1,1])for(let j=0;j<7;j++)P.box(x+e*.34,y+.35+j*(h-.7)/6,z+.035,.15,.15,.02,shade(s.wood,.5),0,0,PI/4)}
-function terrace(P,a,FH,s,Q){const H=FH,w=a.x1-a.x0,cx=(a.x0+a.x1)/2,d=a.z1-a.z0,cz=(a.z0+a.z1)/2,wl=a.ac?s.acc:s.wall,col=Q.pg||BRZ;P.tx=a.ac?Q.at||0:Q.wt||0;const out=cx<0?a.x0+.12:a.x1-.12;for(const x of[a.x0+.12,a.x1-.12]){const y=x==out?1.85:.44;P.box(x,H+y/2,cz,.24,y,d,wl)}P.box(cx,H+.22,a.z1-.12,w,.44,.24,wl);P.tx=0;P.box(cx,H+.46,a.z1-.12,w+.03,.06,.28,shade(wl,1.1));P.box(cx,H+.06,cz,w-.3,.06,d-.2,'#b9a184');
+function terrace(P,a,FH,s,Q,ms=[]){const H=FH,w=a.x1-a.x0,cx=(a.x0+a.x1)/2,d=a.z1-a.z0,cz=(a.z0+a.z1)/2,wl=a.ac?s.acc:s.wall,col=Q.pg||BRZ;P.tx=a.ac?Q.at||0:Q.wt||0;const out=cx<0?a.x0+.12:a.x1-.12;for(const x of[a.x0+.12,a.x1-.12]){if(x!=out&&!roofEdge(ms,a,x<cx?3:1).F.length)continue;const y=x==out?1.85:.44;P.box(x,H+y/2,cz,.24,y,d,wl)}P.box(cx,H+.22,a.z1-.12,w,.44,.24,wl);P.tx=0;P.box(cx,H+.46,a.z1-.12,w+.03,.06,.28,shade(wl,1.1));P.box(cx,H+.06,cz,w-.3,.06,d-.2,'#b9a184');
  for(const[x0,z0,x1,z1]of[[a.x0+.12,a.z1-.12,a.x1-.12,a.z1-.12],[a.x0+.12,a.z0,a.x0+.12,a.z1-.12],[a.x1-.12,a.z0,a.x1-.12,a.z1-.12]]){if(x0==x1&&x0==out)continue;const l=Math.hypot(x1-x0,z1-z0),ry=x0==x1?PI/2:0,n=Math.round(l/.14);P.box((x0+x1)/2,H+1.12,(z0+z1)/2,l,.06,.06,BRZ,0,ry);for(let i=1;i<n;i++)P.box(x0+(x1-x0)*i/n,H+.8,z0+(z1-z0)*i/n,.025,.62,.025,BRZ)}
  const T=H+FH-.55,pw=w*.62,px=cx+(cx<0?-1:1)*(w-pw)/2*.9;for(const x of[px-pw/2,px+pw/2])for(const z of[a.z1-.35,a.z0+.15])P.box(x,(H+T)/2,z,.13,T-H,.13,col);for(const z of[a.z1-.35,a.z0+.15])P.box(px,T+.06,z,pw+.4,.2,.1,col);const n=Math.round(pw/.24);for(let i=0;i<=n;i++)P.box(px-pw/2+i*pw/n,T+.2,cz,.07,.1,d+.5,col)}
 /* low wall, piers and pattern screens */
@@ -800,16 +800,23 @@ function extra(P,g,s,c,cw,FH){const O=g.o[c.k],b=!O?null:c.k=='win2'?[-O[0]-.35,
  if(g.raqaf&&c.fl>0)for(let i=0;i<7;i++){const y=.2+i*.46,z=(a,e)=>e-a>.12&&P.box((a+e)/2,y,c.near?.06:.13,e-a,.05,c.near?.2:.34,i%2?'#8b7960':'#7b6b56',.3);if(b&&y>b[2]&&y<b[3]){z(-cw/2,b[0]);z(b[1],cw/2)}else z(-cw/2,cw/2)}}
 const face=(a,s)=>s==0?[a.x0,a.z1,0]:s==1?[a.x1,a.z1,PI/2]:s==2?[a.x1,a.z0,PI]:[a.x0,a.z0,-PI/2];
 const T4=(x,y,z,ry)=>{const m=new T.Matrix4().makeRotationY(ry);m.setPosition(x,y,z);return m};
+/* roof edge of mass a on side sd, in local u: free runs that need a parapet, joints where the roof meets a level roof or a taller wall */
+function roofEdge(ms,a,sd){const X=sd%2==0,s0=X?a.x0:a.z0,s1=X?a.x1:a.z1,len=s1-s0,line=sd==0?a.z1:sd==1?a.x1:sd==2?a.z0:a.x0,o=sd<2?.05:-.05,c=[];
+ for(const b of ms){if(b==a||b.hg||b.f<a.f)continue;const l=X?b.z0:b.x0,h=X?b.z1:b.x1,at=v=>l<v&&h>v;if(!at(line+o)&&!(b.f>a.f&&at(line-o)))continue;const p=Math.max(s0,X?b.x0:b.z0),q=Math.min(s1,X?b.x1:b.z1);if(q-p>.05)c.push([p-s0,q-s0,b.f==a.f])}
+ const fl=sd==1||sd==2,J=c.map(([p,q,e])=>fl?[len-q,len-p,e]:[p,q,e]).sort((p,q)=>p[0]-q[0]),F=[];let u=0,pe=0;for(const[p,q,e]of J){if(p-u>.06)F.push([u,p,u<.01?0:pe?2:1,e?2:1]);if(q>u){u=q;pe=e}}if(len-u>.06)F.push([u,len,u<.01?0:pe?2:1,0]);return{F,J,len}}
 /* ---------- build one house ---------- */
 function build(h,props,look){if(look=='mass')return massing(h);if(look=='block')return block(h);if(look=='raw')return rawHouse(h);
  const K=KIT[h.kit],pl=plan(h),P=new Pen(),r=rng(h.col),naj=h.kit!='hijazi',hl=h.kit=='hail',g=REG[h.kit],vil=h.vil,FH=K.fh,merl=rng(h.seed^55)()<.45;
  const s={base:g?.base?K.base[h.col%K.base.length|0]||K.base[0]:null,wall:pick(r,K.walls),wood:pick(r,K.wood),paint:pick(r,[['#b5452c','#e3a52f'],['#d79a2b','#8f2f22'],['#2f6b63','#e3a52f'],['#a8432b','#2d5f7a']]),cloth:pick(r,['#b8432f','#2f6d80','#c98a2c','#7a4f7d','#556b3a'])};
  const Q=h.pt?sty(h):null;if(Q){const u=h.col>>>0;s.wall=Q.w[u%Q.w.length];s.acc=Q.a||shade(s.wall,.74);s.base=Q.b?Q.bc[(u>>>3)%Q.bc.length]:null;if(Q.sc)s.wood=Q.sc[(u>>>5)%Q.sc.length];s.trimc=shade(s.wall,.8);if(Q.pg&&h.type!='guide'){const a=pl.m.filter(a=>!a.tower&&!a.ax&&!a.nd).sort((a,b)=>(b.x1-b.x0)*(b.z1-b.z0)-(a.x1-a.x0)*(a.z1-a.z0))[0];pergola(P,a,a.f*FH,Q.pg,rng(h.seed^77))}}
  for(const a of pl.m){
-  const w=a.x1-a.x0,d=a.z1-a.z0,H=a.f*FH;if(a.hg){const x=(a.x0+a.x1)/2,z=(a.z0+a.z1)/2,e=Math.min(.5,4.2-FH);P.box(x,H/2,z,w-TH*2,H,d-TH*2,DARK);P.box(x,H+.02,z,w-.1,.1,d-.1,shade(s.wall,1.06));for(const[u,v,a1,b1]of[[x,a.z1-.1,w,.2],[x,a.z0+.1,w,.2],[a.x0+.1,z,.2,d],[a.x1-.1,z,.2,d]]){P.tx=g&&s.base?1:Q&&Q.b=='full'?Q.bt||0:0;P.box(u,H+e/2,v,a1,e,b1,g&&s.base||Q&&Q.b=='full'&&s.base||s.wall);P.tx=0;P.box(u,H+e,v,a1+.06,.07,b1+.06,Q?Q.p.c||shade(s.wall,1.05):K.trim||(naj?GYP:shade(s.wall,1.06)))}continue}if(a.gar){P.box((a.x0+a.x1)/2,H/2,(a.z0+a.z1)/2,w-.6,H,d-.6,DARK);terrace(P,a,FH,s,Q);continue}const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2;
+  const w=a.x1-a.x0,d=a.z1-a.z0,H=a.f*FH;if(a.hg){const x=(a.x0+a.x1)/2,z=(a.z0+a.z1)/2,e=Math.min(.5,4.2-FH);P.box(x,H/2,z,w-TH*2,H,d-TH*2,DARK);P.box(x,H+.02,z,w-.1,.1,d-.1,shade(s.wall,1.06));for(const[u,v,a1,b1]of[[x,a.z1-.1,w,.2],[x,a.z0+.1,w,.2],[a.x0+.1,z,.2,d],[a.x1-.1,z,.2,d]].filter((_,i)=>i!=(a.x0>0?2:3))){P.tx=g&&s.base?1:Q&&Q.b=='full'?Q.bt||0:0;P.box(u,H+e/2,v,a1,e,b1,g&&s.base||Q&&Q.b=='full'&&s.base||s.wall);P.tx=0;P.box(u,H+e,v,a1+.06,.07,b1+.06,Q?Q.p.c||shade(s.wall,1.05):K.trim||(naj?GYP:shade(s.wall,1.06)))}continue}if(a.gar){P.box((a.x0+a.x1)/2,H/2,(a.z0+a.z1)/2,w-.6,H,d-.6,DARK);terrace(P,a,FH,s,Q,pl.m);continue}const cx=(a.x0+a.x1)/2,cz=(a.z0+a.z1)/2;
   P.box(cx,H/2,cz,w-TH*2,H,d-TH*2,DARK);P.box(cx,H+.02,cz,w-.1,.1,d-.1,shade(s.wall,1.06));
-  for(let sd=0;sd<4;sd++){const[x,z,ry]=face(a,sd),len=sd%2?d:w;
-   P.M=T4(x,H,z,ry);if(a.ax)P.M.multiply(new T.Matrix4().makeScale(1,Q?.5/Q.p.h:.56,1));P.ns=h.vil&&sd>0;const vil=h.vil&&!a.ax;
+  const ED=[0,1,2,3].map(i=>roofEdge(pl.m,a,i));
+  for(let sd=0;sd<4;sd++){const[x,z,ry]=face(a,sd),E=ED[sd];
+   P.M=T4(x,H,z,ry);P.tx=Q?Q.wt||0:0;for(const[p,q]of E.J)P.box((p+q)/2,.019,-.01,q-p,.1,.16,shade(s.wall,1.06));P.tx=0;
+   for(const[e0,e1,k0,k1]of E.F){const u0=e0-(k0==2?.24:0),len=e1+(k1==2?.24:0)-u0,pv=ED[(sd+3)%4],nx=ED[(sd+1)%4];
+   P.M=T4(x,H,z,ry).multiply(new T.Matrix4().makeTranslation(u0,0,0));P.cut=[k0||!pv.F.some(f=>f[1]>pv.len-.01),k1||!nx.F.some(f=>f[0]<.01),len,e1-e0<1];if(a.ax)P.M.multiply(new T.Matrix4().makeScale(1,Q?.5/Q.p.h:.56,1));P.ns=h.vil&&sd>0;const vil=h.vil&&!a.ax;
    if(Q)patPar(P,h,s,len,sd,a.tower,vil,a.ac?{c:s.acc,t:Q.at||0}:{c:s.wall,t:Q.wt||0,hx:a.hx||0});
    else if(g)regPar(P,g,s,len,sd,a.tower,vil);
    else if(hl){const b=vil?1.7:.62;P.box(len/2,b/2,-.12,len,b,.24,s.wall);P.box(len/2,b+.06,-.12,len+.06,.12,.32,GYP);
@@ -822,6 +829,7 @@ function build(h,props,look){if(look=='mass')return massing(h);if(look=='block')
     if(sd==0||a.tower){const c=Math.round(len/.36);for(let i=0;i<c;i++)P.at(geo('fr',()=>ext(trg(0,0,.26,.24),.13)),(i+.5)*len/c,.18,.1,'#efe2cb');P.box(len/2,.1,.02,len,.05,.08,shade(s.wall,.8))}
    }else{const b=vil?1.7:.9;P.box(len/2,b/2-.03,-.12,len,b+.05,.24,s.wall);P.box(len/2,.03,.04,len+.1,.14,.2,shade(s.wall,1.08));P.box(len/2,b+.03-(vil?.06:0),-.1,len+.12,.12,.36,shade(s.wall,1.08));
     if(sd==0){const c=Math.round(len/.6);for(let i=0;i<=c;i++)P.at(geo('mer',()=>ext(poly([[-.17,0],[.17,0],[.17,.2],[0,.42],[-.17,.2]]),.2)),.17+i*(len-.34)/c,b+(vil?0:.08),-.02,s.wall,[1,vil?.7:1,1])}}
+   P.cut=null}
   }
   P.M=new T.Matrix4();
   if(!naj&&!h.pt){for(let i=1;i<a.f;i++)P.box(cx,i*FH,cz,w+.07,.13,d+.07,shade(s.wood,.9));
