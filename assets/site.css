@@ -1,0 +1,27 @@
+/* additions to the register (approved 2 Jan 2027): contact, and a colour for each type */
+:root{--teal:#4cc0b0;--gold:#e8b04a;--f-ar:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif}
+:root[data-look=light]{--teal:#0d766b;--gold:#8a5a00}
+.c-graphic{--amber:var(--teal);--amber-text:var(--teal)}.c-history{--amber:var(--gold);--amber-text:var(--gold)}
+/* bar */
+#home{margin-top:61px}
+#top{position:fixed;top:0;left:0;right:0;z-index:12;display:flex;align-items:center;gap:8px;padding:8px max(16px,calc((100vw - 1196px)/2));background:color-mix(in srgb,var(--paper) 94%,transparent);border-bottom:1px solid var(--rule)}
+body.viewing #top,body.viewing #wa{display:none}
+#top a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font:500 14px/1 var(--f-ar);color:var(--ink);text-decoration:none;white-space:nowrap}
+#top a:hover{color:var(--amber)}#top .sp{flex:1}
+#top .cta{background:#ff6e18;color:#141310;font-weight:600}#top .cta:hover{color:#141310;background:#ff8a42}
+#top .name{font-weight:600;font-size:16px;padding-left:0}
+.filters{top:61px}
+.proj,.cat-h{scroll-margin-top:136px}#works,#talk{scroll-margin-top:78px}
+/* contact */
+.talk{border:1px solid var(--ink);background:#ff6e18;color:#141310;padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px 40px;align-items:center}
+.talk h2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin:0;color:#141310}
+.talk h2 .e{font:600 clamp(20px,2.4vw,28px)/1.2 var(--f-head);text-transform:uppercase;letter-spacing:.02em}.talk h2 [lang=ar]{font:700 clamp(28px,3.4vw,38px)/1.35 var(--f-ruq)}
+.talk .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:8px}.talk p{margin:0;color:#141310;font:500 15px/1.7 var(--f-ar)}.talk p[lang=ar]{font-size:16px;line-height:1.8}
+.talk .go2{display:grid;gap:10px}.talk a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:0 18px;font:600 16px/1 var(--f-ar);text-decoration:none;color:#141310;border:1.5px solid #141310}
+.talk a.w{background:#141310;color:#fff}.talk a:hover{background:#f2efe7;color:#141310}
+#wa{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:18px;z-index:11;display:grid;place-items:center;width:56px;height:56px;background:#25d366;color:#06250f;box-shadow:0 6px 18px #0006}
+#wa svg{width:30px;height:30px;fill:currentColor}
+#home footer{padding-right:72px}
+@media(max-width:900px){.talk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){#top .wk{display:none}.talk .two{grid-template-columns:1fr}#home footer{padding:0 0 64px}}
+@media print{#top,#wa{display:none}}
