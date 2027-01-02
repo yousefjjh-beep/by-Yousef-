@@ -13,6 +13,10 @@
  f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2A9.7 9.7 0 0 0 3.7 17l-1.4 4.9 5-1.3A9.7 9.7 0 1 0 12 2.2zm0 1.8a7.9 7.9 0 1 1-4.2 14.6l-.4-.2-2.6.7.7-2.5-.2-.4A7.9 7.9 0 0 1 12 4zM8.6 7.6c-.2 0-.5 0-.7.3-.3.3-1 .9-1 2.2s1 2.600 1.100 2.800c.1.2 1.900 3 4.700 4.100 2.300.9 2.800.7 3.300.7.5-.1 1.600-.7 1.800-1.300.2-.6.2-1.200.2-1.300-.1-.1-.3-.2-.5-.3l-1.900-.9c-.3-.1-.5-.1-.7.1l-.8 1.100c-.2.2-.3.2-.6.1-.3-.2-1.200-.4-2.200-1.400-.8-.7-1.400-1.600-1.500-1.900-.2-.3 0-.4.1-.6l.5-.5.3-.5v-.5l-.9-2c-.2-.5-.4-.5-.6-.5z"/></svg>';document.body.append(f);
  /* plain hash links would be read as project addresses, so these scroll by hand */
  bar.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();const k=a.getAttribute('href').slice(1);k==='home'?scrollTo(0,0):document.getElementById(k).scrollIntoView({block:'start'})}));
- function colour(){document.querySelectorAll('#projects .cat-h').forEach(h=>{const c='c-'+h.id.slice(4);h.classList.add(c);for(let a=h.nextElementSibling;a&&a.matches('article');a=a.nextElementSibling)a.classList.add(c)})}
+ function colour(){document.querySelectorAll('#projects .cat-h').forEach(h=>{const c='c-'+h.id.slice(4);h.classList.add(c);for(let a=h.nextElementSibling;a&&a.matches('article');a=a.nextElementSibling)a.classList.add(c)});
+  document.querySelectorAll('#filters .chip').forEach(b=>{const t=b.querySelector('b').textContent.trim().toLowerCase(),c=CATS.find(c=>c.name.toLowerCase()===t);if(c)b.classList.add('c-'+c.key)})}
+ /* the name in the bar of an open project takes its type's colour too */
+ const V=$('#viewer');function bar2(){const r=ROUTES.get(location.hash.slice(1));CATS.forEach(c=>V.classList.toggle('c-'+c.key,!!r&&r.p.cat===c.key))}
+ addEventListener('hashchange',bar2);bar2();
  $('#filters').addEventListener('click',colour);colour();
 })();

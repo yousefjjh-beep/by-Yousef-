@@ -1,7 +1,14 @@
 /* additions to the register (approved 2 Jan 2027): contact, and a colour for each type */
-:root{--teal:#4cc0b0;--gold:#e8b04a;--f-ar:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif}
-:root[data-look=light]{--teal:#0d766b;--gold:#8a5a00}
-.c-graphic{--amber:var(--teal);--amber-text:var(--teal)}.c-history{--amber:var(--gold);--amber-text:var(--gold)}
+/* orange is the front page itself; each type has one colour everywhere: architecture dark brown, cities teal, history gold.
+   On the dark look the brown is a dark fill, and a lighter tone of it for lines and small text, so they stay readable. */
+:root{--brown:#bd8055;--brown-f:#7a4425;--teal:#4cc0b0;--gold:#e8b04a;--f-ar:"IBM Plex Sans Arabic","Geeza Pro",Tahoma,sans-serif}
+:root[data-look=light]{--brown:#653a1e;--brown-f:#653a1e;--teal:#0d766b;--gold:#8a5a00}
+.c-architecture{--amber:var(--brown);--amber-text:var(--brown);--fill:var(--brown-f);--on-fill:#fff6ea}
+.c-graphic{--amber:var(--teal);--amber-text:var(--teal);--fill:var(--teal);--on-fill:var(--paper)}
+.c-history{--amber:var(--gold);--amber-text:var(--gold);--fill:var(--gold);--on-fill:var(--paper)}
+.cat-h[class*=" c-"] i{background:var(--fill);color:var(--on-fill)}
+.chip[class*=" c-"] small{color:var(--amber)}.chip[class*=" c-"]:hover{border-color:var(--amber)}
+.chip[class*=" c-"][aria-pressed=true]{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}.chip[class*=" c-"][aria-pressed=true] small{color:inherit}
 /* bar */
 #home{margin-top:61px}
 #top{position:fixed;top:0;left:0;right:0;z-index:12;display:flex;align-items:center;gap:8px;padding:8px max(16px,calc((100vw - 1196px)/2));background:color-mix(in srgb,var(--paper) 94%,transparent);border-bottom:1px solid var(--rule)}
