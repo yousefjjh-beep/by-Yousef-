@@ -27,8 +27,13 @@
      (an ad or content blocker stops goatcounter.com, no network, or "Allow adding visitor counts on your
      website" is off in GoatCounter's settings). GoatCounter refreshes the total about every four hours. */
   const out = document.getElementById('visitsN');
-  if(out) fetch('https://aryousef.goatcounter.com/counter/TOTAL.json').then(r=>r.ok ? r.json() : null).then(d=>{
-    const n = d && String(d.count).replace(/\D/g, '');
-    if(n) out.textContent = n.padStart(4, '0');
-  }).catch(()=>{});
+  /* "Maqam" beside it: openings of the separate page of Your Home, Your Region's Style (github.io/maqam), counted as "/maqam".
+     They are taken out of the site's own total, so the two numbers don't overlap. No visit yet reads as 0000. */
+  const out2 = document.getElementById('maqamN'), put = (e, n)=>{ if(e) e.textContent = String(n).padStart(4, '0'); };
+  const read = p => fetch('https://aryousef.goatcounter.com/counter/' + p + '.json').then(r=>r.ok ? r.json() : r.status === 404 ? { count:'0' } : null)
+    .then(d=>{ const n = d && String(d.count).replace(/\D/g, ''); return n ? +n : null; }).catch(()=>null);
+  Promise.all([read('TOTAL'), read(encodeURIComponent('/maqam'))]).then(([all, b])=>{
+    if(b !== null) put(out2, b);
+    if(all !== null) put(out, Math.max(0, all - (b || 0)));
+  });
 })();
